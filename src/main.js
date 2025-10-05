@@ -1,14 +1,19 @@
 import './assets/main.css'
 
 import { createApp } from 'vue'
-import { createPinia } from 'pinia'
-
+import ElementPlus from 'element-plus'
+import 'element-plus/dist/index.css'
+import router from '@/router'
 import App from './App.vue'
-import router from './router'
+import { createPinia } from 'pinia'
+import { createPersistedState } from 'pinia-plugin-persistedstate' // 修正包名
+import locale from 'element-plus/dist/locale/zh-cn.js'
 
-const app = createApp(App)
-
-app.use(createPinia())
+const app = createApp(App);
+const pinia = createPinia();
+const persist = createPersistedState();
+pinia.use(persist)
+app.use(pinia)
 app.use(router)
-
+app.use(ElementPlus, { locale });
 app.mount('#app')

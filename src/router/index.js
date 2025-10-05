@@ -1,23 +1,40 @@
-import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from '../views/HomeView.vue'
+import { createRouter, createWebHistory } from 'vue-router';
+import layout from '@/views/Layout.vue';
+import home from '@/views/Home.vue'; // 首页组件
+import register from '@/views/Register.vue' // 用户注册组件
+import login from '@/views/Login.vue' // 登录组件
+import notFound from '@/views/404.vue' // 404组件
+import userInfo from '@/views/user/UserInfo.vue' // 个人中心组件
+import resetPassword from '@/views/user/UserResetPassword.vue' // 重置密码组件
 
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
+  history: createWebHistory(),
   routes: [
+        {path: '/login',name: 'login',component: login},
+        {
+        path: '/', 
+        component: layout,
+        redirect: '/home',
+        children: [
+            {path: '/home', name: 'home', component: home},
+            {path: '/layout', name: 'layout', component: layout},
+            {path: '/register', name: 'register', component: register},
+            {path: '/userInfo', name: 'userInfo', component: userInfo},
+            {path: '/resetPassword', name: 'resetPassword', component: resetPassword},
+        ]
+    },
+    // 404
     {
-      path: '/',
-      name: 'home',
-      component: HomeView,
+        path: '/404F',
+        name: 'notFound',
+        component: notFound
     },
     {
-      path: '/about',
-      name: 'about',
-      // route level code-splitting
-      // this generates a separate chunk (About.[hash].js) for this route
-      // which is lazy-loaded when the route is visited.
-      component: () => import('../views/AboutView.vue'),
-    },
-  ],
+        path: '/:pathMatch(.*)*',
+        name: 'notFound',
+        component: notFound
+    }
+  ]
 })
 
-export default router
+export default router;
