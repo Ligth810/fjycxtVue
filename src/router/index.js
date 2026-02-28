@@ -1,40 +1,118 @@
-import { createRouter, createWebHistory } from 'vue-router';
-import layout from '@/views/Layout.vue';
-import home from '@/views/Home.vue'; // 首页组件
-import register from '@/views/Register.vue' // 用户注册组件
-import login from '@/views/Login.vue' // 登录组件
-import notFound from '@/views/404.vue' // 404组件
-import userInfo from '@/views/user/UserInfo.vue' // 个人中心组件
-import resetPassword from '@/views/user/UserResetPassword.vue' // 重置密码组件
+import { createRouter, createWebHistory } from 'vue-router'
+import layout from '../views/Layout.vue'
+import notFound from '../views/404.vue'
 
+// 路由懒加载
+const home = () => import('../views/Home.vue')
+const login = () => import('../views/Login.vue')
+const register = () => import('../views/Register.vue')
+const userInfo = () => import('../views/user/UserInfo.vue')
+const resetPassword = () => import('../views/user/UserResetPassword.vue')
+
+// 路由配置
+const routes = [
+  // 登录相关路由
+  {
+    path: '/login',
+    name: 'Login',
+    component: login,
+    meta: {
+      title: '登录',
+      requiresAuth: false
+    }
+  },
+  {
+    path: '/register',
+    name: 'Register',
+    component: register,
+    meta: {
+      title: '注册',
+      requiresAuth: false
+    }
+  },
+  
+  // 主布局路由
+  {
+    path: '/',
+    component: layout,
+    redirect: '/home',
+    meta: {
+      requiresAuth: true
+    },
+    children: [
+      {
+        path: 'home',
+        name: 'Home',
+        component: home,
+        meta: {
+          title: '首页',
+          requiresAuth: true
+        }
+      },
+      {
+        path: 'userInfo',
+        name: 'UserInfo',
+        component: userInfo,
+        meta: {
+          title: '个人中心',
+          requiresAuth: true
+        }
+      },
+      {
+        path: 'resetPassword',
+        name: 'ResetPassword',
+        component: resetPassword,
+        meta: {
+          title: '重置密码',
+          requiresAuth: true
+        }
+      }
+    ]
+  },
+  
+  // 404页面路由
+  {
+    path: '/404',
+    name: 'NotFound',
+    component: notFound,
+    meta: {
+      title: '页面不存在',
+      requiresAuth: false
+    }
+  },
+  // 捕获所有未匹配的路由
+  {
+    path: '/:pathMatch(.*)*',
+    redirect: '/404'
+  }
+]
+
+// 创建路由实例
 const router = createRouter({
   history: createWebHistory(),
-  routes: [
-        {path: '/login',name: 'login',component: login},
-        {
-        path: '/', 
-        component: layout,
-        redirect: '/home',
-        children: [
-            {path: '/home', name: 'home', component: home},
-            {path: '/layout', name: 'layout', component: layout},
-            {path: '/register', name: 'register', component: register},
-            {path: '/userInfo', name: 'userInfo', component: userInfo},
-            {path: '/resetPassword', name: 'resetPassword', component: resetPassword},
-        ]
-    },
-    // 404
-    {
-        path: '/404F',
-        name: 'notFound',
-        component: notFound
-    },
-    {
-        path: '/:pathMatch(.*)*',
-        name: 'notFound',
-        component: notFound
-    }
-  ]
+  routes
 })
 
-export default router;
+// 全局前置守卫
+router.beforeEach((to, from, next) => {
+  // 设置页面标题
+  document.title = to.meta.title ? `${to.meta.title} - 房价预测系统` : '房价预测系统'
+  
+  // 检查是否需要登录权限
+  const token = localStorage.getItem('token')
+  if (to.meta.requiresAuth && !token) {
+    next('/login')
+  } else if (to.path === '/login' && token) {
+    // 如果已登录，访问登录页则重定向到首页
+    next('/home')
+  } else {
+    next()
+  }
+})
+
+// 全局后置钩子
+router.afterEach(() => {
+  // 可以在这里添加页面加载完成后的逻辑，如关闭加载动画等
+})
+
+export default router

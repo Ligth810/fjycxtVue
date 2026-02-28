@@ -1,0 +1,60 @@
+import instance from '../../utils/request.js'
+
+// 获取用户列表
+export const getUserList = (data) => {
+  return instance.post('/user/getUserList', data)
+}
+
+// 用户注册
+export const register = (data) => {
+  return instance.post('/user/register', data)
+}
+
+// 用户退出登录
+export const logout = () => {
+  return instance.post('/user/logout', {}, {
+    headers: {
+      'Authorization': localStorage.getItem('token')
+    }
+  })
+}
+
+// 导出logoutService以保持兼容性
+export const logoutService = logout
+
+// 获取用户信息
+export const getUserInfo = () => {
+  return instance.post('/user/getUserInfo')
+}
+
+// 导出getUserInfoService以保持兼容性
+export const getUserInfoService = getUserInfo
+
+// 更新用户信息
+export const updateInfo = (data) => {
+  return instance.post('/user/updateInfo', data)
+}
+
+// 导出updateUserInfoService以保持兼容性
+export const updateUserInfoService = updateInfo
+
+// 更新用户密码
+export const updatePassword = (data) => {
+  return instance.post('/user/updatePassword', data, {
+    headers: {
+      'Authorization': localStorage.getItem('token')
+    }
+  })
+}
+
+// 导出updataPasswordService以保持兼容性
+export const updataPasswordService = updatePassword
+
+// 更新用户头像
+export const updateAvatar = (avatarUrl) => {
+  return instance.patch('/user/updateAvatar', null, {
+    params: {
+      avatarUrl: avatarUrl
+    }
+  })
+}

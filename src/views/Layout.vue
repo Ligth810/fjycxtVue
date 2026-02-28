@@ -1,5 +1,5 @@
 <script setup>
-import { List, User, UserFilled, HomeFilled, Avatar, Crop, EditPen, SwitchButton, Plus, InfoFilled } from '@element-plus/icons-vue'
+import { List, UserFilled, HomeFilled, Avatar, Crop, EditPen, SwitchButton, Plus, InfoFilled, ChatLineRound, DataLine, TrendCharts, Document, Setting, Clock, User } from '@element-plus/icons-vue'
 import { useUserInfoStore } from "@/stores/userinfo.js"; // 引入userInfo的pinia
 import { useTokenStore } from "@/stores/token.js"; // 引入token的pinia
 import router from '@/router';
@@ -9,7 +9,7 @@ const userInfo = useUserInfoStore();
 const tokenStore = useTokenStore();
 
 // 获取用户信息
-import { getUserInfoService } from '@/api/user';
+import { getUserInfoService } from '@/api/user/user';
 const getUserInfo = async () => {
     // 获取用户信息
     const result = await getUserInfoService();
@@ -19,7 +19,7 @@ const getUserInfo = async () => {
 getUserInfo();
 
 // 注销登录
-import { logoutService } from '@/api/user'; // 引用注销登录接口
+import { logoutService } from '@/api/user/user'; // 引用注销登录接口
 const logout = async () => {
     await logoutService(); // 调用注销登录接口
     userInfo.removeUserInfo();
@@ -29,6 +29,9 @@ const handleCommand = (command) => {
     switch (command) {
         case 'info':
             router.push('/userInfo');
+            break;
+        case 'avatar':
+            router.push('/userAvatar');
             break;
         case 'resetPassword':
             router.push('/resetPassword');
@@ -55,19 +58,21 @@ const handleCommand = (command) => {
     }
 }
 </script>
+
 <template>
     <el-container class="container-outside">
         <!-- 头部 -->
         <el-header class="header">
             <div class="header-div">
-                <h1 class="header-h1">用户管理系统</h1>
+                <h1 class="header-h1">房价预测系统</h1>
                 <div class="name-div">
                     <!--下拉框-->
                     <el-dropdown placement="bottom-end" @command="handleCommand">
                         <span class="username-text">用户：{{ userInfo.info.name }}</span>
                         <template #dropdown>
                             <el-dropdown-menu>
-                                <el-dropdown-item command="info" :icon="InfoFilled">基本资料</el-dropdown-item>
+                                <el-dropdown-item command="info" :icon="InfoFilled">个人信息</el-dropdown-item>
+                                <el-dropdown-item command="avatar" :icon="Avatar">用户头像</el-dropdown-item>
                                 <el-dropdown-item command="resetPassword" :icon="EditPen">重置密码</el-dropdown-item>
                                 <el-dropdown-item command="logout" :icon="SwitchButton">退出登录</el-dropdown-item>
                             </el-dropdown-menu>
@@ -86,41 +91,91 @@ const handleCommand = (command) => {
                             <HomeFilled />
                         </el-icon>首页
                     </el-menu-item>
-                    <el-sub-menu index="1" v-if="userInfo.info.userType === 1">
+                    
+                    <el-menu-item index="/communication">
+                        <el-icon>
+                            <ChatLineRound />
+                        </el-icon>交流
+                    </el-menu-item>
+                    
+                    <el-menu-item index="/housePriceHistory">
+                        <el-icon>
+                            <DataLine />
+                        </el-icon>历史房价数据
+                    </el-menu-item>
+                    
+                    <el-menu-item index="/housePricePrediction">
+                        <el-icon>
+                            <TrendCharts />
+                        </el-icon>房价预测
+                    </el-menu-item>
+                    
+                    <el-menu-item index="/articleManagement">
+                        <el-icon>
+                            <Document />
+                        </el-icon>文章管理
+                    </el-menu-item>
+                    
+                    <el-menu-item index="/userManagement" v-if="userInfo.info.userType != '1'">
+                        <el-icon>
+                            <Setting />
+                        </el-icon>系统管理
+                    </el-menu-item>
+                    
+                    <el-menu-item index="/housePriceDataManagement" v-if="userInfo.info.userType ='3'">
+                        <el-icon>
+                            <DataLine />
+                        </el-icon>房价数据管理
+                    </el-menu-item>
+                    
+                    <el-sub-menu index="logManagement">
                         <template #title>
                             <el-icon>
-                                <UserFilled />
+                                <Clock />
                             </el-icon>
-                            <span style="font-size: larger;font-family: '宋体', 'SimSun', serif;">用户管理</span>
+                            <span style="font-size: larger;font-family: '宋体', 'SimSun', serif;">日志管理</span>
                         </template>
                         <div class="sub-menu-div">
-                            <el-menu-item index="/userList">
+                            <el-menu-item index="/predictionLog">
+                                <el-icon>
+                                    <TrendCharts />
+                                </el-icon>
+                                预测日志
+                            </el-menu-item>
+                            <el-menu-item index="/loginLog">
                                 <el-icon>
                                     <UserFilled />
                                 </el-icon>
-                                用户列表
+                                登录日志
                             </el-menu-item>
-                            <el-menu-item index="/register">
+                            <el-menu-item index="/systemLog">
                                 <el-icon>
-                                    <Plus />
+                                    <Setting />
                                 </el-icon>
-                                用户注册
+                                系统日志
                             </el-menu-item>
                         </div>
                     </el-sub-menu>
-                    <el-sub-menu index="2">
+                    
+                    <el-sub-menu index="profile">
                         <template #title>
                             <el-icon>
                                 <User />
                             </el-icon>
-                            <span style="font-size: larger;font-family: '宋体', 'SimSun', serif;">个人中心</span>
+                            <span style="font-size: larger;font-family: '宋体', 'SimSun', serif;">基本资料</span>
                         </template>
                         <div class="sub-menu-div">
                             <el-menu-item index="/userInfo">
                                 <el-icon>
                                     <InfoFilled />
                                 </el-icon>
-                                基本资料
+                                个人信息
+                            </el-menu-item>
+                            <el-menu-item index="/userAvatar">
+                                <el-icon>
+                                    <Avatar />
+                                </el-icon>
+                                用户头像
                             </el-menu-item>
                             <el-menu-item index="/resetPassword">
                                 <el-icon>
@@ -136,11 +191,15 @@ const handleCommand = (command) => {
             <el-main>
                 <router-view></router-view>
                 <!-- 底部 -->
-                <el-footer class="bottom">用户管理系统 ©2025.10 Created by HJL</el-footer>
+                <el-footer class="bottom">
+                    <div class="contact-admin">联系管理员：15078314216</div>
+                    <div class="copyright">房价预测系统 ©2025 Created by HJL</div>
+                </el-footer>
             </el-main>
         </div>
     </el-container>
 </template>
+
 <style scoped lang="scss">
 // 容器布局
 .container-outside {
@@ -234,7 +293,21 @@ const handleCommand = (command) => {
 .bottom {
     height: 10vh;
     display: flex;
-    justify-content: center;
     align-items: center;
+    position: relative;
+}
+
+// 联系管理员
+.contact-admin {
+    position: absolute;
+    left: 20px;
+    font-size: 14px;
+    font-family: "宋体", "SimSun", serif;
+}
+
+// 版权信息
+.copyright {
+    width: 100%;
+    text-align: center;
 }
 </style>

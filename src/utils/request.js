@@ -5,8 +5,8 @@ import { ElMessage } from 'element-plus' // 引入ElMessage
 const baseURL = '/api'
 const instance = axios.create({ baseURL })
 
-import router from '@/router' // 导入路由模块
-import { useTokenStore } from '@/stores/token.js' // 导入用户的token
+import router from '../router/index.js' // 导入路由模块
+import { useTokenStore } from '../stores/token.js' // 导入用户的token
 
 
 // 定义请求拦截器
@@ -29,39 +29,49 @@ instance.interceptors.request.use((config) => {
 // 定义响应拦截器
 instance.interceptors.response.use(
     result => {
+        // 如果是blob类型的响应（如图片），直接返回
+        if (result.config.responseType === 'blob') {
+            return result;
+        }
+        
+        // 登录接口特殊处理，不检查code是否为0
+        if (result.config.url.includes('/login')) {
+            return result;
+        }
+        
         // 判断响应状态码
         if (result.data.code === 0) {
-            return result.data;
+            return result;
         }
-        // 提示错误信息
-        ElMessage.error(result.data.msg ?result.data.msg:'服务器异常')
         // 返回一个错误的promise
         return Promise.reject(result.data);
     },
     error => {
-        // 响应失败的回调
-        if (error.response.status === 401) {
-            ElMessage.error('请先登录')
-            // 清除token
-            useTokenStore().removeToken()
-            // 跳转到登录页面
-            router.push('/login')
-        }else if(error.response.status === 403){
-            ElMessage.error('你没有权限访问该页面')
-            router.push('/404')
-        }
-        else if(error.response.status === 405){
-            ElMessage.error('你的账户已在其他地方登录')
-            // 清除token
-            useTokenStore().removeToken()
-            // 跳转到登录页面
-            router.push('/login')
-        }
-        else{
-            ElMessage.error('服务器异常')
-        }
-        return Promise.reject(error);
-   }
+            // 响应失败的回调
+            if (error.response) {
+                if (error.response.status === 401) {
+                    ElMessage.error('请先登录')
+                    // 清除token
+                    useTokenStore().removeToken()
+                    // 跳转到登录页面
+                    router.push('/login')
+                } else if (error.response.status === 403) {
+                    ElMessage.error('你没有权限访问该页面')
+                    router.push('/404')
+                } else if (error.response.status === 405) {
+                    ElMessage.error('你的账户已在其他地方登录')
+                    // 清除token
+                    useTokenStore().removeToken()
+                    // 跳转到登录页面
+                    router.push('/login')
+                } else {
+                    ElMessage.error('服务器异常')
+                }
+            } else {
+                ElMessage.error('请求失败，请稍后重试')
+            }
+            return Promise.reject(error);
+       }
 )
 
 export default instance;

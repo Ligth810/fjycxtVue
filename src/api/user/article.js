@@ -1,0 +1,57 @@
+import instance from '../../utils/request.js'
+
+// 添加文章
+export const addArticle = (data) => {
+  return instance.post('/article/addArticle', data)
+}
+
+// 删除文章
+export const deleteArticle = (id) => {
+  return instance.post('/article/deleteArticle', null, {
+    params: {
+      id
+    }
+  })
+}
+
+// 修改文章
+export const updateArticle = (data) => {
+  return instance.post('/article/updateArticle', data)
+}
+
+// 获取文章列表
+export const getArticleTotalPageList = (data) => {
+  return instance.post('/article/getArticleTotalPageList', data)
+}
+
+// 获取个人文章列表
+export const getArticleUserPageList = (data) => {
+  return instance.post('/article/getArticleUserPageList', data)
+}
+
+// 获取文章详情
+export const getArticleById = (id) => {
+  return instance.post('/article/getArticleById', null, {
+    params: {
+      id
+    }
+  })
+}
+
+// 发布文章
+export const uploadArticle = (id) => {
+  return instance.post('/article/uploadArticle', null, {
+    params: {
+      id
+    }
+  })
+}
+
+// 取消发布文章
+export const cancelUploadArticle = (id) => {
+  return instance.post('/article/cancelUploadArticle', null, {
+    params: {
+      id
+    }
+  })
+}

@@ -3,7 +3,7 @@ import { ref } from 'vue';
 import { Edit } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { useUserInfoStore } from '@/stores/userinfo';
-import { getUserInfoService, updateUserInfoService } from '@/api/user';
+import { getUserInfoService, updateUserInfoService } from '@/api/user/user';
 
 // 使用userInfo Pinia
 const userInfo = useUserInfoStore();

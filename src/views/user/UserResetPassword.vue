@@ -43,7 +43,7 @@ const resetFormData = () => {
 }
 
 // 提交表单数据
-import { updataPasswordService } from '@/api/user';
+import { updataPasswordService } from '@/api/user/user';
 const submitFormData = async () => {
     // 校验表单
     try{

@@ -1,0 +1,36 @@
+import instance from '../../utils/request.js'
+
+// 添加房价数据
+export const addFj = (data) => {
+  return instance.post('/fj/addFj', data)
+}
+
+// 删除房价数据
+export const deleteFj = (id) => {
+  return instance.post('/fj/deleteFj', null, {
+    params: {
+      id
+    }
+  })
+}
+
+// 修改房价数据
+export const updateFj = (data) => {
+  return instance.post('/fj/updateFj', data)
+}
+
+// 获取房价数据列表
+export const getFjPageList = (data) => {
+  return instance.post('/fj/getFjPageList', data)
+}
+
+// 获取地区下拉
+export const getDropdownData = (province, city, county) => {
+  return instance.post('/fj/getDropdownData', null, {
+    params: {
+      province,
+      city,
+      county
+    }
+  })
+}
