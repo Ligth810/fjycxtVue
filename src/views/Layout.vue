@@ -30,6 +30,8 @@ const logout = async () => {
     await logoutService(); // 调用注销登录接口
     userInfo.removeUserInfo();
     tokenStore.removeToken();
+    // 立即跳转到登录页面
+    router.push('/login');
 }
 const handleCommand = (command) => {
     switch (command) {
@@ -47,9 +49,8 @@ const handleCommand = (command) => {
                 confirmButtonText: '确定',
                 cancelButtonText: '取消',
                 type: 'warning'
-            }).then(() => {
-                logout();
-                router.push('/login');
+            }).then(async () => {
+                await logout();
                 ElMessage({
                     message: '退出登录成功',
                     type: 'success'
@@ -124,13 +125,13 @@ const handleCommand = (command) => {
                         </el-icon>文章管理
                     </el-menu-item>
                     
-                    <el-menu-item index="/userManagement" v-if="userInfo.info.userType != '1'">
+                    <el-menu-item index="/userManagement" v-if="userInfo.info.userTypeDm != '1'">
                         <el-icon>
                             <Setting />
                         </el-icon>系统管理
                     </el-menu-item>
                     
-                    <el-menu-item index="/housePriceDataManagement" v-if="userInfo.info.userType ='3'">
+                    <el-menu-item index="/housePriceDataManagement" v-if="userInfo.info.userTypeDm == 3">                       
                         <el-icon>
                             <DataLine />
                         </el-icon>房价数据管理
