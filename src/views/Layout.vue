@@ -13,7 +13,13 @@ import { getUserInfoService } from '@/api/user/user';
 const getUserInfo = async () => {
     // 获取用户信息
     const result = await getUserInfoService();
-    userInfo.setUserInfo(result.data);
+    console.log('Layout - 接口返回的数据:', result);
+    // 检查响应结构
+    if (result.data && result.data.code === 0) {
+        userInfo.setUserInfo(result.data.data);
+    } else {
+        userInfo.setUserInfo(result.data);
+    }
 }
 // 调用获取用户信息函数
 getUserInfo();
@@ -68,7 +74,9 @@ const handleCommand = (command) => {
                 <div class="name-div">
                     <!--下拉框-->
                     <el-dropdown placement="bottom-end" @command="handleCommand">
-                        <span class="username-text">用户：{{ userInfo.info.name }}</span>
+                        <div class="user-avatar-container">
+                            <el-avatar :size="40" :src="userInfo.info.userPic || userInfo.info.avatar || 'https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png'" />
+                        </div>
                         <template #dropdown>
                             <el-dropdown-menu>
                                 <el-dropdown-item command="info" :icon="InfoFilled">个人信息</el-dropdown-item>
@@ -191,9 +199,9 @@ const handleCommand = (command) => {
             <el-main>
                 <router-view></router-view>
                 <!-- 底部 -->
-                <el-footer class="bottom">
+                <el-footer class="bottom" v-if="$route.path === '/home'">
                     <div class="contact-admin">联系管理员：15078314216</div>
-                    <div class="copyright">房价预测系统 ©2025 Created by HJL</div>
+                    <div class="copyright">房价预测系统 ©2026 Created by HJL</div>
                 </el-footer>
             </el-main>
         </div>
@@ -213,9 +221,12 @@ const handleCommand = (command) => {
 .main-div {
     display: flex;
     justify-content: space-between;
+    min-height: 87vh;
 
     .el-main {
-        height: 87vh;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
     }
 }
 
@@ -249,7 +260,23 @@ const handleCommand = (command) => {
     }
 }
 
-// 用户名文字样式
+// 用户头像容器样式
+.user-avatar-container {
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    transition: background-color 0.3s ease;
+    
+    &:hover {
+        background-color: #f5f5f5;
+    }
+    
+    .el-avatar {
+        cursor: pointer;
+    }
+}
+
+// 用户名文字样式（保留兼容）
 .username-text {
     font-size: 16px;
     font-weight: 600;
@@ -294,7 +321,9 @@ const handleCommand = (command) => {
     height: 10vh;
     display: flex;
     align-items: center;
-    position: relative;
+    position: sticky;
+    bottom: 0;
+    background-color: #f0f8ff;
 }
 
 // 联系管理员

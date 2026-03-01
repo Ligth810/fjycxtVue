@@ -7,6 +7,7 @@ const home = () => import('../views/Home.vue')
 const login = () => import('../views/Login.vue')
 const register = () => import('../views/Register.vue')
 const userInfo = () => import('../views/user/UserInfo.vue')
+const userAvatar = () => import('../views/user/UserAvatar.vue')
 const resetPassword = () => import('../views/user/UserResetPassword.vue')
 
 // 路由配置
@@ -55,6 +56,15 @@ const routes = [
         component: userInfo,
         meta: {
           title: '个人中心',
+          requiresAuth: true
+        }
+      },
+      {
+        path: 'userAvatar',
+        name: 'UserAvatar',
+        component: userAvatar,
+        meta: {
+          title: '用户头像',
           requiresAuth: true
         }
       },

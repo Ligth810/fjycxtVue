@@ -34,8 +34,8 @@ instance.interceptors.response.use(
             return result;
         }
         
-        // 登录接口特殊处理，不检查code是否为0
-        if (result.config.url.includes('/login')) {
+        // 登录接口和用户信息接口特殊处理，不检查code是否为0
+        if (result.config.url.includes('/login') || result.config.url.includes('/getUserInfo')) {
             return result;
         }
         
