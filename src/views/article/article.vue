@@ -89,12 +89,13 @@
     </div>
   </el-dialog>
 
-  <!-- 新增文章对话框 -->
+  <!-- 新增/编辑文章对话框 -->
   <el-dialog
     v-model="addDialogVisible"
-    title="新增文章"
+    :title="isEdit ? '编辑文章' : '新增文章'"
     width="800px"
     :close-on-click-modal="false"
+    @closed="handleDialogClosed"
   >
     <el-form :model="addArticleForm" label-width="80px">
       <el-form-item label="标题">
@@ -132,9 +133,9 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, nextTick } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { getArticleUserPageList, deleteArticle, uploadArticle, cancelUploadArticle, getArticleById, addArticle } from '@/api/user/article.js';
+import { getArticleUserPageList, deleteArticle, uploadArticle, cancelUploadArticle, getArticleById, addArticle, updateArticle } from '@/api/user/article.js';
 import { uploadFile } from '@/api/user/upload.js';
 import { QuillEditor } from '@vueup/vue-quill';
 import '@vueup/vue-quill/dist/vue-quill.snow.css';
@@ -213,18 +214,37 @@ const handleReset = () => {
   fetchArticleList();
 };
 
-// Add article dialog
+// Add/edit article dialog
 const addDialogVisible = ref(false);
 const addArticleForm = ref({
+  id: '',
   title: '',
   content: '',
   coverImg: ''
 });
+const isEdit = ref(false);
 
 // Handle add
 const handleAdd = () => {
-  addDialogVisible.value = true;
-  addArticleForm.value = { title: '', content: '', coverImg: '' };
+  isEdit.value = false;
+  // 先清空表单再打开对话框
+  addArticleForm.value = { id: '', title: '', content: '', coverImg: '' };
+  // 使用 nextTick 确保表单清空后再打开对话框，避免 QuillEditor 显示旧内容
+  nextTick(() => {
+    addDialogVisible.value = true;
+  });
+};
+
+// Handle dialog closed
+const handleDialogClosed = () => {
+  isEdit.value = false;
+  // 清空表单数据
+  addArticleForm.value = {
+    id: '',
+    title: '',
+    content: '<p></p>',
+    coverImg: ''
+  };
 };
 
 // Handle file upload
@@ -241,7 +261,7 @@ const handleFileUpload = async (file) => {
   }
 };
 
-// Submit add article
+// Submit add/edit article
 const submitAddArticle = async () => {
   if (!addArticleForm.value.title.trim()) {
     ElMessage.warning('请输入文章标题');
@@ -252,21 +272,46 @@ const submitAddArticle = async () => {
     return;
   }
   try {
-    await addArticle(addArticleForm.value);
-    ElMessage.success('文章新增成功');
+    if (isEdit.value) {
+      console.log('修改文章参数:', addArticleForm.value);
+      await updateArticle(addArticleForm.value);
+      ElMessage.success('文章修改成功');
+    } else {
+      await addArticle(addArticleForm.value);
+      ElMessage.success('文章新增成功');
+    }
     addDialogVisible.value = false;
     fetchArticleList();
   } catch (error) {
-    console.error('新增文章失败:', error);
-    ElMessage.error('新增文章失败');
+    console.error('操作失败:', error);
+    ElMessage.error(isEdit.value ? '文章修改失败' : '文章新增失败');
   }
 };
 
 // Handle edit
-const handleEdit = (row) => {
-  ElMessage.info(`编辑文章: ${row.title}`);
-  // TODO: 跳转到编辑文章页面
-  // router.push(`/article/edit/${row.id}`);
+const handleEdit = async (row) => {
+  try {
+    const res = await getArticleById(row.id);
+    let data = null;
+    if (res.data && res.data.title) {
+      data = res.data;
+    } else if (res.title) {
+      data = res;
+    }
+    if (data) {
+      addArticleForm.value = {
+        id: row.id,
+        title: data.title,
+        content: data.content,
+        coverImg: data.coverImg
+      };
+      isEdit.value = true;
+      addDialogVisible.value = true;
+    }
+  } catch (error) {
+    console.error('获取文章详情失败:', error);
+    ElMessage.error('获取文章详情失败');
+  }
 };
 
 // Handle view detail
