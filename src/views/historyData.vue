@@ -1,13 +1,17 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getFjPageList, getDropdownData } from '@/api/admin/fj.js'
+import * as echarts from 'echarts'
 
 const dataList = ref([])
 const loading = ref(false)
 const total = ref(0)
 const pageNum = ref(1)
 const pageSize = ref(10)
+const chartDialogVisible = ref(false)
+const chartInstance = ref(null)
+const chartData = ref([])
 
 const searchForm = ref({
   province: '',
@@ -243,6 +247,111 @@ const handleSizeChange = (val) => {
   fetchDataList()
 }
 
+const handleDrawChart = async () => {
+  if (!searchForm.value.province || !searchForm.value.city || !searchForm.value.county || !searchForm.value.town) {
+    ElMessage.warning('请先选择省、市、县、镇')
+    return
+  }
+  
+  try {
+    const reqData = {
+      province: searchForm.value.province,
+      city: searchForm.value.city,
+      county: searchForm.value.county,
+      town: searchForm.value.town,
+      pageNum: 1,
+      pageSize: 1000
+    }
+    
+    if (searchForm.value.startTime) {
+      reqData.startTime = searchForm.value.startTime
+    }
+    if (searchForm.value.endTime) {
+      reqData.endTime = searchForm.value.endTime
+    }
+    
+    const res = await getFjPageList(reqData)
+    
+    let data = null
+    if (res.data && res.data.records) {
+      data = res.data.records
+    } else if (res.records) {
+      data = res.records
+    } else {
+      data = []
+    }
+    
+    if (data.length === 0) {
+      ElMessage.warning('暂无数据可绘制')
+      return
+    }
+    
+    chartData.value = data.sort((a, b) => {
+      if (a.year !== b.year) {
+        return a.year - b.year
+      }
+      return a.month - b.month
+    })
+    
+    chartDialogVisible.value = true
+    
+    await nextTick()
+    initChart()
+    
+  } catch (error) {
+    console.error('获取图表数据失败:', error)
+    ElMessage.error('获取图表数据失败')
+  }
+}
+
+const initChart = () => {
+  const chartDom = document.getElementById('chart-container')
+  if (!chartDom) return
+  
+  if (chartInstance.value) {
+    chartInstance.value.dispose()
+  }
+  
+  chartInstance.value = echarts.init(chartDom)
+  
+  const dates = chartData.value.map(item => `${item.year}年${item.month}月`)
+  const prices = chartData.value.map(item => item.price)
+  
+  const option = {
+    title: {
+      text: `${searchForm.value.province}-${searchForm.value.city}-${searchForm.value.county}-${searchForm.value.town} 房价走势`,
+      left: 'center'
+    },
+    tooltip: {
+      trigger: 'axis'
+    },
+    xAxis: {
+      type: 'category',
+      data: dates,
+      axisLabel: {
+        rotate: 45
+      },
+      boundaryGap: false
+    },
+    yAxis: {
+      type: 'value',
+      name: '价格'
+    },
+    series: [
+      {
+        name: '房价',
+        type: 'line',
+        data: prices
+      }
+    ]
+  }
+  
+  chartInstance.value.setOption(option)
+  
+  window.addEventListener('resize', () => {
+    chartInstance.value && chartInstance.value.resize()
+  })
+}
 onMounted(() => {
   loadProvinces()
   fetchDataList()
@@ -358,6 +467,7 @@ onMounted(() => {
           <el-form-item>
             <el-button type="primary" @click="handleSearch">搜索</el-button>
             <el-button @click="handleReset">重置</el-button>
+            <el-button type="success" @click="handleDrawChart">绘制折线图</el-button>
           </el-form-item>
         </el-col>
       </el-row>
@@ -397,6 +507,15 @@ onMounted(() => {
       style="margin-top: 20px; justify-content: flex-end;"
     />
   </el-card>
+  
+  <el-dialog 
+    v-model="chartDialogVisible" 
+    title="房价走势折线图" 
+    width="80%"
+    :close-on-click-modal="false"
+  >
+    <div id="chart-container" style="width: 100%; height: 500px;"></div>
+  </el-dialog>
 </template>
 
 <style scoped>
@@ -413,3 +532,4 @@ onMounted(() => {
   margin-bottom: 20px;
 }
 </style>
+
