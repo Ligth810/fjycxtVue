@@ -9,6 +9,9 @@ const register = () => import('../views/Register.vue')
 const userInfo = () => import('../views/user/UserInfo.vue')
 const userAvatar = () => import('../views/user/UserAvatar.vue')
 const resetPassword = () => import('../views/user/UserResetPassword.vue')
+const predictLog = () => import('../views/log/predictLog.vue')
+const loginLog = () => import('../views/log/loginLog.vue')
+const systemLog = () => import('../views/log/systemLog.vue')
 
 // 路由配置
 const routes = [
@@ -74,6 +77,33 @@ const routes = [
         component: resetPassword,
         meta: {
           title: '重置密码',
+          requiresAuth: true
+        }
+      },
+      {
+        path: 'predictionLog',
+        name: 'PredictionLog',
+        component: predictLog,
+        meta: {
+          title: '预测日志',
+          requiresAuth: true
+        }
+      },
+      {
+        path: 'loginLog',
+        name: 'LoginLog',
+        component: loginLog,
+        meta: {
+          title: '登录日志',
+          requiresAuth: true
+        }
+      },
+      {
+        path: 'systemLog',
+        name: 'SystemLog',
+        component: systemLog,
+        meta: {
+          title: '系统日志',
           requiresAuth: true
         }
       }
