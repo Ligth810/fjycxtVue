@@ -12,6 +12,8 @@ const resetPassword = () => import('../views/user/UserResetPassword.vue')
 const predictLog = () => import('../views/log/predictLog.vue')
 const loginLog = () => import('../views/log/loginLog.vue')
 const systemLog = () => import('../views/log/systemLog.vue')
+const housePriceDataManagement = () => import('../views/dataManagement.vue')
+const communication = () => import('../views/article/chat.vue')
 
 // 路由配置
 const routes = [
@@ -104,6 +106,24 @@ const routes = [
         component: systemLog,
         meta: {
           title: '系统日志',
+          requiresAuth: true
+        }
+      },
+      {
+        path: 'housePriceDataManagement',
+        name: 'HousePriceDataManagement',
+        component: housePriceDataManagement,
+        meta: {
+          title: '房价数据管理',
+          requiresAuth: true
+        }
+      },
+      {
+        path: 'communication',
+        name: 'Communication',
+        component: communication,
+        meta: {
+          title: '交流模块',
           requiresAuth: true
         }
       }

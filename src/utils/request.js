@@ -34,8 +34,12 @@ instance.interceptors.response.use(
             return result;
         }
         
-        // 登录接口、用户信息接口和日志接口特殊处理，不检查code是否为0
-        if (result.config.url.includes('/login') || result.config.url.includes('/getUserInfo') || result.config.url.includes('/getLogPageList')) {
+        // 登录接口、用户信息接口、日志接口、房价数据接口、区域下拉接口和文章接口特殊处理，不检查code是否为0
+        if (result.config.url.includes('/login') || result.config.url.includes('/getUserInfo') || 
+            result.config.url.includes('/getLogPageList') || result.config.url.includes('/getFjPageList') || 
+            result.config.url.includes('/getDropdownData') || result.config.url.includes('/addFj') || 
+            result.config.url.includes('/getFj') || result.config.url.includes('/updateFj') || 
+            result.config.url.includes('/deleteFj') || result.config.url.includes('/article/')) {
             return result;
         }
         

@@ -19,6 +19,15 @@ export const updateFj = (data) => {
   return instance.post('/fj/updateFj', data)
 }
 
+// 获取房价数据详情
+export const getFj = (id) => {
+  return instance.get('/fj/getFj', {
+    params: {
+      id
+    }
+  })
+}
+
 // 获取房价数据列表
 export const getFjPageList = (data) => {
   return instance.post('/fj/getFjPageList', data)
