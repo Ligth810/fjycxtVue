@@ -85,7 +85,7 @@
         <span class="detail-author">作者: {{ articleDetail.name || '未知' }}</span>
         <span class="detail-time">{{ formatDate(articleDetail.uploadTime) }}</span>
       </div>
-      <div class="detail-content" v-html="articleDetail.content"></div>
+      <div class="detail-content">{{ articleDetail.content }}</div>
     </div>
   </el-dialog>
 
@@ -114,15 +114,13 @@
         </div>
       </el-form-item>
       <el-form-item label="内容">
-        <div style="width: 100%;">
-          <QuillEditor 
-            v-model:content="addArticleForm.content" 
-            theme="snow" 
-            placeholder="请输入文章内容"
-            contentType="html"
-            style="height: 150px;"
-          />
-        </div>
+        <el-input
+          v-model="addArticleForm.content"
+          type="textarea"
+          :rows="10"
+          placeholder="请输入文章内容"
+          style="width: 100%;"
+        ></el-input>
       </el-form-item>
     </el-form>
     <template #footer>
@@ -137,8 +135,6 @@ import { ref, onMounted, nextTick } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { getArticleUserPageList, deleteArticle, uploadArticle, cancelUploadArticle, getArticleById, addArticle, updateArticle } from '@/api/user/article.js';
 import { uploadFile } from '@/api/user/upload.js';
-import { QuillEditor } from '@vueup/vue-quill';
-import '@vueup/vue-quill/dist/vue-quill.snow.css';
 
 // Search form
 const searchForm = ref({
@@ -242,7 +238,7 @@ const handleDialogClosed = () => {
   addArticleForm.value = {
     id: '',
     title: '',
-    content: '<p></p>',
+    content: '',
     coverImg: ''
   };
 };
@@ -291,6 +287,11 @@ const submitAddArticle = async () => {
 // Handle edit
 const handleEdit = async (row) => {
   try {
+    if (row.state === '已发布') {
+      ElMessage.warning('该文章已发布，无法进行修改');
+      return;
+    }
+    
     const res = await getArticleById(row.id);
     let data = null;
     if (res.data && res.data.title) {
