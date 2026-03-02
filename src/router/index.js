@@ -15,6 +15,7 @@ const systemLog = () => import('../views/log/systemLog.vue')
 const housePriceDataManagement = () => import('../views/dataManagement.vue')
 const housePriceHistory = () => import('../views/historyData.vue')
 const communication = () => import('../views/article/chat.vue')
+const articleManagement = () => import('../views/article/article.vue')
 
 // 路由配置
 const routes = [
@@ -134,6 +135,15 @@ const routes = [
         component: communication,
         meta: {
           title: '交流模块',
+          requiresAuth: true
+        }
+      },
+      {
+        path: 'articleManagement',
+        name: 'ArticleManagement',
+        component: articleManagement,
+        meta: {
+          title: '文章管理',
           requiresAuth: true
         }
       }
