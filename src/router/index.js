@@ -13,6 +13,7 @@ const predictLog = () => import('../views/log/predictLog.vue')
 const loginLog = () => import('../views/log/loginLog.vue')
 const systemLog = () => import('../views/log/systemLog.vue')
 const housePriceDataManagement = () => import('../views/dataManagement.vue')
+const housePriceHistory = () => import('../views/historyData.vue')
 const communication = () => import('../views/article/chat.vue')
 
 // 路由配置
@@ -115,6 +116,15 @@ const routes = [
         component: housePriceDataManagement,
         meta: {
           title: '房价数据管理',
+          requiresAuth: true
+        }
+      },
+      {
+        path: 'housePriceHistory',
+        name: 'HousePriceHistory',
+        component: housePriceHistory,
+        meta: {
+          title: '历史房价数据',
           requiresAuth: true
         }
       },
