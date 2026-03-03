@@ -4,6 +4,8 @@ import { User, Lock, Phone, Message } from '@element-plus/icons-vue'
 import { ref, onMounted, onUnmounted } from 'vue'
 import router from "@/router"
 import { useTokenStore } from "@/stores/token"
+import Vue3SlideVerify from 'vue3-slide-verify'
+import 'vue3-slide-verify/dist/style.css'
 
 // 使用 token
 const tokenStore = useTokenStore();
@@ -39,6 +41,9 @@ const captchaUrl = ref('')
 const codeSending = ref(false)
 const countdown = ref(0)
 const timer = ref(null)
+
+// 滑动验证码对话框
+const slideVerifyVisible = ref(false)
 
 // 密码登录表单验证规则
 const passwordRules = ref({
@@ -164,6 +169,16 @@ const sendCode = async () => {
   try {
     // 验证手机号
     await phoneFormRef.value.validateField('phone')
+    // 显示滑动验证码
+    slideVerifyVisible.value = true
+  } catch (error) {
+    console.error('验证手机号失败:', error)
+  }
+}
+
+// 滑动验证成功回调
+const onSlideSuccess = async () => {
+  try {
     codeSending.value = true
     await sendSmsCode({ phone: phoneFormData.value.phone })
     ElMessage.success("验证码已发送")
@@ -176,12 +191,24 @@ const sendCode = async () => {
         timer.value = null
       }
     }, 1000)
+    // 关闭滑动验证码对话框
+    slideVerifyVisible.value = false
   } catch (error) {
     console.error('发送验证码失败:', error)
     ElMessage.error(error.response?.data?.message || '发送验证码失败，请稍后重试')
   } finally {
     codeSending.value = false
   }
+}
+
+// 滑动验证失败回调
+const onSlideFail = () => {
+  ElMessage.error('滑动验证失败，请重试')
+}
+
+// 滑动验证刷新回调
+const onSlideRefresh = () => {
+  ElMessage.info('验证码已刷新')
 }
 
 // 手机号登录
@@ -383,6 +410,23 @@ onUnmounted(() => {
       </div>
     </div>
   </div>
+  
+  <!-- 滑动验证码对话框 -->
+  <el-dialog
+    v-model="slideVerifyVisible"
+    title="滑动验证"
+    width="400px"
+    :close-on-click-modal="false"
+    :close-on-press-escape="false"
+  >
+    <div style="display: flex; justify-content: center;">
+      <Vue3SlideVerify
+        @success="onSlideSuccess"
+        @fail="onSlideFail"
+        @refresh="onSlideRefresh"
+      />
+    </div>
+  </el-dialog>
 </template>
 
 <style scoped lang="scss">
