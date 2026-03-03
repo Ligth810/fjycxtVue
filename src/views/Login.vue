@@ -120,16 +120,25 @@ const handlePasswordLogin = async () => {
     
     // 验证通过，继续登录
     loading.value = true
-    const result = await passwordLogin(passwordFormData.value)
-    // 登录成功，存储token
-    if (result && result.data && result.data.data) {
-      tokenStore.setToken(result.data.data)
-      ElMessage.success("登录成功")
+    const response = await passwordLogin(passwordFormData.value)
+    
+    // 正确解析响应数据
+    // response 是 axios 的响应对象，实际数据在 response.data 中
+    const result = response.data
+    
+    // 检查后端返回的 code
+    if (result.code === 0) {
+      // 登录成功
+      tokenStore.setToken(result.data)  // result.data 就是 token 字符串
+      ElMessage.success(result.msg || "登录成功")
       router.push('/home')
       // 清空表单
       passwordFormData.value = { username: '', password: '', captcha: '', captchaKey: '' }
     } else {
-      throw new Error('登录响应格式错误')
+      // 登录失败，显示后端返回的错误信息
+      ElMessage.error(result.msg || '登录失败')
+      // 登录失败后刷新验证码
+      refreshCaptcha()
     }
   } catch (error) {
     // 判断是表单验证错误还是登录错误
@@ -137,9 +146,10 @@ const handlePasswordLogin = async () => {
       // 这是表单验证错误，ElMessage 已经自动显示，不需要额外提示
       console.log('表单验证失败:', error)
     } else if (error.response) {
-      // 后端返回的错误
-      ElMessage.error(error.response?.data?.message || '登录失败，请检查用户名和密码')
+      // HTTP 错误（如 500 等）
+      ElMessage.error(error.response?.data?.msg || '服务器错误，请稍后重试')
     } else {
+      // 网络错误或其他错误
       ElMessage.error(error.message || '登录失败，请稍后重试')
     }
     // 登录失败后刷新验证码
@@ -180,19 +190,21 @@ const handlePhoneLogin = async () => {
     await phoneFormRef.value.validate()
     loading.value = true
     
-    const result = await smsLogin(phoneFormData.value)
+    const response = await smsLogin(phoneFormData.value)
+    const result = response.data
     
-    // 登录成功，存储token
-    tokenStore.setToken(result.data.data)
-    
-    ElMessage.success("登录成功")
-    router.push('/home')
-    
-    // 清空表单
-    phoneFormData.value = { phone: '', code: '' }
+    if (result.code === 0) {
+      tokenStore.setToken(result.data)  // result.data 就是 token
+      ElMessage.success(result.msg || "登录成功")
+      router.push('/home')
+      // 清空表单
+      phoneFormData.value = { phone: '', code: '' }
+    } else {
+      ElMessage.error(result.msg || '登录失败')
+    }
   } catch (error) {
     console.error('登录失败:', error)
-    ElMessage.error(error.response?.data?.message || '登录失败，请检查手机号和验证码')
+    ElMessage.error(error.response?.data?.msg || '登录失败，请检查手机号和验证码')
   } finally {
     loading.value = false
   }
@@ -574,3 +586,5 @@ onUnmounted(() => {
   }
 }
 </style>
+
+
