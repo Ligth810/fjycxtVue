@@ -125,7 +125,7 @@ const handleCommand = (command) => {
                         </el-icon>文章管理
                     </el-menu-item>
                     
-                    <el-menu-item index="/userManagement" v-if="userInfo.info.userTypeDm != '1'">
+                    <el-menu-item index="/systemManagement" v-if="userInfo.info.userTypeDm != '1'">
                         <el-icon>
                             <Setting />
                         </el-icon>系统管理

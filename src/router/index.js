@@ -17,6 +17,7 @@ const housePriceHistory = () => import('../views/historyData.vue')
 const predict = () => import('../views/predict.vue')
 const communication = () => import('../views/article/chat.vue')
 const articleManagement = () => import('../views/article/article.vue')
+const systemManagement = () => import('../views/system.vue')
 
 // 路由配置
 const routes = [
@@ -154,6 +155,15 @@ const routes = [
         component: predict,
         meta: {
           title: '房价预测',
+          requiresAuth: true
+        }
+      },
+      {
+        path: 'systemManagement',
+        name: 'SystemManagement',
+        component: systemManagement,
+        meta: {
+          title: '系统管理',
           requiresAuth: true
         }
       }
