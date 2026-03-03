@@ -1,7 +1,7 @@
 <script setup>
 import { ElMessage } from 'element-plus'
 import { User, Lock, Phone, Message } from '@element-plus/icons-vue'
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import router from "@/router"
 import { useTokenStore } from "@/stores/token"
 import Vue3SlideVerify from 'vue3-slide-verify'
@@ -44,6 +44,7 @@ const timer = ref(null)
 
 // 滑动验证码对话框
 const slideVerifyVisible = ref(false)
+const slideVerifyRef = ref(null)
 
 // 密码登录表单验证规则
 const passwordRules = ref({
@@ -196,6 +197,8 @@ const onSlideSuccess = async () => {
   } catch (error) {
     console.error('发送验证码失败:', error)
     ElMessage.error(error.response?.data?.message || '发送验证码失败，请稍后重试')
+    // 发送失败时重置滑动验证码
+    resetSlideVerify()
   } finally {
     codeSending.value = false
   }
@@ -204,12 +207,31 @@ const onSlideSuccess = async () => {
 // 滑动验证失败回调
 const onSlideFail = () => {
   ElMessage.error('滑动验证失败，请重试')
+  // 滑动验证失败时重置
+  resetSlideVerify()
 }
 
 // 滑动验证刷新回调
 const onSlideRefresh = () => {
   ElMessage.info('验证码已刷新')
 }
+
+// 重置滑动验证码
+const resetSlideVerify = () => {
+  if (slideVerifyRef.value) {
+    slideVerifyRef.value.refresh()
+  }
+}
+
+// 监听对话框打开，自动重置滑动验证码
+watch(slideVerifyVisible, (newVal) => {
+  if (newVal) {
+    // 使用nextTick确保DOM更新后再重置
+    nextTick(() => {
+      resetSlideVerify()
+    })
+  }
+})
 
 // 手机号登录
 const handlePhoneLogin = async () => {
@@ -421,6 +443,7 @@ onUnmounted(() => {
   >
     <div style="display: flex; justify-content: center;">
       <Vue3SlideVerify
+        ref="slideVerifyRef"
         @success="onSlideSuccess"
         @fail="onSlideFail"
         @refresh="onSlideRefresh"
