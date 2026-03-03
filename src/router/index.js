@@ -14,6 +14,7 @@ const loginLog = () => import('../views/log/loginLog.vue')
 const systemLog = () => import('../views/log/systemLog.vue')
 const housePriceDataManagement = () => import('../views/dataManagement.vue')
 const housePriceHistory = () => import('../views/historyData.vue')
+const predict = () => import('../views/predict.vue')
 const communication = () => import('../views/article/chat.vue')
 const articleManagement = () => import('../views/article/article.vue')
 
@@ -144,6 +145,15 @@ const routes = [
         component: articleManagement,
         meta: {
           title: '文章管理',
+          requiresAuth: true
+        }
+      },
+      {
+        path: 'housePricePrediction',
+        name: 'housePricePrediction',
+        component: predict,
+        meta: {
+          title: '房价预测',
           requiresAuth: true
         }
       }

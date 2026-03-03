@@ -1,5 +1,11 @@
 <template>
-  <div class="article-management">
+  <el-card class="article-card">
+    <template #header>
+      <div class="card-header">
+        <span>文章管理</span>
+      </div>
+    </template>
+    
     <el-form :model="searchForm" inline class="filter-form">
       <el-form-item label="标题">
         <el-input v-model="searchForm.title" placeholder="请输入标题" style="width: 200px;" clearable></el-input>
@@ -68,7 +74,7 @@
       >
       </el-pagination>
     </div>
-  </div>
+  </el-card>
   <!-- 文章详情对话框 -->
   <el-dialog
     v-model="detailDialogVisible"
@@ -411,7 +417,7 @@ const handlePublish = async (row) => {
 // Handle page size change
 const handleSizeChange = (val) => {
   pagination.value.pageSize = val;
-  pagination.value.pageNum = 1; // 切换每页条数时重置到第一页
+  pagination.value.pageNum = 1;
   fetchArticleList();
 };
 
@@ -423,15 +429,17 @@ const handleCurrentChange = (val) => {
 </script>
 
 <style scoped>
-.article-management {
-  padding: 20px;
-  background-color: #f5f7fa;
-  min-height: calc(100vh - 60px);
+.article-card {
+  margin: 20px;
+}
+
+.card-header {
+  font-size: 18px;
+  font-weight: bold;
 }
 
 .filter-form {
   margin-bottom: 20px;
-  padding: 20px;
   background-color: #fff;
   border-radius: 4px;
   box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.05);

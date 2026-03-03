@@ -691,7 +691,6 @@ onMounted(() => {
         </el-col>
       </el-row>
     </el-form>
-    
     <el-table 
       :data="dataList" 
       v-loading="loading" 

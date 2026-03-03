@@ -4,3 +4,8 @@ import instance from '../../utils/request.js'
 export const predictFastApi = (data) => {
   return instance.post('/predictFastApi/predictFastApi', data)
 }
+
+// 获取预测期限下拉框
+export const getMonthsXl = () => {
+  return instance.post('/predictFastApi/getMonthsXl')
+}
