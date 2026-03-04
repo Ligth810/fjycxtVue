@@ -1,13 +1,21 @@
 <script setup>
-import { ref, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ref, onMounted, computed } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { getUserList } from '@/api/user/user.js'
+import { disableUser, cancelDisableUser, deleteUser, resetLoginFailure, resetUserPassword, addSystemAdmin, removeSystemAdmin } from '@/api/admin/admin.js'
+import { useUserInfoStore } from '@/stores/userinfo.js'
 
+const userInfoStore = useUserInfoStore()
 const userList = ref([])
 const loading = ref(false)
 const total = ref(0)
 const pageNum = ref(1)
 const pageSize = ref(10)
+
+// 检查是否有操作权限（userTypeDm === 3才有操作权限）
+const hasPermission = computed(() => {
+  return userInfoStore.info.userTypeDm === 3
+})
 
 const searchForm = ref({
   keyword: '',
@@ -100,6 +108,181 @@ const handleSizeChange = (val) => {
   fetchUserList()
 }
 
+// 切换用户状态（禁用/启用）
+const handleToggleStatus = async (row) => {
+  try {
+    const action = row.disable === 0 ? '禁用' : '启用'
+    await ElMessageBox.confirm(
+      `确定要${action}用户「${row.username}」吗？`,
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
+    
+    const api = row.disable === 0 ? disableUser : cancelDisableUser
+    const res = await api(row.id)
+    
+    if (res.data.code === 0) {
+      ElMessage.success(res.data.msg || `${action}用户成功`)
+      fetchUserList()
+    } else {
+      ElMessage.error(res.data.msg || `${action}用户失败`)
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('操作失败:', error)
+      ElMessage.error(error.response?.data?.msg || '操作失败，请稍后重试')
+    }
+  }
+}
+
+// 删除用户
+const handleDelete = async (row) => {
+  try {
+    await ElMessageBox.confirm(
+      `确定要删除用户「${row.username}」吗？删除后无法恢复！`,
+      '警告',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'danger'
+      }
+    )
+    
+    const res = await deleteUser(row.id)
+    
+    if (res.data.code === 0) {
+      ElMessage.success(res.data.msg || '删除用户成功')
+      fetchUserList()
+    } else {
+      ElMessage.error(res.data.msg || '删除用户失败')
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('删除失败:', error)
+      ElMessage.error(error.response?.data?.msg || '删除失败，请稍后重试')
+    }
+  }
+}
+
+// 清除登录时间限制
+const handleResetLoginFailure = async () => {
+  try {
+    console.log('清除登录时间限制按钮被点击')
+    const { value: username } = await ElMessageBox.prompt(
+      '请输入要清除登录时间限制的用户名:',
+      '清除登录时间限制',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+        inputPattern: /^[a-zA-Z0-9_]+$/,
+        inputErrorMessage: '用户名只能包含字母、数字和下划线'
+      }
+    )
+    
+    if (!username) {
+      ElMessage.warning('用户名不能为空')
+      return
+    }
+    
+    console.log('准备调用接口，用户名:', username)
+    const res = await resetLoginFailure(username)
+    
+    console.log('接口返回:', res)
+    if (res.data.code === 0) {
+      ElMessage.success(res.data.msg || '清除登录时间限制成功')
+      fetchUserList()
+    } else {
+      ElMessage.error(res.data.msg || '清除登录时间限制失败')
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('清除登录时间限制失败:', error)
+      ElMessage.error(error.response?.data?.msg || '清除登录时间限制失败，请稍后重试')
+    }
+  }
+}
+
+// 重置用户密码
+const handleResetUserPassword = async () => {
+  try {
+    console.log('重置用户密码按钮被点击')
+    const { value: username } = await ElMessageBox.prompt(
+      '请输入要重置密码的用户名:',
+      '重置用户密码',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
+    
+    if (!username) {
+      ElMessage.warning('用户名不能为空')
+      return
+    }
+    
+    console.log('准备调用接口，用户名:', username)
+    const res = await resetUserPassword(username)
+    
+    console.log('接口返回:', res)
+    const code = res.code ?? res.data?.code;
+    const msg = res.msg ?? res.data?.msg;
+    if (code === 0) {
+      ElMessage.success(msg || '重置用户密码成功')
+      fetchUserList()
+    } else {
+      ElMessage.error(msg || '重置用户密码失败')
+    }
+  } catch (error) {
+    if (error === 'cancel') {
+      console.log('用户取消了重置密码操作')
+    } else {
+      console.error('重置用户密码失败:', error)
+      ElMessage.error(error.response?.data?.msg || '重置用户密码失败，请稍后重试')
+    }
+  }
+}
+
+// 切换系统管理员状态
+const toggleSystemAdmin = async (row) => {
+  try {
+    const isAdmin = row.userTypeDm === 2
+    const action = isAdmin ? '撤销' : '设为'
+    const api = isAdmin ? removeSystemAdmin : addSystemAdmin
+    
+    await ElMessageBox.confirm(
+      `确定要${action}用户「${row.username}」为系统管理员吗？`,
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
+    
+    const res = await api(row.id)
+    
+    const code = res.code ?? res.data?.code;
+    const msg = res.msg ?? res.data?.msg;
+    if (code === 0) {
+      ElMessage.success(msg || `${action}系统管理员成功`)
+      fetchUserList()
+    } else {
+      ElMessage.error(msg || `${action}系统管理员失败`)
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('切换系统管理员状态失败:', error)
+      ElMessage.error(error.response?.data?.msg || '切换系统管理员状态失败，请稍后重试')
+    }
+  }
+}
+
 onMounted(() => {
   fetchUserList()
 })
@@ -149,6 +332,17 @@ onMounted(() => {
       </el-row>
     </el-form>
     
+    <!-- 操作按钮区域 -->
+    <div style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <el-button type="primary">新增用户</el-button>
+        <el-button style="margin-left: 10px;" @click="handleResetLoginFailure">清除登录时间限制</el-button>
+      </div>
+      <div v-if="hasPermission">
+        <el-button type="warning" style="margin-left: 10px;" @click="handleResetUserPassword">重置用户密码</el-button>
+      </div>
+    </div>
+    
     <el-table 
       :data="userList" 
       v-loading="loading" 
@@ -181,6 +375,7 @@ onMounted(() => {
           <el-button 
             :type="row.disable === 0 ? 'warning' : 'primary'" 
             size="small"
+            :disabled="!hasPermission"
             @click="handleToggleStatus(row)"
           >
             {{ row.disable === 0 ? '禁用' : '启用' }}
@@ -188,6 +383,7 @@ onMounted(() => {
           <el-button 
             type="danger" 
             size="small"
+            :disabled="!hasPermission"
             @click="handleDelete(row)"
             style="margin-left: 10px"
           >
@@ -195,6 +391,18 @@ onMounted(() => {
           </el-button>
         </template>
       </el-table-column>
+        <el-table-column label="管理员操作" width="150" v-if="hasPermission">
+          <template #default="{ row }">
+            <el-button 
+              v-if="row.userTypeDm !== 3"
+              :type="row.userTypeDm === 2 ? 'warning' : 'primary'" 
+              size="small"
+              @click="toggleSystemAdmin(row)"
+            >
+              {{ row.userTypeDm === 2 ? '撤销系统管理员' : '设为系统管理员' }}
+            </el-button>
+          </template>
+        </el-table-column>
     </el-table>
     
     <el-pagination
