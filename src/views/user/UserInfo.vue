@@ -326,9 +326,9 @@ onMounted(() => {
             :disabled="!isEditing" 
             placeholder="请选择性别"
           >
-            <el-option label="男" value="1" />
-            <el-option label="女" value="0" />
-            <el-option label="保密" value="2" />
+            <el-option label="男" :value="1" />
+            <el-option label="女" :value="0" />
+            <el-option label="保密" :value="2" />
           </el-select>
         </el-form-item>
         
@@ -373,7 +373,14 @@ onMounted(() => {
         </el-form-item>
         
         <el-form-item label="生日">
-          <el-input v-model="userInfo.birthday" :disabled="!isEditing" type="date" />
+        <el-date-picker
+          v-model="userInfo.birthday"
+          :disabled="!isEditing"
+          type="date"
+          placeholder="选择日期"
+          style="max-width: 400px; width: 100%"
+          format="YYYY-MM-DD"
+        />
         </el-form-item>
         
         <el-form-item label="个人介绍">
