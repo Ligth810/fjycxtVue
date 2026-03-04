@@ -1,8 +1,9 @@
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getUserList } from '@/api/user/user.js'
-import { disableUser, cancelDisableUser, deleteUser, resetLoginFailure, resetUserPassword, addSystemAdmin, removeSystemAdmin } from '@/api/admin/admin.js'
+import { disableUser, cancelDisableUser, deleteUser, resetLoginFailure, resetUserPassword, addSystemAdmin, removeSystemAdmin, addUser } from '@/api/admin/admin.js'
+import { uploadFile } from '@/api/user/upload.js'
 import { useUserInfoStore } from '@/stores/userinfo.js'
 
 const userInfoStore = useUserInfoStore()
@@ -283,6 +284,72 @@ const toggleSystemAdmin = async (row) => {
   }
 }
 
+const addUserDialogVisible = ref(false)
+const addUserForm = ref({
+  username: '',
+  name: '',
+  password: '',
+  sex: null,
+  address: '',
+  userPic: '',
+  birthday: '',
+  presentation: ''
+})
+
+const resetAddUserForm = () => {
+  addUserForm.value = {
+    username: '',
+    name: '',
+    password: '',
+    sex: null,
+    address: '',
+    userPic: '',
+    birthday: '',
+    presentation: ''
+  }
+}
+
+const handleOpenAddUserDialog = () => {
+  resetAddUserForm()
+  nextTick(() => {
+    addUserDialogVisible.value = true
+  })
+}
+
+const handleAvatarUpload = async (file) => {
+  try {
+    const formData = new FormData()
+    formData.append('file', file)
+    const response = await uploadFile(formData)
+    addUserForm.value.userPic = response.data.data
+    ElMessage.success('头像上传成功')
+  } catch (error) {
+    console.error('头像上传失败:', error)
+    ElMessage.error('头像上传失败')
+  }
+}
+
+const handleAddUserSubmit = async () => {
+  if (!addUserForm.value.username.trim()) {
+    ElMessage.warning('用户名不能为空')
+    return
+  }
+  if (!addUserForm.value.password.trim()) {
+    ElMessage.warning('密码不能为空')
+    return
+  }
+  
+  try {
+    await addUser(addUserForm.value)
+    ElMessage.success('添加用户成功')
+    addUserDialogVisible.value = false
+    fetchUserList()
+  } catch (error) {
+    console.error('添加用户失败:', error)
+    ElMessage.error(error.response?.data?.msg || '添加用户失败')
+  }
+}
+
 onMounted(() => {
   fetchUserList()
 })
@@ -335,7 +402,7 @@ onMounted(() => {
     <!-- 操作按钮区域 -->
     <div style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
       <div>
-        <el-button type="primary">新增用户</el-button>
+        <el-button type="primary" @click="handleOpenAddUserDialog">新增用户</el-button>
         <el-button style="margin-left: 10px;" @click="handleResetLoginFailure">清除登录时间限制</el-button>
       </div>
       <div v-if="hasPermission">
@@ -416,6 +483,73 @@ onMounted(() => {
       style="margin-top: 20px; justify-content: flex-end;"
     />
   </el-card>
+
+  <!-- 新增用户对话框 -->
+  <el-dialog
+    v-model="addUserDialogVisible"
+    title="新增用户"
+    width="600px"
+    :close-on-click-modal="false"
+    @closed="resetAddUserForm"
+  >
+    <el-form :model="addUserForm" label-width="100px">
+      <el-form-item label="用户名">
+        <el-input v-model="addUserForm.username" placeholder="请输入用户名" />
+      </el-form-item>
+      
+      <el-form-item label="用户昵称">
+        <el-input v-model="addUserForm.name" placeholder="请输入用户昵称" />
+      </el-form-item>
+      
+      <el-form-item label="密码">
+        <el-input v-model="addUserForm.password" type="password" placeholder="请输入密码" />
+      </el-form-item>
+      
+      <el-form-item label="性别">
+        <el-select v-model="addUserForm.sex" placeholder="请选择性别">
+          <el-option label="男" :value="1" />
+          <el-option label="女" :value="0" />
+          <el-option label="保密" :value="2" />
+        </el-select>
+      </el-form-item>
+      
+      <el-form-item label="头像">
+        <div class="avatar-uploader">
+          <el-upload
+            :show-file-list="false"
+            :before-upload="handleAvatarUpload"
+            accept="image/*"
+          >
+            <img v-if="addUserForm.userPic" :src="addUserForm.userPic" class="avatar" />
+            <el-icon v-else class="avatar-uploader-icon">+</el-icon>
+          </el-upload>
+        </div>
+      </el-form-item>
+      
+      <el-form-item label="生日">
+        <el-date-picker
+          v-model="addUserForm.birthday"
+          type="date"
+          placeholder="选择日期"
+          style="width: 100%"
+          format="YYYY-MM-DD"
+          value-format="YYYY-MM-DD"
+        />
+      </el-form-item>
+      
+      <el-form-item label="地址">
+        <el-input v-model="addUserForm.address" placeholder="请输入地址" />
+      </el-form-item>
+      
+      <el-form-item label="个人介绍">
+        <el-input v-model="addUserForm.presentation" type="textarea" :rows="3" placeholder="请输入个人介绍" />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button @click="addUserDialogVisible = false">取消</el-button>
+      <el-button type="primary" @click="handleAddUserSubmit">确定</el-button>
+    </template>
+  </el-dialog>
 </template>
 
 <style scoped>
@@ -430,5 +564,38 @@ onMounted(() => {
 
 .search-form {
   margin-bottom: 20px;
+}
+
+.avatar-uploader {
+  :deep() {
+    .avatar {
+      width: 178px;
+      height: 178px;
+      display: block;
+      border-radius: 6px;
+    }
+
+    .el-upload {
+      border: 1px dashed var(--el-border-color);
+      border-radius: 6px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: var(--el-transition-duration-fast);
+    }
+
+    .el-upload:hover {
+      border-color: var(--el-color-primary);
+    }
+
+    .el-icon.avatar-uploader-icon {
+      font-size: 28px;
+      color: #8c939d;
+      width: 178px;
+      height: 178px;
+      text-align: center;
+      line-height: 178px;
+    }
+  }
 }
 </style>
