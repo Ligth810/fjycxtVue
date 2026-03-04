@@ -285,6 +285,21 @@ const toggleSystemAdmin = async (row) => {
 }
 
 const addUserDialogVisible = ref(false)
+const addUserRules = ref({
+  username: [
+    { required: true, message: '用户名不能为空', trigger: 'blur' },
+    { pattern: /^[a-zA-Z0-9!@#$%^&*()_+\-=\[\]{};':"\\|,.<>/?]{1,10}$/, message: '用户名只能包含字母、数字或特殊字符，长度为1-10个字符', trigger: 'blur' }
+  ],
+  name: [
+    { min: 2, max: 10, message: '用户昵称长度为2-10字符', trigger: 'blur' }
+  ],
+  password: [
+    { required: true, message: '密码不能为空', trigger: 'blur' },
+    { min: 8, max: 20, message: '密码长度必须在8-20个字符之间', trigger: 'blur' },
+    { pattern: /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/, message: '密码必须包含字母、数字和特殊字符(@$!%*?&)', trigger: 'blur' }
+  ]
+})
+
 const addUserForm = ref({
   username: '',
   name: '',
@@ -329,25 +344,22 @@ const handleAvatarUpload = async (file) => {
   }
 }
 
+const addUserFormRef = ref(null)
+
 const handleAddUserSubmit = async () => {
-  if (!addUserForm.value.username.trim()) {
-    ElMessage.warning('用户名不能为空')
-    return
-  }
-  if (!addUserForm.value.password.trim()) {
-    ElMessage.warning('密码不能为空')
-    return
-  }
-  
-  try {
-    await addUser(addUserForm.value)
-    ElMessage.success('添加用户成功')
-    addUserDialogVisible.value = false
-    fetchUserList()
-  } catch (error) {
-    console.error('添加用户失败:', error)
-    ElMessage.error(error.response?.data?.msg || '添加用户失败')
-  }
+  addUserFormRef.value.validate(async (valid) => {
+    if (valid) {
+      try {
+        await addUser(addUserForm.value)
+        ElMessage.success('添加用户成功')
+        addUserDialogVisible.value = false
+        fetchUserList()
+      } catch (error) {
+        console.error('添加用户失败:', error)
+        ElMessage.error(error.response?.data?.msg || '添加用户失败')
+      }
+    }
+  })
 }
 
 onMounted(() => {
@@ -492,17 +504,17 @@ onMounted(() => {
     :close-on-click-modal="false"
     @closed="resetAddUserForm"
   >
-    <el-form :model="addUserForm" label-width="100px">
-      <el-form-item label="用户名">
+    <el-form :model="addUserForm" label-width="100px" :rules="addUserRules" ref="addUserFormRef">
+      <el-form-item label="用户名" prop="username">
         <el-input v-model="addUserForm.username" placeholder="请输入用户名" />
       </el-form-item>
       
-      <el-form-item label="用户昵称">
+      <el-form-item label="用户昵称" prop="name">
         <el-input v-model="addUserForm.name" placeholder="请输入用户昵称" />
       </el-form-item>
       
-      <el-form-item label="密码">
-        <el-input v-model="addUserForm.password" type="password" placeholder="请输入密码" />
+      <el-form-item label="密码" prop="password">
+        <el-input v-model="addUserForm.password" type="password" placeholder="请输入密码" show-password />
       </el-form-item>
       
       <el-form-item label="性别">
