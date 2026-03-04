@@ -213,6 +213,7 @@ const handleCommand = (command) => {
 // 容器布局
 .container-outside {
     display: flex;
+    flex-direction: column;
     position: absolute;
     top: 0;
     left: 0;
@@ -222,7 +223,7 @@ const handleCommand = (command) => {
 .main-div {
     display: flex;
     justify-content: space-between;
-    min-height: 87vh;
+    min-height: calc(100vh - 8vh);
 
     .el-main {
         flex: 1;
@@ -235,6 +236,10 @@ const handleCommand = (command) => {
 .header {
     background-color: #f0f8ff;
     height: 8vh;
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 
     // 头部div
     .header-div {
@@ -297,8 +302,9 @@ const handleCommand = (command) => {
     width: 15%;
     position: sticky;
     top: 8vh;
-    height: 92vh;
+    height: calc(100vh - 8vh);
     overflow-y: auto;
+    overflow-x: hidden;
     z-index: 100;
 
     .el-menu {
