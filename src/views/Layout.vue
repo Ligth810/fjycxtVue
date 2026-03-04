@@ -295,9 +295,14 @@ const handleCommand = (command) => {
 // 侧边栏
 .left-aside {
     width: 15%;
+    position: sticky;
+    top: 8vh;
+    height: 92vh;
+    overflow-y: auto;
+    z-index: 100;
 
     .el-menu {
-        height: 92vh;
+        height: 100%;
         background-color: #b0c4de;
 
         .el-menu-item {
