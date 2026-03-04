@@ -157,6 +157,8 @@ const handleProvinceChange = () => {
   if (searchForm.value.province) {
     loadCities()
   }
+  pageNum.value = 1
+  fetchDataList()
 }
 
 const handleCityChange = () => {
@@ -167,6 +169,8 @@ const handleCityChange = () => {
   if (searchForm.value.city) {
     loadCounties()
   }
+  pageNum.value = 1
+  fetchDataList()
 }
 
 const handleCountyChange = () => {
@@ -175,6 +179,13 @@ const handleCountyChange = () => {
   if (searchForm.value.county) {
     loadTowns()
   }
+  pageNum.value = 1
+  fetchDataList()
+}
+
+const handleTownChange = () => {
+  pageNum.value = 1
+  fetchDataList()
 }
 
 const fetchDataList = async () => {
@@ -648,6 +659,7 @@ onMounted(() => {
               placeholder="请选择镇" 
               clearable
               :disabled="!searchForm.province || !searchForm.city || !searchForm.county"
+              @change="handleTownChange"
             >
               <el-option 
                 v-for="item in townOptions" 
