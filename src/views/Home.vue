@@ -289,6 +289,11 @@ onUnmounted(() => {
         </div>
       </div>
     </div>
+    <!-- 底部 -->
+    <el-footer class="bottom">
+      <div class="contact-admin">联系管理员：15078314216</div>
+      <div class="copyright">房价预测系统 ©2026 Created by HJL</div>
+    </el-footer>
   </div>
   
   <el-dialog 
@@ -319,9 +324,15 @@ onUnmounted(() => {
   flex-direction: column;
 }
 
-.top-half,
+.top-half {
+  height: 500px;
+  display: flex;
+  padding: 10px;
+  gap: 10px;
+}
+
 .bottom-half {
-  flex: 1;
+  height: 300px;
   display: flex;
   padding: 10px;
   gap: 10px;
@@ -441,6 +452,27 @@ onUnmounted(() => {
 .article-title a:hover {
   color: #66b1ff;
   text-decoration: underline;
+}
+
+.bottom {
+  height: 10vh;
+  display: flex;
+  align-items: center;
+  position: sticky;
+  bottom: 0;
+  background-color: #f0f8ff;
+}
+
+.contact-admin {
+  position: absolute;
+  left: 20px;
+  font-size: 14px;
+  font-family: "宋体", "SimSun", serif;
+}
+
+.copyright {
+  width: 100%;
+  text-align: center;
 }
 </style>
 

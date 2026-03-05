@@ -199,11 +199,6 @@ const handleCommand = (command) => {
             <!-- 内容展示区 -->
             <el-main>
                 <router-view></router-view>
-                <!-- 底部 -->
-                <el-footer class="bottom" v-if="$route.path === '/home'">
-                    <div class="contact-admin">联系管理员：15078314216</div>
-                    <div class="copyright">房价预测系统 ©2026 Created by HJL</div>
-                </el-footer>
             </el-main>
         </div>
     </el-container>
@@ -326,29 +321,5 @@ const handleCommand = (command) => {
         }
 
     }
-}
-
-// 底部
-.bottom {
-    height: 10vh;
-    display: flex;
-    align-items: center;
-    position: sticky;
-    bottom: 0;
-    background-color: #f0f8ff;
-}
-
-// 联系管理员
-.contact-admin {
-    position: absolute;
-    left: 20px;
-    font-size: 14px;
-    font-family: "宋体", "SimSun", serif;
-}
-
-// 版权信息
-.copyright {
-    width: 100%;
-    text-align: center;
 }
 </style>
