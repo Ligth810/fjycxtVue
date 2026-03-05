@@ -1,6 +1,8 @@
 <script setup>
 import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 import { getMostHeightFjArea, getAllYears, getAllMonths } from '@/api/home/home.js'
+import { getArticleTotalPageList, getArticleById } from '@/api/user/article.js'
+import { ElMessage } from 'element-plus'
 import * as echarts from 'echarts'
 
 const chartData = ref([])
@@ -8,6 +10,16 @@ const years = ref([])
 const months = ref([])
 const selectedYear = ref(2025)
 const selectedMonth = ref(12)
+
+const articleList = ref([])
+const articleDetail = ref({
+  title: '',
+  content: '',
+  coverImg: '',
+  name: '',
+  uploadTime: ''
+})
+const detailDialogVisible = ref(false)
 
 const fetchData = async () => {
   try {
@@ -155,10 +167,73 @@ const handleMonthChange = () => {
   }
 }
 
+const fetchArticleList = async () => {
+  try {
+    const res = await getArticleTotalPageList({
+      pageNum: 1,
+      pageSize: 6
+    })
+    console.log('获取文章列表响应:', res)
+    
+    if (res.data && res.data.records) {
+      articleList.value = res.data.records
+    } else if (res.records) {
+      articleList.value = res.records
+    }
+  } catch (error) {
+    console.error('获取文章列表失败:', error)
+  }
+}
+
+const formatDate = (dateStr) => {
+  if (!dateStr) return '-'
+  const date = new Date(dateStr)
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  const hour = String(date.getHours()).padStart(2, '0')
+  const minute = String(date.getMinutes()).padStart(2, '0')
+  const second = String(date.getSeconds()).padStart(2, '0')
+  return `${year}-${month}-${day} ${hour}:${minute}:${second}`
+}
+
+const getAuthorName = (name) => {
+  return name || '未知'
+}
+
+const handleViewArticleDetail = async (id) => {
+  try {
+    const res = await getArticleById(id)
+    console.log('获取文章详情响应:', res)
+    
+    let data = null
+    if (res.data && res.data.title) {
+      data = res.data
+    } else if (res.title) {
+      data = res
+    }
+    
+    if (data) {
+      articleDetail.value = {
+        title: data.title,
+        content: data.content,
+        coverImg: data.coverImg,
+        name: data.name,
+        uploadTime: data.uploadTime
+      }
+      detailDialogVisible.value = true
+    }
+  } catch (error) {
+    console.error('获取文章详情失败:', error)
+    ElMessage.error('获取文章详情失败')
+  }
+}
+
 onMounted(() => {
   fetchYears()
   fetchMonths()
   fetchData()
+  fetchArticleList()
 })
 
 onUnmounted(() => {
@@ -199,11 +274,42 @@ onUnmounted(() => {
       <div class="section data-stat">
         <div class="section-title">房价数据统计</div>
       </div>
-      <div class="section article-list">
+      <div class="section article-list-section">
         <div class="section-title">文章</div>
+        <div class="article-list-container">
+          <div 
+            v-for="item in articleList" 
+            :key="item.id" 
+            class="article-item"
+          >
+            <div class="article-title">
+              <a href="javascript:void(0)" @click="handleViewArticleDetail(item.id)">{{ item.title }}</a>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
+  
+  <el-dialog 
+    v-model="detailDialogVisible" 
+    title="文章详情" 
+    width="700px"
+  >
+    <div class="article-detail">
+      <div v-if="articleDetail.coverImg" class="article-cover">
+        <img :src="articleDetail.coverImg" alt="封面" />
+      </div>
+      <h2 class="detail-title">{{ articleDetail.title }}</h2>
+      <div class="detail-meta">
+        <span class="detail-author">作者: {{ getAuthorName(articleDetail.name) }}</span>
+        <span class="detail-time">{{ formatDate(articleDetail.uploadTime) }}</span>
+      </div>
+      <div class="detail-content">
+        <pre>{{ articleDetail.content }}</pre>
+      </div>
+    </div>
+  </el-dialog>
 </template>
 
 <style scoped>
@@ -256,6 +362,7 @@ onUnmounted(() => {
   gap: 15px;
   padding: 0 10px 10px;
   align-items: center;
+  justify-content: center;
 }
 
 .filter-container label {
@@ -287,5 +394,99 @@ onUnmounted(() => {
 #top20-chart {
   flex: 1;
   min-height: 0;
+}
+
+.article-list-section {
+  overflow: hidden;
+}
+
+.article-list-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 10px 10px;
+}
+
+.article-item {
+  padding: 12px 0;
+  border-bottom: 1px solid #e4e7ed;
+}
+
+.article-item:last-child {
+  border-bottom: none;
+}
+
+.article-title {
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.article-title a {
+  color: #409eff;
+  text-decoration: none;
+  transition: color 0.3s;
+}
+
+.article-title a:hover {
+  color: #66b1ff;
+  text-decoration: underline;
+}
+</style>
+
+<style>
+.article-detail {
+  padding: 10px 0;
+}
+
+.article-cover {
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.article-cover img {
+  max-width: 100%;
+  max-height: 300px;
+  border-radius: 8px;
+}
+
+.detail-title {
+  font-size: 22px;
+  font-weight: bold;
+  color: #303133;
+  margin-bottom: 15px;
+  line-height: 1.4;
+}
+
+.detail-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #ebeef5;
+  margin-bottom: 20px;
+}
+
+.detail-author {
+  font-size: 14px;
+  color: #606266;
+}
+
+.detail-time {
+  font-size: 14px;
+  color: #909399;
+}
+
+.detail-content {
+  font-size: 15px;
+  line-height: 1.8;
+  color: #303133;
+}
+
+.detail-content pre {
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  margin: 0;
+  font-family: inherit;
 }
 </style>
