@@ -26,19 +26,7 @@ const initChart = () => {
     return
   }
   
-  // 确保容器有明确的尺寸
-  chartDom.style.width = '100%'
-  chartDom.style.height = '100%'
-  
   console.log('图表容器尺寸:', chartDom.offsetWidth, chartDom.offsetHeight)
-  
-  // 如果容器尺寸为0，设置默认尺寸
-  if (chartDom.offsetWidth === 0 || chartDom.offsetHeight === 0) {
-    console.warn('图表容器尺寸为0，设置默认尺寸')
-    chartDom.style.width = '100%'
-    chartDom.style.height = '400px'
-    console.log('设置默认尺寸后:', chartDom.offsetWidth, chartDom.offsetHeight)
-  }
   
   const myChart = echarts.init(chartDom)
   
@@ -102,7 +90,6 @@ const initChart = () => {
   myChart.setOption(option)
   
   const resizeObserver = new ResizeObserver(() => {
-    console.log('容器大小变化，重新调整图表尺寸')
     myChart.resize()
   })
   resizeObserver.observe(chartDom)
@@ -197,13 +184,10 @@ onUnmounted(() => {
   flex: 1;
   display: flex;
   flex-direction: column;
-  height: 100%;
 }
 
 #top20-chart {
   flex: 1;
-  width: 100%;
-  min-height: 400px;
-  height: 100%;
+  min-height: 0;
 }
 </style>
