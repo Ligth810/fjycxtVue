@@ -3,7 +3,7 @@ import request from '@/utils/request'
 // 获取房价数据总数(首页)
 export const getDataTotal = () => {
   return request({
-    url: '/home/getDataTotal',
+    url: '/fj/getDataTotal',
     method: 'get'
   })
 }
@@ -11,7 +11,7 @@ export const getDataTotal = () => {
 // 获取省数量(首页)
 export const getProvinceTotal = () => {
   return request({
-    url: '/home/getProvinceTotal',
+    url: '/fj/getProvinceTotal',
     method: 'get'
   })
 }
@@ -19,7 +19,7 @@ export const getProvinceTotal = () => {
 // 获取市数量(首页)
 export const getCityTotal = (province) => {
   return request({
-    url: '/home/getCityTotal',
+    url: '/fj/getCityTotal',
     method: 'get',
     params: { province }
   })
@@ -28,7 +28,7 @@ export const getCityTotal = (province) => {
 // 获取县数量(首页)
 export const getCountyTotal = (province, city) => {
   return request({
-    url: '/home/getCountyTotal',
+    url: '/fj/getCountyTotal',
     method: 'get',
     params: { province, city }
   })
@@ -37,7 +37,7 @@ export const getCountyTotal = (province, city) => {
 // 获取镇数量(首页)
 export const getTownTotal = (province, city, county) => {
   return request({
-    url: '/home/getTownTotal',
+    url: '/fj/getTownTotal',
     method: 'get',
     params: { province, city, county }
   })
@@ -46,7 +46,7 @@ export const getTownTotal = (province, city, county) => {
 // 获取所有省(首页)
 export const getAllProvinces = () => {
   return request({
-    url: '/home/getAllProvinces',
+    url: '/fj/getAllProvinces', 
     method: 'get'
   })
 }
@@ -54,7 +54,7 @@ export const getAllProvinces = () => {
 // 获取所有市(首页)
 export const getAllCities = (province) => {
   return request({
-    url: '/home/getAllCities',
+    url: '/fj/getAllCities',
     method: 'get',
     params: { province }
   })
@@ -63,7 +63,7 @@ export const getAllCities = (province) => {
 // 获取所有县(首页)
 export const getAllCounties = (province, city) => {
   return request({
-    url: '/home/getAllCounties',
+    url: '/fj/getAllCounties',
     method: 'get',
     params: { province, city }
   })
@@ -72,8 +72,33 @@ export const getAllCounties = (province, city) => {
 // 获取所有镇(首页)
 export const getAllTowns = (province, city, county) => {
   return request({
-    url: '/home/getAllTowns',
+    url: '/fj/getAllTowns',
     method: 'get',
     params: { province, city, county }
+  })
+}
+
+// 获取房价最高的地区
+export const getMostHeightFjArea = (year, month) => {
+  return request({
+    url: '/fj/getMostHeightFjArea',
+    method: 'post',
+    params: { year, month }
+  })
+}
+
+// 获取最受欢迎的地区
+export const getMostPopularArea = () => {
+  return request({
+    url: '/log/getMostPopularArea',
+    method: 'post'
+  })
+}
+
+// 获取预测次数
+export const getPredictCount = () => {
+  return request({
+    url: '/log/getPredictCount',
+    method: 'post'
   })
 }
