@@ -153,6 +153,7 @@ const initChart = () => {
   resizeObserver.disconnect()
   myChart.dispose()
 }
+}
 
 const initPopularAreaChart = () => {
   const chartDom = document.getElementById('popular-area-chart')
@@ -250,7 +251,6 @@ const initPopularAreaChart = () => {
     resizeObserver.disconnect()
     myChart.dispose()
   }
-}
 }
 
 let chartCleanup = null
@@ -595,6 +595,7 @@ onUnmounted(() => {
 #popular-area-chart {
   flex: 1;
   min-height: 0;
+  position: relative;
 }
 
 .article-list-section {
@@ -606,7 +607,7 @@ onUnmounted(() => {
 }
 
 .predict-stat {
-  height: 400px;
+  height: 280px;
   display: flex;
   flex-direction: column;
   padding: 10px;
