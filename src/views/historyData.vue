@@ -102,7 +102,7 @@ const loadTowns = async () => {
   
   try {
     const res = await getDropdownData(searchForm.value.province, searchForm.value.city, searchForm.value.county)
-    console.log('获取乡镇响应:', res)
+    console.log('获取区域响应:', res)
     
     let data = null
     if (Array.isArray(res)) {
@@ -117,7 +117,7 @@ const loadTowns = async () => {
       townOptions.value = data
     }
   } catch (error) {
-    console.error('获取乡镇列表失败:', error)
+    console.error('获取区域列表失败:', error)
   }
 }
 
@@ -249,7 +249,7 @@ const handleSizeChange = (val) => {
 
 const handleDrawChart = async () => {
   if (!searchForm.value.province || !searchForm.value.city || !searchForm.value.county || !searchForm.value.town) {
-    ElMessage.warning('请先选择省、市、县、镇')
+    ElMessage.warning('请先选择省、市、县、区域')
     return
   }
   
@@ -422,10 +422,10 @@ onMounted(() => {
           </el-form-item>
         </el-col>
         <el-col :span="6">
-          <el-form-item label="镇">
+          <el-form-item label="区域">
             <el-select 
               v-model="searchForm.town" 
-              placeholder="请选择镇" 
+              placeholder="请选择区域" 
               clearable
               :disabled="!searchForm.province || !searchForm.city || !searchForm.county"
               @change="handleTownChange"
@@ -483,7 +483,7 @@ onMounted(() => {
       <el-table-column prop="province" label="省" width="120" />
       <el-table-column prop="city" label="市" width="120" />
       <el-table-column prop="county" label="县" width="120" />
-      <el-table-column prop="town" label="镇" width="120" />
+      <el-table-column prop="town" label="区域" width="120" />
       <el-table-column prop="year" label="年份" width="100" />
       <el-table-column prop="month" label="月份" width="100" />
       <el-table-column prop="price" label="价格" width="120" />

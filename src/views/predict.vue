@@ -105,7 +105,7 @@ const loadTowns = async () => {
       townOptions.value = data
     }
   } catch (error) {
-    console.error('获取乡镇列表失败:', error)
+    console.error('获取区域列表失败:', error)
   }
 }
 
@@ -463,10 +463,10 @@ onMounted(() => {
           </el-form-item>
         </el-col>
         <el-col :span="6">
-          <el-form-item label="镇">
+          <el-form-item label="区域">
             <el-select 
               v-model="predictForm.town" 
-              placeholder="请选择镇" 
+              placeholder="请选择区域" 
               clearable
               :disabled="!predictForm.province || !predictForm.city || !predictForm.county"
             >
@@ -527,7 +527,7 @@ onMounted(() => {
     
     <div class="tips" style="margin-top: 30px; text-align: center; color: #f56c6c; font-size: 14px;">
       <el-icon style="margin-right: 5px; vertical-align: middle;"><Info-Filled /></el-icon>
-      请依次选择省、市、县、镇、预测期限即可进行预测
+      请依次选择省、市、县、区域、预测期限即可进行预测
     </div>
   </el-card>
 </template>
