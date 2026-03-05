@@ -163,8 +163,8 @@ const initPopularAreaChart = () => {
   }
   
   // 确保容器有足够高度
-  chartDom.style.height = '250px'
-  console.log('设置热门区域图表容器高度为250px')
+  chartDom.style.height = '280px'
+  console.log('设置热门区域图表容器高度为280px')
   
   console.log('热门区域图表容器尺寸:', chartDom.offsetWidth, chartDom.offsetHeight)
   
@@ -228,7 +228,7 @@ const initPopularAreaChart = () => {
     },
     series: [
       {
-        name: '访问次数',
+        name: '预测次数',
         type: 'bar',
         data: seriesData,
         label: {
@@ -531,7 +531,6 @@ onUnmounted(() => {
   font-size: 14px;
   color: #666;
   margin-bottom: 20px;
-  padding: 10px;
 }
 
 .stat-number {
@@ -595,7 +594,8 @@ onUnmounted(() => {
 #popular-area-chart {
   flex: 1;
   min-height: 0;
-  position: relative;
+  min-height: 230px;
+  top: -20px; 
 }
 
 .article-list-section {
