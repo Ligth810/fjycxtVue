@@ -39,7 +39,9 @@ instance.interceptors.response.use(
             result.config.url.includes('/getLogPageList') || result.config.url.includes('/getFjPageList') || 
             result.config.url.includes('/getDropdownData') || result.config.url.includes('/addFj') || 
             result.config.url.includes('/getFj') || result.config.url.includes('/updateFj') || 
-            result.config.url.includes('/deleteFj') || result.config.url.includes('/article/')) {
+            result.config.url.includes('/deleteFj') || result.config.url.includes('/article/') ||
+            result.config.url.includes('/getAllYears') || result.config.url.includes('/getAllMonths') ||
+            result.config.url.includes('/getMostHeightFjArea')) {
             return result;
         }
         

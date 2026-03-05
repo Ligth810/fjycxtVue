@@ -102,3 +102,19 @@ export const getPredictCount = () => {
     method: 'post'
   })
 }
+
+// 获取所有年份
+export const getAllYears = () => {
+  return request({
+    url: '/fj/getAllYears',
+    method: 'post'
+  })
+}
+
+// 获取所有月份
+export const getAllMonths = () => {
+  return request({
+    url: '/fj/getAllMonths',
+    method: 'post'
+  })
+}
