@@ -171,7 +171,7 @@ const fetchArticleList = async () => {
   try {
     const res = await getArticleTotalPageList({
       pageNum: 1,
-      pageSize: 6
+      pageSize: 10
     })
     console.log('获取文章列表响应:', res)
     
@@ -397,8 +397,18 @@ onUnmounted(() => {
 }
 
 .article-list-section {
-  overflow: hidden;
+  height: 280px;
 }
+
+.data-stat {
+  height: 280px;
+}
+
+.predict-stat {
+  height: 280px;
+}
+
+
 
 .article-list-container {
   flex: 1;
