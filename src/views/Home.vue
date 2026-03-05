@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted, onUnmounted, nextTick } from 'vue'
-import { getMostHeightFjArea, getAllYears, getAllMonths } from '@/api/home/home.js'
+import { getMostHeightFjArea, getAllYears, getAllMonths, getPredictCount, getMostPopularArea } from '@/api/home/home.js'
 import { getArticleTotalPageList, getArticleById } from '@/api/user/article.js'
 import { ElMessage } from 'element-plus'
 import * as echarts from 'echarts'
@@ -10,6 +10,8 @@ const years = ref([])
 const months = ref([])
 const selectedYear = ref(2025)
 const selectedMonth = ref(12)
+const predictCount = ref(0)
+const popularAreaData = ref([])
 
 const articleList = ref([])
 const articleDetail = ref({
@@ -148,12 +150,111 @@ const initChart = () => {
   resizeObserver.observe(chartDom)
   
   chartCleanup = () => {
+  resizeObserver.disconnect()
+  myChart.dispose()
+}
+
+const initPopularAreaChart = () => {
+  const chartDom = document.getElementById('popular-area-chart')
+  if (!chartDom) {
+    console.error('热门区域图表容器未找到')
+    return
+  }
+  
+  // 确保容器有足够高度
+  chartDom.style.height = '250px'
+  console.log('设置热门区域图表容器高度为250px')
+  
+  console.log('热门区域图表容器尺寸:', chartDom.offsetWidth, chartDom.offsetHeight)
+  
+  const myChart = echarts.init(chartDom)
+  
+  console.log('热门区域图表数据:', popularAreaData.value)
+  
+  // 确保数据不为空
+  if (popularAreaData.value.length === 0) {
+    console.log('热门区域数据为空，显示提示')
+    const option = {
+      title: {
+        text: '暂无热门区域数据',
+        left: 'center',
+        top: 'center',
+        textStyle: {
+          fontSize: 14,
+          color: '#999'
+        }
+      }
+    }
+    myChart.setOption(option)
+    return
+  }
+  
+  const xAxisData = popularAreaData.value.map(item => item.area)
+  
+  const seriesData = popularAreaData.value.map(item => item.count)
+  
+  console.log('热门区域X轴数据:', xAxisData)
+  console.log('热门区域系列数据:', seriesData)
+  
+  const option = {
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: {
+        type: 'shadow'
+      }
+    },
+    grid: {
+      left: '5%',
+      right: '5%',
+      bottom: '15%', // 增加底部边距，防止标签重叠
+      top: '10%',
+      containLabel: true
+    },
+    xAxis: {
+      type: 'category',
+      data: xAxisData,
+      axisLabel: {
+        interval: 0,
+        rotate: 45,
+        fontSize: 10,
+      }
+    },
+    yAxis: {
+      type: 'value',
+      axisLabel: {
+        formatter: '{value} 次'
+      }
+    },
+    series: [
+      {
+        name: '访问次数',
+        type: 'bar',
+        data: seriesData,
+        label: {
+          show: false
+        },
+        // 调整柱子宽度
+        barWidth: '60%'
+      }
+    ]
+  }
+  
+  myChart.setOption(option)
+  
+  const resizeObserver = new ResizeObserver(() => {
+    myChart.resize()
+  })
+  resizeObserver.observe(chartDom)
+  
+  popularAreaChartCleanup = () => {
     resizeObserver.disconnect()
     myChart.dispose()
   }
 }
+}
 
 let chartCleanup = null
+let popularAreaChartCleanup = null
 
 const handleYearChange = () => {
   if (selectedYear.value && selectedMonth.value) {
@@ -182,6 +283,69 @@ const fetchArticleList = async () => {
     }
   } catch (error) {
     console.error('获取文章列表失败:', error)
+  }
+}
+
+const fetchPredictCount = async () => {
+  try {
+    const res = await getPredictCount()
+    console.log('获取预测次数响应:', res)
+    
+    // 后端直接返回数字，没有code和data包装
+    let count = 0
+    if (res.data !== undefined) {
+      // 如果是axios响应格式，数据在res.data中
+      count = res.data
+    } else {
+      // 如果是直接返回的数据
+      count = res
+    }
+    
+    // 确保是数字类型
+    if (typeof count === 'number') {
+      predictCount.value = count
+      console.log('预测次数处理完成:', predictCount.value)
+    } else {
+      console.error('预测次数不是数字类型:', count)
+      predictCount.value = 0
+    }
+  } catch (error) {
+    console.error('获取预测次数失败:', error)
+    console.log('错误详情:', error.response || error)
+  }
+}
+
+const fetchPopularAreaData = async () => {
+  try {
+    const res = await getMostPopularArea()
+    console.log('获取热门区域数据响应:', res)
+    
+    // 后端直接返回List<MostPopularAreaVO>，没有code和data包装
+    let data = []
+    if (res.data !== undefined) {
+      // 如果是axios响应格式，数据在res.data中
+      data = res.data
+    } else {
+      // 如果是直接返回的数据
+      data = res
+    }
+    
+    // 确保是数组类型
+    if (Array.isArray(data)) {
+      popularAreaData.value = data
+      console.log('热门区域数据处理完成:', popularAreaData.value)
+      console.log('热门区域数据长度:', popularAreaData.value.length)
+      // 确保DOM更新完成后再初始化图表
+      nextTick(() => {
+        initPopularAreaChart()
+      })
+    } else {
+      console.error('热门区域数据不是数组类型:', data)
+      popularAreaData.value = []
+    }
+  } catch (error) {
+    console.error('获取热门区域数据失败:', error)
+    console.log('错误详情:', error.response || error)
   }
 }
 
@@ -234,11 +398,16 @@ onMounted(() => {
   fetchMonths()
   fetchData()
   fetchArticleList()
+  fetchPredictCount()
+  fetchPopularAreaData()
 })
 
 onUnmounted(() => {
   if (chartCleanup) {
     chartCleanup()
+  }
+  if (popularAreaChartCleanup) {
+    popularAreaChartCleanup()
   }
 })
 </script>
@@ -270,6 +439,8 @@ onUnmounted(() => {
     <div class="bottom-half">
       <div class="section predict-stat">
         <div class="section-title">预测统计</div>
+        <div class="stat-content">本系统共完成预测：<span class="stat-number">{{ predictCount }}</span>次</div>
+        <div id="popular-area-chart"></div>
       </div>
       <div class="section data-stat">
         <div class="section-title">房价数据统计</div>
@@ -355,6 +526,20 @@ onUnmounted(() => {
   text-align: center;
 }
 
+.stat-content {
+  text-align: center;
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 20px;
+  padding: 10px;
+}
+
+.stat-number {
+  font-weight: bold;
+  color: #333;
+  font-size: 16px;
+}
+
 .section-content {
   padding: 0 10px;
   font-size: 14px;
@@ -407,6 +592,11 @@ onUnmounted(() => {
   min-height: 0;
 }
 
+#popular-area-chart {
+  flex: 1;
+  min-height: 0;
+}
+
 .article-list-section {
   height: 280px;
 }
@@ -416,7 +606,10 @@ onUnmounted(() => {
 }
 
 .predict-stat {
-  height: 280px;
+  height: 400px;
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
 }
 
 

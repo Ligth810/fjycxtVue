@@ -42,7 +42,8 @@ instance.interceptors.response.use(
             result.config.url.includes('/deleteFj') || result.config.url.includes('/article/') ||
             result.config.url.includes('/getAllYears') || result.config.url.includes('/getAllMonths') ||
             result.config.url.includes('/getMostHeightFjArea') ||
-            result.config.url.includes('/getArticleTotalPageList') || result.config.url.includes('/getArticleById')) {
+            result.config.url.includes('/getArticleTotalPageList') || result.config.url.includes('/getArticleById') ||
+            result.config.url.includes('/getPredictCount') || result.config.url.includes('/getMostPopularArea')) {
             return result;
         }
         
