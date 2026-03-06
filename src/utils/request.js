@@ -46,7 +46,9 @@ instance.interceptors.response.use(
             result.config.url.includes('/getPredictCount') || result.config.url.includes('/getMostPopularArea') ||
             result.config.url.includes('/getDataTotal') || result.config.url.includes('/getProvinceTotal') ||
             result.config.url.includes('/getCityTotal') || result.config.url.includes('/getCountyTotal') ||
-            result.config.url.includes('/getTownTotal') || result.config.url.includes('/getYearSpan')) {
+            result.config.url.includes('/getTownTotal') || result.config.url.includes('/getYearSpan') ||
+            result.config.url.includes('/getAllProvinces') || result.config.url.includes('/getAllCities') ||
+            result.config.url.includes('/getAllCounties') || result.config.url.includes('/getAllTowns')) {
             return result;
         }
         

@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { getDataTotal, getProvinceTotal, getCityTotal, getCountyTotal, getTownTotal, getYearSpan } from '@/api/home/home.js'
+import { getDataTotal, getProvinceTotal, getCityTotal, getCountyTotal, getTownTotal, getYearSpan, getAllProvinces, getAllCities, getAllCounties, getAllTowns } from '@/api/home/home.js'
+import { ElMessage } from 'element-plus'
 
 const dataTotal = ref(0)
 const yearSpanData = ref({ startYear: 0, endYear: 0, span: 0 })
@@ -8,6 +9,21 @@ const provinceTotal = ref(0)
 const cityTotal = ref(0)
 const countyTotal = ref(0)
 const townTotal = ref(0)
+const provinceType = ref('')
+const cityType = ref('')
+const countyType = ref('')
+const townType = ref('')
+
+const dialogVisible = ref(false)
+const currentType = ref('')
+const selectedProvince = ref('')
+const selectedCity = ref('')
+const selectedCounty = ref('')
+const selectedTown = ref('')
+const provinceList = ref([])
+const cityList = ref([])
+const countyList = ref([])
+const townList = ref([])
 
 const fetchData = async () => {
   try {
@@ -22,9 +38,13 @@ const fetchData = async () => {
     
     dataTotal.value = dataRes.data ? dataRes.data : dataRes
     provinceTotal.value = provinceRes.data ? provinceRes.data[0] : provinceRes[0]
+    provinceType.value = provinceRes.data ? provinceRes.data[1] : provinceRes[1]
     cityTotal.value = cityRes.data ? cityRes.data[0] : cityRes[0]
+    cityType.value = cityRes.data ? cityRes.data[1] : cityRes[1]
     countyTotal.value = countyRes.data ? countyRes.data[0] : countyRes[0]
+    countyType.value = countyRes.data ? countyRes.data[1] : countyRes[1]
     townTotal.value = townRes.data ? townRes.data[0] : townRes[0]
+    townType.value = townRes.data ? townRes.data[1] : townRes[1]
     
     if (yearRes.data) {
       yearSpanData.value = yearRes.data
@@ -34,6 +54,134 @@ const fetchData = async () => {
   } catch (error) {
     console.error('获取统计数据失败:', error)
   }
+}
+
+const openDialog = (type) => {
+  currentType.value = type
+  dialogVisible.value = true
+  resetSearch()
+  fetchProvinces()
+}
+
+const resetSearch = () => {
+  selectedProvince.value = ''
+  selectedCity.value = ''
+  selectedCounty.value = ''
+  selectedTown.value = ''
+  cityList.value = []
+  countyList.value = []
+  townList.value = []
+}
+
+const fetchProvinces = async () => {
+  try {
+    const res = await getAllProvinces()
+    provinceList.value = res.data ? res.data : res
+  } catch (error) {
+    console.error('获取省份列表失败:', error)
+  }
+}
+
+const fetchCities = async () => {
+  if (!selectedProvince.value) {
+    cityList.value = []
+    selectedCity.value = ''
+    countyList.value = []
+    selectedCounty.value = ''
+    townList.value = []
+    return
+  }
+  
+  try {
+    const res = await getAllCities(selectedProvince.value)
+    cityList.value = res.data ? res.data : res
+    selectedCity.value = ''
+    countyList.value = []
+    selectedCounty.value = ''
+    townList.value = []
+  } catch (error) {
+    console.error('获取城市列表失败:', error)
+  }
+}
+
+const fetchCounties = async () => {
+  if (!selectedCity.value) {
+    countyList.value = []
+    selectedCounty.value = ''
+    townList.value = []
+    return
+  }
+  
+  try {
+    const res = await getAllCounties(selectedProvince.value, selectedCity.value)
+    countyList.value = res.data ? res.data : res
+    selectedCounty.value = ''
+    townList.value = []
+  } catch (error) {
+    console.error('获取区县列表失败:', error)
+  }
+}
+
+const fetchTowns = async () => {
+  if (!selectedCounty.value) {
+    townList.value = []
+    return
+  }
+  
+  try {
+    const res = await getAllTowns(selectedProvince.value, selectedCity.value, selectedCounty.value)
+    townList.value = res.data ? res.data : res
+  } catch (error) {
+    console.error('获取乡镇列表失败:', error)
+  }
+}
+
+const isProvinceDisabled = () => {
+  return currentType.value === 'provinces'
+}
+
+const isCityDisabled = () => {
+  return currentType.value === 'provinces' || currentType.value === 'cities'
+}
+
+const isCountyDisabled = () => {
+  return currentType.value === 'provinces' || currentType.value === 'cities' || currentType.value === 'counties'
+}
+
+const handleSearch = () => {
+  let message = ''
+  switch (currentType.value) {
+    case 'provinces':
+      message = '查看所有省份数据'
+      break
+    case 'cities':
+      message = selectedProvince.value 
+        ? `查看 ${selectedProvince.value} 的城市数据`
+        : '请选择省份'
+      break
+    case 'counties':
+      message = selectedCity.value 
+        ? `查看 ${selectedProvince.value} - ${selectedCity.value} 的区县数据`
+        : '请选择省份和城市'
+      break
+    case 'towns':
+      message = selectedCounty.value 
+        ? (selectedTown.value 
+            ? `查看 ${selectedProvince.value} - ${selectedCity.value} - ${selectedCounty.value} - ${selectedTown.value} 的数据`
+            : `查看 ${selectedProvince.value} - ${selectedCity.value} - ${selectedCounty.value} 的区域数据`)
+        : '请选择省份、城市和区县'
+      break
+  }
+  
+  if ((currentType.value === 'cities' && !selectedProvince.value) ||
+      (currentType.value === 'counties' && (!selectedProvince.value || !selectedCity.value)) ||
+      (currentType.value === 'towns' && (!selectedProvince.value || !selectedCity.value || !selectedCounty.value))) {
+    ElMessage.warning(message)
+    return
+  }
+  
+  ElMessage.success(message)
+  dialogVisible.value = false
 }
 
 onMounted(() => {
@@ -59,16 +207,98 @@ onMounted(() => {
     </div>
     <div class="stat-item">
       <span class="stat-label">包含</span>
-      <span class="stat-number">{{ provinceTotal }}</span>
+      <span class="stat-number link" @click="openDialog(provinceType)">{{ provinceTotal }}</span>
       <span class="stat-label">个省，</span>
-      <span class="stat-number">{{ cityTotal }}</span>
+      <span class="stat-number link" @click="openDialog(cityType)">{{ cityTotal }}</span>
       <span class="stat-label">个市，</span>
-      <span class="stat-number">{{ countyTotal }}</span>
+      <span class="stat-number link" @click="openDialog(countyType)">{{ countyTotal }}</span>
       <span class="stat-label">个县，</span>
-      <span class="stat-number">{{ townTotal }}</span>
+      <span class="stat-number link" @click="openDialog(townType)">{{ townTotal }}</span>
       <span class="stat-label">个区域</span>
     </div>
   </div>
+  
+  <el-dialog
+    v-model="dialogVisible"
+    title="区域搜索"
+    width="500px"
+    :close-on-click-modal="false"
+  >
+    <div class="search-container">
+      <div class="search-item">
+        <label>省：</label>
+        <el-select 
+          v-model="selectedProvince" 
+          placeholder="请选择省"
+          :disabled="isProvinceDisabled()"
+          @change="fetchCities"
+          style="width: 100%"
+        >
+          <el-option
+            v-for="item in provinceList"
+            :key="item"
+            :label="item"
+            :value="item"
+          />
+        </el-select>
+      </div>
+      <div class="search-item">
+        <label>市：</label>
+        <el-select 
+          v-model="selectedCity" 
+          placeholder="请选择市"
+          :disabled="isCityDisabled()"
+          @change="fetchCounties"
+          style="width: 100%"
+        >
+          <el-option
+            v-for="item in cityList"
+            :key="item"
+            :label="item"
+            :value="item"
+          />
+        </el-select>
+      </div>
+      <div class="search-item">
+        <label>县：</label>
+        <el-select 
+          v-model="selectedCounty" 
+          placeholder="请选择县"
+          :disabled="isCountyDisabled()"
+          @change="fetchTowns"
+          style="width: 100%"
+        >
+          <el-option
+            v-for="item in countyList"
+            :key="item"
+            :label="item"
+            :value="item"
+          />
+        </el-select>
+      </div>
+      <div class="search-item" v-if="currentType === 'towns'">
+        <label>区域：</label>
+        <el-select 
+          v-model="selectedTown" 
+          placeholder="请选择区域"
+          style="width: 100%"
+        >
+          <el-option
+            v-for="item in townList"
+            :key="item"
+            :label="item"
+            :value="item"
+          />
+        </el-select>
+      </div>
+    </div>
+    <template #footer>
+      <span class="dialog-footer">
+        <el-button @click="dialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="handleSearch">搜索</el-button>
+      </span>
+    </template>
+  </el-dialog>
 </template>
 
 <style scoped>
@@ -94,5 +324,32 @@ onMounted(() => {
   color: #409eff;
   font-size: 18px;
   margin: 0 4px;
+}
+
+.stat-number.link {
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.stat-number.link:hover {
+  color: #66b1ff;
+}
+
+.search-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.search-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.search-item label {
+  width: 60px;
+  text-align: right;
+  color: #666;
 }
 </style>
