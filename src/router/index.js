@@ -40,7 +40,7 @@ const routes = [
       requiresAuth: false
     }
   },
-  
+
   // 主布局路由
   {
     path: '/',
@@ -169,7 +169,7 @@ const routes = [
       }
     ]
   },
-  
+
   // 404页面路由
   {
     path: '/404',
@@ -197,7 +197,7 @@ const router = createRouter({
 router.beforeEach((to, from, next) => {
   // 设置页面标题
   document.title = to.meta.title ? `${to.meta.title} - 房价预测系统` : '房价预测系统'
-  
+
   // 检查是否需要登录权限
   const token = localStorage.getItem('token')
   if (to.meta.requiresAuth && !token) {

@@ -38,7 +38,7 @@ const loadProvinces = async () => {
     } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
       data = res.data.data
     }
-    
+
     if (data) {
       provinceOptions.value = data
     }
@@ -49,7 +49,7 @@ const loadProvinces = async () => {
 
 const loadCities = async () => {
   if (!predictForm.value.province) return
-  
+
   try {
     const res = await getDropdownData(predictForm.value.province, '', '')
     let data = null
@@ -60,7 +60,7 @@ const loadCities = async () => {
     } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
       data = res.data.data
     }
-    
+
     if (data) {
       cityOptions.value = data
     }
@@ -71,7 +71,7 @@ const loadCities = async () => {
 
 const loadCounties = async () => {
   if (!predictForm.value.province || !predictForm.value.city) return
-  
+
   try {
     const res = await getDropdownData(predictForm.value.province, predictForm.value.city, '')
     let data = null
@@ -82,7 +82,7 @@ const loadCounties = async () => {
     } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
       data = res.data.data
     }
-    
+
     if (data) {
       countyOptions.value = data
     }
@@ -93,7 +93,7 @@ const loadCounties = async () => {
 
 const loadTowns = async () => {
   if (!predictForm.value.province || !predictForm.value.city || !predictForm.value.county) return
-  
+
   try {
     const res = await getDropdownData(predictForm.value.province, predictForm.value.city, predictForm.value.county)
     let data = null
@@ -104,7 +104,7 @@ const loadTowns = async () => {
     } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
       data = res.data.data
     }
-    
+
     if (data) {
       townOptions.value = data
     }
@@ -124,7 +124,7 @@ const loadMonths = async () => {
     } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
       data = res.data.data
     }
-    
+
     if (data) {
       monthOptions.value = data
     }
@@ -178,12 +178,12 @@ const handleAiAnalysis = async () => {
 
   try {
     const locationInfo = `${predictForm.value.province} ${predictForm.value.city} ${predictForm.value.county} ${predictForm.value.town}`
-    
-    const historyDataText = historyData.value.map(item => 
+
+    const historyDataText = historyData.value.map(item =>
       `${item.year}年${item.month}月: ${item.price}元/㎡`
     ).join('\n')
-    
-    const predictDataText = predictResult.value.map(item => 
+
+    const predictDataText = predictResult.value.map(item =>
       `${item.year || ''}年${item.month}月: ${item.price}元/㎡ (涨幅: ${item.changeRate || 0}%)`
     ).join('\n')
 
@@ -215,7 +215,7 @@ ${predictDataText}
     ]
 
     const res = await analyzeWithDeepSeek(messages)
-    
+
     if (res.choices && res.choices.length > 0) {
       aiAnalysisResult.value = res.choices[0].message.content
       ElMessage.success('AI分析完成')
@@ -224,7 +224,7 @@ ${predictDataText}
     }
   } catch (error) {
     console.error('AI分析失败:', error)
-    
+
     let errorMsg = 'AI分析失败，请稍后重试'
     if (error.response) {
       switch (error.response.status) {
@@ -254,7 +254,7 @@ const handlePredict = async () => {
     ElMessage.warning('请填写完整信息')
     return
   }
-  
+
   try {
     const res = await predictFastApi(predictForm.value)
     let data = null
@@ -265,7 +265,7 @@ const handlePredict = async () => {
     } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
       data = res.data.data
     }
-    
+
     if (data) {
       predictResult.value = data
       nextTick(() => {
@@ -282,7 +282,7 @@ const loadHistoryData = async () => {
   if (!predictForm.value.province || !predictForm.value.city || !predictForm.value.county || !predictForm.value.town) {
     return
   }
-  
+
   try {
     console.log('开始获取历史数据...')
     const res = await getFjPageList({
@@ -293,9 +293,9 @@ const loadHistoryData = async () => {
       pageNum: 1,
       pageSize: 1000
     })
-    
+
     console.log('历史数据响应:', res)
-    
+
     let data = null
     if (res.data && res.data.records) {
       data = res.data.records
@@ -304,9 +304,9 @@ const loadHistoryData = async () => {
     } else if (res.records) {
       data = res.records
     }
-    
+
     console.log('解析后的数据:', data)
-    
+
     if (data && data.length > 0) {
       historyData.value = data.sort((a, b) => {
         const dateA = new Date(a.year, a.month - 1)
@@ -334,7 +334,7 @@ const initChart = () => {
   }
   chartInstance = echarts.init(chartRef.value)
   console.log('图表初始化成功')
-  
+
   window.addEventListener('resize', () => {
     chartInstance && chartInstance.resize()
   })
@@ -350,15 +350,15 @@ const renderChart = () => {
     }
     return
   }
-  
+
   if (historyData.value.length === 0 && predictResult.value.length === 0) {
     console.log('没有数据')
     return
   }
-  
+
   const historyDates = historyData.value.map(item => `${item.year}-${String(item.month).padStart(2, '0')}`)
   const historyPrices = historyData.value.map(item => item.price)
-  
+
   const predictDates = predictResult.value.map(item => {
     if (item.year && item.month) {
       return `${item.year}-${String(item.month).padStart(2, '0')}`
@@ -366,9 +366,9 @@ const renderChart = () => {
     return item.month
   })
   const predictPrices = predictResult.value.map(item => item.price)
-  
+
   const allDates = [...historyDates, ...predictDates]
-  
+
   const option = {
     title: {
       text: '房价走势与预测',
@@ -415,7 +415,7 @@ const renderChart = () => {
     ],
     series: []
   }
-  
+
   if (historyData.value.length > 0) {
     option.series.push({
       name: '历史数据',
@@ -437,7 +437,7 @@ const renderChart = () => {
       }
     })
   }
-  
+
   if (predictResult.value.length > 0) {
     option.series.push({
       name: '预测数据',
@@ -459,7 +459,7 @@ const renderChart = () => {
       }
     })
   }
-  
+
   chartInstance.setOption(option, true)
 }
 
@@ -493,76 +493,37 @@ onMounted(() => {
         <span>房价预测模块</span>
       </div>
     </template>
-    
+
     <el-form :model="predictForm" class="predict-form">
       <el-row :gutter="20">
         <el-col :span="6">
           <el-form-item label="省">
-            <el-select 
-              v-model="predictForm.province" 
-              placeholder="请选择省" 
-              clearable
-              @change="handleProvinceChange"
-            >
-              <el-option 
-                v-for="item in provinceOptions" 
-                :key="item" 
-                :label="item" 
-                :value="item"
-              />
+            <el-select v-model="predictForm.province" placeholder="请选择省" clearable @change="handleProvinceChange">
+              <el-option v-for="item in provinceOptions" :key="item" :label="item" :value="item" />
             </el-select>
           </el-form-item>
         </el-col>
         <el-col :span="6">
           <el-form-item label="市">
-            <el-select 
-              v-model="predictForm.city" 
-              placeholder="请选择市" 
-              clearable
-              :disabled="!predictForm.province"
-              @change="handleCityChange"
-            >
-              <el-option 
-                v-for="item in cityOptions" 
-                :key="item" 
-                :label="item" 
-                :value="item"
-              />
+            <el-select v-model="predictForm.city" placeholder="请选择市" clearable :disabled="!predictForm.province"
+              @change="handleCityChange">
+              <el-option v-for="item in cityOptions" :key="item" :label="item" :value="item" />
             </el-select>
           </el-form-item>
         </el-col>
         <el-col :span="6">
           <el-form-item label="县">
-            <el-select 
-              v-model="predictForm.county" 
-              placeholder="请选择县" 
-              clearable
-              :disabled="!predictForm.province || !predictForm.city"
-              @change="handleCountyChange"
-            >
-              <el-option 
-                v-for="item in countyOptions" 
-                :key="item" 
-                :label="item" 
-                :value="item"
-              />
+            <el-select v-model="predictForm.county" placeholder="请选择县" clearable
+              :disabled="!predictForm.province || !predictForm.city" @change="handleCountyChange">
+              <el-option v-for="item in countyOptions" :key="item" :label="item" :value="item" />
             </el-select>
           </el-form-item>
         </el-col>
         <el-col :span="6">
           <el-form-item label="区域">
-            <el-select 
-              v-model="predictForm.town" 
-              placeholder="请选择区域" 
-              clearable
-              :disabled="!predictForm.province || !predictForm.city || !predictForm.county"
-            >
-              <el-option 
-                v-for="item in townOptions" 
-                :key="item" 
-                :label="item" 
-                :value="item"
-              />
+            <el-select v-model="predictForm.town" placeholder="请选择区域" clearable
+              :disabled="!predictForm.province || !predictForm.city || !predictForm.county">
+              <el-option v-for="item in townOptions" :key="item" :label="item" :value="item" />
             </el-select>
           </el-form-item>
         </el-col>
@@ -570,17 +531,8 @@ onMounted(() => {
       <el-row :gutter="20">
         <el-col :span="6">
           <el-form-item label="预测期限">
-            <el-select 
-              v-model="predictForm.months" 
-              placeholder="请选择预测期限" 
-              clearable
-            >
-              <el-option 
-                v-for="item in monthOptions" 
-                :key="item.months" 
-                :label="item.name" 
-                :value="item.months"
-              />
+            <el-select v-model="predictForm.months" placeholder="请选择预测期限" clearable>
+              <el-option v-for="item in monthOptions" :key="item.months" :label="item.name" :value="item.months" />
             </el-select>
           </el-form-item>
         </el-col>
@@ -592,11 +544,11 @@ onMounted(() => {
         </el-col>
       </el-row>
     </el-form>
-    
+
     <div style="margin-top: 20px;">
       <div ref="chartRef" style="width: 100%; height: 400px;"></div>
     </div>
-    
+
     <div v-if="predictResult.length > 0" style="margin-top: 20px;">
       <h3 style="margin-bottom: 15px;">预测结果</h3>
       <el-table :data="predictResult" border style="width: 100%;">
@@ -605,19 +557,22 @@ onMounted(() => {
         <el-table-column prop="price" label="预测价格" width="150" />
         <el-table-column prop="changeRate" label="涨幅" width="120">
           <template #default="scope">
-            <span :style="{ color: scope.row.changeRate > 0 ? '#f56c6c' : scope.row.changeRate < 0 ? '#67c23a' : '#909399' }">
+            <span
+              :style="{ color: scope.row.changeRate > 0 ? '#f56c6c' : scope.row.changeRate < 0 ? '#67c23a' : '#909399' }">
               {{ scope.row.changeRate ? (scope.row.changeRate > 0 ? '+' : '') + scope.row.changeRate + '%' : '-' }}
             </span>
           </template>
         </el-table-column>
       </el-table>
     </div>
-    
+
     <div v-if="aiAnalysisResult" style="margin-top: 20px;">
       <el-card>
         <template #header>
           <div class="card-header" style="font-size: 16px; font-weight: bold;">
-            <el-icon style="margin-right: 8px; color: #409eff;"><MagicStick /></el-icon>
+            <el-icon style="margin-right: 8px; color: #409eff;">
+              <MagicStick />
+            </el-icon>
             AI智能分析报告
           </div>
         </template>
@@ -626,7 +581,7 @@ onMounted(() => {
         </div>
       </el-card>
     </div>
-    
+
     <div class="tips" style="margin-top: 5px; text-align: center; color: #f56c6c; font-size: 14px;">
       <el-icon style="margin-right: 5px; vertical-align: middle;"><Info-Filled /></el-icon>
       请依次选择省、市、县、区域、预测期限即可进行预测

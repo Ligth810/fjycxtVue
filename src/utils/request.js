@@ -33,12 +33,12 @@ instance.interceptors.response.use(
         if (result.config.responseType === 'blob') {
             return result;
         }
-        
+
         // 登录接口、用户信息接口、日志接口、房价数据接口、区域下拉接口和文章接口特殊处理，不检查code是否为0
-        if (result.config.url.includes('/login') || result.config.url.includes('/getUserInfo') || 
-            result.config.url.includes('/getLogPageList') || result.config.url.includes('/getFjPageList') || 
-            result.config.url.includes('/getDropdownData') || result.config.url.includes('/addFj') || 
-            result.config.url.includes('/getFj') || result.config.url.includes('/updateFj') || 
+        if (result.config.url.includes('/login') || result.config.url.includes('/getUserInfo') ||
+            result.config.url.includes('/getLogPageList') || result.config.url.includes('/getFjPageList') ||
+            result.config.url.includes('/getDropdownData') || result.config.url.includes('/addFj') ||
+            result.config.url.includes('/getFj') || result.config.url.includes('/updateFj') ||
             result.config.url.includes('/deleteFj') || result.config.url.includes('/article/') ||
             result.config.url.includes('/getAllYears') || result.config.url.includes('/getAllMonths') ||
             result.config.url.includes('/getMostHeightFjArea') ||
@@ -51,7 +51,7 @@ instance.interceptors.response.use(
             result.config.url.includes('/getAllCounties') || result.config.url.includes('/getAllTowns')) {
             return result;
         }
-        
+
         // 判断响应状态码
         if (result.data.code === 0) {
             return result;
@@ -60,31 +60,31 @@ instance.interceptors.response.use(
         return Promise.reject(result.data);
     },
     error => {
-            // 响应失败的回调
-            if (error.response) {
-                if (error.response.status === 401) {
-                    ElMessage.error('请先登录')
-                    // 清除token
-                    useTokenStore().removeToken()
-                    // 跳转到登录页面
-                    router.push('/login')
-                } else if (error.response.status === 403) {
-                    ElMessage.error('你没有权限访问该页面')
-                    router.push('/404')
-                } else if (error.response.status === 405) {
-                    ElMessage.error('你的账户已在其他地方登录')
-                    // 清除token
-                    useTokenStore().removeToken()
-                    // 跳转到登录页面
-                    router.push('/login')
-                } else {
-                    ElMessage.error('服务器异常')
-                }
+        // 响应失败的回调
+        if (error.response) {
+            if (error.response.status === 401) {
+                ElMessage.error('请先登录')
+                // 清除token
+                useTokenStore().removeToken()
+                // 跳转到登录页面
+                router.push('/login')
+            } else if (error.response.status === 403) {
+                ElMessage.error('你没有权限访问该页面')
+                router.push('/404')
+            } else if (error.response.status === 405) {
+                ElMessage.error('你的账户已在其他地方登录')
+                // 清除token
+                useTokenStore().removeToken()
+                // 跳转到登录页面
+                router.push('/login')
             } else {
-                ElMessage.error('请求失败，请稍后重试')
+                ElMessage.error('服务器异常')
             }
-            return Promise.reject(error);
-       }
+        } else {
+            ElMessage.error('请求失败，请稍后重试')
+        }
+        return Promise.reject(error);
+    }
 )
 
 export default instance;

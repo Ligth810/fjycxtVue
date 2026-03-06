@@ -38,13 +38,13 @@ const fetchUserList = async () => {
       pageNum: pageNum.value,
       pageSize: pageSize.value
     }
-    
+
     if (searchForm.value.sex !== null) {
       params.sex = searchForm.value.sex
     }
-    
+
     const res = await getUserList(params)
-    
+
     let data = null
     if (res.data && res.data.records) {
       data = res.data
@@ -53,7 +53,7 @@ const fetchUserList = async () => {
     } else if (res.records) {
       data = res
     }
-    
+
     if (data) {
       userList.value = data.records || []
       total.value = data.total || 0
@@ -95,7 +95,7 @@ const formatSex = (sex) => {
 const formatStatus = (disable) => {
   if (disable === 0) return '未禁用'
   if (disable === 1) return '已禁用'
-  return '-' 
+  return '-'
 }
 
 const handlePageChange = (val) => {
@@ -122,10 +122,10 @@ const handleToggleStatus = async (row) => {
         type: 'warning'
       }
     )
-    
+
     const api = row.disable === 0 ? disableUser : cancelDisableUser
     const res = await api(row.id)
-    
+
     if (res.data.code === 0) {
       ElMessage.success(res.data.msg || `${action}用户成功`)
       fetchUserList()
@@ -152,9 +152,9 @@ const handleDelete = async (row) => {
         type: 'danger'
       }
     )
-    
+
     const res = await deleteUser(row.id)
-    
+
     if (res.data.code === 0) {
       ElMessage.success(res.data.msg || '删除用户成功')
       fetchUserList()
@@ -184,15 +184,15 @@ const handleResetLoginFailure = async () => {
         inputErrorMessage: '用户名只能包含字母、数字和下划线'
       }
     )
-    
+
     if (!username) {
       ElMessage.warning('用户名不能为空')
       return
     }
-    
+
     console.log('准备调用接口，用户名:', username)
     const res = await resetLoginFailure(username)
-    
+
     console.log('接口返回:', res)
     if (res.data.code === 0) {
       ElMessage.success(res.data.msg || '清除登录时间限制成功')
@@ -221,15 +221,15 @@ const handleResetUserPassword = async () => {
         type: 'warning'
       }
     )
-    
+
     if (!username) {
       ElMessage.warning('用户名不能为空')
       return
     }
-    
+
     console.log('准备调用接口，用户名:', username)
     const res = await resetUserPassword(username)
-    
+
     console.log('接口返回:', res)
     const code = res.code ?? res.data?.code;
     const msg = res.msg ?? res.data?.msg;
@@ -255,7 +255,7 @@ const toggleSystemAdmin = async (row) => {
     const isAdmin = row.userTypeDm === 2
     const action = isAdmin ? '撤销' : '设为'
     const api = isAdmin ? removeSystemAdmin : addSystemAdmin
-    
+
     await ElMessageBox.confirm(
       `确定要${action}用户「${row.username}」为系统管理员吗？`,
       '提示',
@@ -265,9 +265,9 @@ const toggleSystemAdmin = async (row) => {
         type: 'warning'
       }
     )
-    
+
     const res = await api(row.id)
-    
+
     const code = res.code ?? res.data?.code;
     const msg = res.msg ?? res.data?.msg;
     if (code === 0) {
@@ -374,31 +374,18 @@ onMounted(() => {
         <span>用户管理</span>
       </div>
     </template>
-    
+
     <el-form :model="searchForm" class="search-form">
       <el-row :gutter="20">
         <el-col :span="8">
           <el-form-item label="关键字">
-            <el-input 
-              v-model="searchForm.keyword" 
-              placeholder="请输入用户名或昵称" 
-              clearable
-            />
+            <el-input v-model="searchForm.keyword" placeholder="请输入用户名或昵称" clearable />
           </el-form-item>
         </el-col>
         <el-col :span="8">
           <el-form-item label="性别">
-            <el-select 
-              v-model="searchForm.sex" 
-              placeholder="请选择性别" 
-              clearable
-            >
-              <el-option 
-                v-for="item in sexOptions" 
-                :key="item.value" 
-                :label="item.label" 
-                :value="item.value"
-              />
+            <el-select v-model="searchForm.sex" placeholder="请选择性别" clearable>
+              <el-option v-for="item in sexOptions" :key="item.value" :label="item.label" :value="item.value" />
             </el-select>
           </el-form-item>
         </el-col>
@@ -410,7 +397,7 @@ onMounted(() => {
         </el-col>
       </el-row>
     </el-form>
-    
+
     <!-- 操作按钮区域 -->
     <div style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
       <div>
@@ -421,14 +408,8 @@ onMounted(() => {
         <el-button type="warning" style="margin-left: 10px;" @click="handleResetUserPassword">重置用户密码</el-button>
       </div>
     </div>
-    
-    <el-table 
-      :data="userList" 
-      v-loading="loading" 
-      style="margin-top: 20px"
-      stripe
-      border
-    >
+
+    <el-table :data="userList" v-loading="loading" style="margin-top: 20px" stripe border>
       <el-table-column prop="username" label="用户名" width="120" />
       <el-table-column prop="name" label="昵称" width="120" />
       <el-table-column prop="userTypeName" label="用户类型" width="120" />
@@ -451,72 +432,47 @@ onMounted(() => {
       </el-table-column>
       <el-table-column label="操作" width="200">
         <template #default="{ row }">
-          <el-button 
-            :type="row.disable === 0 ? 'warning' : 'primary'" 
-            size="small"
-            :disabled="!hasPermission"
-            @click="handleToggleStatus(row)"
-          >
+          <el-button :type="row.disable === 0 ? 'warning' : 'primary'" size="small" :disabled="!hasPermission"
+            @click="handleToggleStatus(row)">
             {{ row.disable === 0 ? '禁用' : '启用' }}
           </el-button>
-          <el-button 
-            type="danger" 
-            size="small"
-            :disabled="!hasPermission"
-            @click="handleDelete(row)"
-            style="margin-left: 10px"
-          >
+          <el-button type="danger" size="small" :disabled="!hasPermission" @click="handleDelete(row)"
+            style="margin-left: 10px">
             删除
           </el-button>
         </template>
       </el-table-column>
-        <el-table-column label="管理员操作" width="150" v-if="hasPermission">
-          <template #default="{ row }">
-            <el-button 
-              v-if="row.userTypeDm !== 3"
-              :type="row.userTypeDm === 2 ? 'warning' : 'primary'" 
-              size="small"
-              @click="toggleSystemAdmin(row)"
-            >
-              {{ row.userTypeDm === 2 ? '撤销系统管理员' : '设为系统管理员' }}
-            </el-button>
-          </template>
-        </el-table-column>
+      <el-table-column label="管理员操作" width="150" v-if="hasPermission">
+        <template #default="{ row }">
+          <el-button v-if="row.userTypeDm !== 3" :type="row.userTypeDm === 2 ? 'warning' : 'primary'" size="small"
+            @click="toggleSystemAdmin(row)">
+            {{ row.userTypeDm === 2 ? '撤销系统管理员' : '设为系统管理员' }}
+          </el-button>
+        </template>
+      </el-table-column>
     </el-table>
-    
-    <el-pagination
-      v-model:current-page="pageNum"
-      v-model:page-size="pageSize"
-      :page-sizes="[10, 20, 50, 100]"
-      :total="total"
-      layout="total, sizes, prev, pager, next, jumper"
-      @size-change="handleSizeChange"
-      @current-change="handlePageChange"
-      style="margin-top: 20px; justify-content: flex-end;"
-    />
+
+    <el-pagination v-model:current-page="pageNum" v-model:page-size="pageSize" :page-sizes="[10, 20, 50, 100]"
+      :total="total" layout="total, sizes, prev, pager, next, jumper" @size-change="handleSizeChange"
+      @current-change="handlePageChange" style="margin-top: 20px; justify-content: flex-end;" />
   </el-card>
 
   <!-- 新增用户对话框 -->
-  <el-dialog
-    v-model="addUserDialogVisible"
-    title="新增用户"
-    width="600px"
-    :close-on-click-modal="false"
-    @closed="resetAddUserForm"
-  >
+  <el-dialog v-model="addUserDialogVisible" title="新增用户" width="600px" :close-on-click-modal="false"
+    @closed="resetAddUserForm">
     <el-form :model="addUserForm" label-width="100px" :rules="addUserRules" ref="addUserFormRef">
       <el-form-item label="用户名" prop="username">
         <el-input v-model="addUserForm.username" placeholder="请输入用户名" />
       </el-form-item>
-      
+
       <el-form-item label="用户昵称" prop="name">
         <el-input v-model="addUserForm.name" placeholder="请输入用户昵称" />
       </el-form-item>
-      
+
       <el-form-item label="密码" prop="password">
         <el-input v-model="addUserForm.password" type="password" placeholder="请输入密码" show-password />
       </el-form-item>
-      
+
       <el-form-item label="性别">
         <el-select v-model="addUserForm.sex" placeholder="请选择性别">
           <el-option label="男" :value="1" />
@@ -524,35 +480,25 @@ onMounted(() => {
           <el-option label="保密" :value="2" />
         </el-select>
       </el-form-item>
-      
+
       <el-form-item label="头像">
         <div class="avatar-uploader">
-          <el-upload
-            :show-file-list="false"
-            :before-upload="handleAvatarUpload"
-            accept="image/*"
-          >
+          <el-upload :show-file-list="false" :before-upload="handleAvatarUpload" accept="image/*">
             <img v-if="addUserForm.userPic" :src="addUserForm.userPic" class="avatar" />
             <el-icon v-else class="avatar-uploader-icon">+</el-icon>
           </el-upload>
         </div>
       </el-form-item>
-      
+
       <el-form-item label="生日">
-        <el-date-picker
-          v-model="addUserForm.birthday"
-          type="date"
-          placeholder="选择日期"
-          style="width: 100%"
-          format="YYYY-MM-DD"
-          value-format="YYYY-MM-DD"
-        />
+        <el-date-picker v-model="addUserForm.birthday" type="date" placeholder="选择日期" style="width: 100%"
+          format="YYYY-MM-DD" value-format="YYYY-MM-DD" />
       </el-form-item>
-      
+
       <el-form-item label="地址">
         <el-input v-model="addUserForm.address" placeholder="请输入地址" />
       </el-form-item>
-      
+
       <el-form-item label="个人介绍">
         <el-input v-model="addUserForm.presentation" type="textarea" :rows="3" placeholder="请输入个人介绍" />
       </el-form-item>

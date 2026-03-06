@@ -34,15 +34,15 @@ const registerRules = ref({
   ],
   confirmPassword: [
     { required: true, message: '请确认密码', trigger: 'blur' },
-    { 
+    {
       validator: (rule, value, callback) => {
         if (value !== registerFormData.value.password) {
           callback(new Error('两次输入密码不一致'))
         } else {
           callback()
         }
-      }, 
-      trigger: 'blur' 
+      },
+      trigger: 'blur'
     }
   ]
 })
@@ -52,16 +52,16 @@ const submitForm = async () => {
   try {
     await registerFormRef.value.validate()
     loading.value = true
-    
+
     // 准备提交数据
     const submitData = {
       username: registerFormData.value.username,
       password: registerFormData.value.password,
       confirmPassword: registerFormData.value.confirmPassword
     }
-    
+
     await register(submitData)
-    
+
     ElMessage.success("注册成功，请登录")
     router.push('/login')
   } catch (error) {
@@ -106,75 +106,39 @@ onUnmounted(() => {
       <div class="register-card">
         <el-form class="register-form">
           <h1 class="title">用户注册</h1>
-          
+
           <!-- 注册表单 -->
           <div class="form-container">
-            <el-form 
-              ref="registerFormRef" 
-              :rules="registerRules" 
-              :model="registerFormData"
-              @submit.prevent
-            >
+            <el-form ref="registerFormRef" :rules="registerRules" :model="registerFormData" @submit.prevent>
               <el-form-item prop="username">
-                <el-input
-                  v-model="registerFormData.username"
-                  placeholder="请输入用户名"
-                  :prefix-icon="User"
-                  clearable
-                  size="large"
-                />
+                <el-input v-model="registerFormData.username" placeholder="请输入用户名" :prefix-icon="User" clearable
+                  size="large" />
               </el-form-item>
-              
+
               <el-form-item prop="password">
-                <el-input 
-                  v-model="registerFormData.password"
-                  type="password"
-                  placeholder="请输入密码"
-                  :prefix-icon="Lock"
-                  show-password
-                  clearable
-                  size="large"
-                />
+                <el-input v-model="registerFormData.password" type="password" placeholder="请输入密码" :prefix-icon="Lock"
+                  show-password clearable size="large" />
               </el-form-item>
-              
+
               <el-form-item prop="confirmPassword">
-                <el-input 
-                  v-model="registerFormData.confirmPassword"
-                  type="password"
-                  placeholder="请确认密码"
-                  :prefix-icon="Lock"
-                  show-password
-                  clearable
-                  size="large"
-                />
+                <el-input v-model="registerFormData.confirmPassword" type="password" placeholder="请确认密码"
+                  :prefix-icon="Lock" show-password clearable size="large" />
               </el-form-item>
-              
+
               <el-form-item>
                 <div class="button-container">
-                  <el-button 
-                    type="info" 
-                    @click="resetForm" 
-                    :icon="Refresh"
-                    size="large"
-                    class="reset-button"
-                  >
+                  <el-button type="info" @click="resetForm" :icon="Refresh" size="large" class="reset-button">
                     重置
                   </el-button>
-                  <el-button 
-                    type="primary" 
-                    @click="submitForm" 
-                    :loading="loading"
-                    :icon="EditPen"
-                    size="large"
-                    class="submit-button"
-                  >
+                  <el-button type="primary" @click="submitForm" :loading="loading" :icon="EditPen" size="large"
+                    class="submit-button">
                     注册
                   </el-button>
                 </div>
               </el-form-item>
             </el-form>
           </div>
-          
+
           <!-- 登录链接 -->
           <div class="login-link">
             <span>已有账号？</span>
@@ -226,11 +190,11 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  
+
   .el-form-item {
     width: 100%;
     margin-bottom: 20px;
-    
+
     :deep(.el-form-item__content) {
       width: 100%;
     }
@@ -257,7 +221,7 @@ onUnmounted(() => {
   display: flex;
   width: 100%;
   gap: 15px;
-  
+
   .reset-button,
   .submit-button {
     flex: 1;
@@ -273,12 +237,12 @@ onUnmounted(() => {
   margin-top: 20px;
   font-size: 14px;
   color: #606266;
-  
+
   .link {
     color: #409EFF;
     text-decoration: none;
     margin-left: 5px;
-    
+
     &:hover {
       text-decoration: underline;
     }
@@ -293,12 +257,12 @@ onUnmounted(() => {
     margin: 20px;
     padding: 30px 25px;
   }
-  
+
   .title {
     font-size: 28px;
     margin-bottom: 25px;
   }
-  
+
   .button-container {
     flex-direction: column;
     gap: 10px;

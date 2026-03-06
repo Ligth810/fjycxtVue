@@ -31,7 +31,7 @@ const loadProvinces = async () => {
   try {
     const res = await getDropdownData('', '', '')
     console.log('获取省份响应:', res)
-    
+
     let data = null
     if (Array.isArray(res)) {
       data = res
@@ -40,7 +40,7 @@ const loadProvinces = async () => {
     } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
       data = res.data.data
     }
-    
+
     if (data) {
       provinceOptions.value = data
     }
@@ -51,11 +51,11 @@ const loadProvinces = async () => {
 
 const loadCities = async () => {
   if (!searchForm.value.province) return
-  
+
   try {
     const res = await getDropdownData(searchForm.value.province, '', '')
     console.log('获取城市响应:', res)
-    
+
     let data = null
     if (Array.isArray(res)) {
       data = res
@@ -64,7 +64,7 @@ const loadCities = async () => {
     } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
       data = res.data.data
     }
-    
+
     if (data) {
       cityOptions.value = data
     }
@@ -75,11 +75,11 @@ const loadCities = async () => {
 
 const loadCounties = async () => {
   if (!searchForm.value.province || !searchForm.value.city) return
-  
+
   try {
     const res = await getDropdownData(searchForm.value.province, searchForm.value.city, '')
     console.log('获取区县响应:', res)
-    
+
     let data = null
     if (Array.isArray(res)) {
       data = res
@@ -88,7 +88,7 @@ const loadCounties = async () => {
     } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
       data = res.data.data
     }
-    
+
     if (data) {
       countyOptions.value = data
     }
@@ -99,11 +99,11 @@ const loadCounties = async () => {
 
 const loadTowns = async () => {
   if (!searchForm.value.province || !searchForm.value.city || !searchForm.value.county) return
-  
+
   try {
     const res = await getDropdownData(searchForm.value.province, searchForm.value.city, searchForm.value.county)
     console.log('获取区域响应:', res)
-    
+
     let data = null
     if (Array.isArray(res)) {
       data = res
@@ -112,7 +112,7 @@ const loadTowns = async () => {
     } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
       data = res.data.data
     }
-    
+
     if (data) {
       townOptions.value = data
     }
@@ -169,7 +169,7 @@ const fetchDataList = async () => {
       pageNum: pageNum.value,
       pageSize: pageSize.value
     }
-    
+
     if (searchForm.value.province) {
       reqData.province = searchForm.value.province
     }
@@ -188,17 +188,17 @@ const fetchDataList = async () => {
     if (searchForm.value.endTime) {
       reqData.endTime = searchForm.value.endTime
     }
-    
+
     const res = await getFjPageList(reqData)
     console.log('获取历史房价数据响应:', res)
-    
+
     let data = null
     if (res.data && res.data.records) {
       data = res.data
     } else if (res.records) {
       data = res
     }
-    
+
     if (data && data.records) {
       dataList.value = data.records
       total.value = data.total
@@ -252,7 +252,7 @@ const handleDrawChart = async () => {
     ElMessage.warning('请先选择省、市、县、区域')
     return
   }
-  
+
   try {
     const reqData = {
       province: searchForm.value.province,
@@ -262,16 +262,16 @@ const handleDrawChart = async () => {
       pageNum: 1,
       pageSize: 1000
     }
-    
+
     if (searchForm.value.startTime) {
       reqData.startTime = searchForm.value.startTime
     }
     if (searchForm.value.endTime) {
       reqData.endTime = searchForm.value.endTime
     }
-    
+
     const res = await getFjPageList(reqData)
-    
+
     let data = null
     if (res.data && res.data.records) {
       data = res.data.records
@@ -280,24 +280,24 @@ const handleDrawChart = async () => {
     } else {
       data = []
     }
-    
+
     if (data.length === 0) {
       ElMessage.warning('暂无数据可绘制')
       return
     }
-    
+
     chartData.value = data.sort((a, b) => {
       if (a.year !== b.year) {
         return a.year - b.year
       }
       return a.month - b.month
     })
-    
+
     chartDialogVisible.value = true
-    
+
     await nextTick()
     initChart()
-    
+
   } catch (error) {
     console.error('获取图表数据失败:', error)
     ElMessage.error('获取图表数据失败')
@@ -307,16 +307,16 @@ const handleDrawChart = async () => {
 const initChart = () => {
   const chartDom = document.getElementById('chart-container')
   if (!chartDom) return
-  
+
   if (chartInstance.value) {
     chartInstance.value.dispose()
   }
-  
+
   chartInstance.value = echarts.init(chartDom)
-  
+
   const dates = chartData.value.map(item => `${item.year}年${item.month}月`)
   const prices = chartData.value.map(item => item.price)
-  
+
   const option = {
     title: {
       text: `${searchForm.value.province}-${searchForm.value.city}-${searchForm.value.county}-${searchForm.value.town} 房价走势`,
@@ -345,9 +345,9 @@ const initChart = () => {
       }
     ]
   }
-  
+
   chartInstance.value.setOption(option)
-  
+
   window.addEventListener('resize', () => {
     chartInstance.value && chartInstance.value.resize()
   })
@@ -365,77 +365,37 @@ onMounted(() => {
         <span>历史房价数据</span>
       </div>
     </template>
-    
+
     <el-form :model="searchForm" class="search-form">
       <el-row :gutter="20">
         <el-col :span="6">
           <el-form-item label="省">
-            <el-select 
-              v-model="searchForm.province" 
-              placeholder="请选择省" 
-              clearable
-              @change="handleProvinceChange"
-            >
-              <el-option 
-                v-for="item in provinceOptions" 
-                :key="item" 
-                :label="item" 
-                :value="item"
-              />
+            <el-select v-model="searchForm.province" placeholder="请选择省" clearable @change="handleProvinceChange">
+              <el-option v-for="item in provinceOptions" :key="item" :label="item" :value="item" />
             </el-select>
           </el-form-item>
         </el-col>
         <el-col :span="6">
           <el-form-item label="市">
-            <el-select 
-              v-model="searchForm.city" 
-              placeholder="请选择市" 
-              clearable
-              :disabled="!searchForm.province"
-              @change="handleCityChange"
-            >
-              <el-option 
-                v-for="item in cityOptions" 
-                :key="item" 
-                :label="item" 
-                :value="item"
-              />
+            <el-select v-model="searchForm.city" placeholder="请选择市" clearable :disabled="!searchForm.province"
+              @change="handleCityChange">
+              <el-option v-for="item in cityOptions" :key="item" :label="item" :value="item" />
             </el-select>
           </el-form-item>
         </el-col>
         <el-col :span="6">
           <el-form-item label="县">
-            <el-select 
-              v-model="searchForm.county" 
-              placeholder="请选择县" 
-              clearable
-              :disabled="!searchForm.province || !searchForm.city"
-              @change="handleCountyChange"
-            >
-              <el-option 
-                v-for="item in countyOptions" 
-                :key="item" 
-                :label="item" 
-                :value="item"
-              />
+            <el-select v-model="searchForm.county" placeholder="请选择县" clearable
+              :disabled="!searchForm.province || !searchForm.city" @change="handleCountyChange">
+              <el-option v-for="item in countyOptions" :key="item" :label="item" :value="item" />
             </el-select>
           </el-form-item>
         </el-col>
         <el-col :span="6">
           <el-form-item label="区域">
-            <el-select 
-              v-model="searchForm.town" 
-              placeholder="请选择区域" 
-              clearable
-              :disabled="!searchForm.province || !searchForm.city || !searchForm.county"
-              @change="handleTownChange"
-            >
-              <el-option 
-                v-for="item in townOptions" 
-                :key="item" 
-                :label="item" 
-                :value="item"
-              />
+            <el-select v-model="searchForm.town" placeholder="请选择区域" clearable
+              :disabled="!searchForm.province || !searchForm.city || !searchForm.county" @change="handleTownChange">
+              <el-option v-for="item in townOptions" :key="item" :label="item" :value="item" />
             </el-select>
           </el-form-item>
         </el-col>
@@ -443,24 +403,14 @@ onMounted(() => {
       <el-row :gutter="20">
         <el-col :span="6">
           <el-form-item label="开始时间">
-            <el-date-picker 
-              v-model="searchForm.startTime"
-              type="month" 
-              placeholder="选择开始时间" 
-              value-format="YYYY-MM"
-              :clearable="true"
-            />
+            <el-date-picker v-model="searchForm.startTime" type="month" placeholder="选择开始时间" value-format="YYYY-MM"
+              :clearable="true" />
           </el-form-item>
         </el-col>
         <el-col :span="6">
           <el-form-item label="结束时间">
-            <el-date-picker 
-              v-model="searchForm.endTime"
-              type="month" 
-              placeholder="选择结束时间" 
-              value-format="YYYY-MM"
-              :clearable="true"
-            />
+            <el-date-picker v-model="searchForm.endTime" type="month" placeholder="选择结束时间" value-format="YYYY-MM"
+              :clearable="true" />
           </el-form-item>
         </el-col>
         <el-col :span="12">
@@ -472,14 +422,8 @@ onMounted(() => {
         </el-col>
       </el-row>
     </el-form>
-    
-    <el-table 
-      :data="dataList" 
-      v-loading="loading" 
-      style="margin-top: 20px"
-      stripe
-      border
-    >
+
+    <el-table :data="dataList" v-loading="loading" style="margin-top: 20px" stripe border>
       <el-table-column prop="province" label="省" width="120" />
       <el-table-column prop="city" label="市" width="120" />
       <el-table-column prop="county" label="县" width="120" />
@@ -495,25 +439,13 @@ onMounted(() => {
         </template>
       </el-table-column>
     </el-table>
-    
-    <el-pagination
-      v-model:current-page="pageNum"
-      v-model:page-size="pageSize"
-      :page-sizes="[10, 20, 50, 100]"
-      :total="total"
-      layout="total, sizes, prev, pager, next, jumper"
-      @size-change="handleSizeChange"
-      @current-change="handlePageChange"
-      style="margin-top: 20px; justify-content: flex-end;"
-    />
+
+    <el-pagination v-model:current-page="pageNum" v-model:page-size="pageSize" :page-sizes="[10, 20, 50, 100]"
+      :total="total" layout="total, sizes, prev, pager, next, jumper" @size-change="handleSizeChange"
+      @current-change="handlePageChange" style="margin-top: 20px; justify-content: flex-end;" />
   </el-card>
-  
-  <el-dialog 
-    v-model="chartDialogVisible" 
-    title="房价走势折线图" 
-    width="80%"
-    :close-on-click-modal="false"
-  >
+
+  <el-dialog v-model="chartDialogVisible" title="房价走势折线图" width="80%" :close-on-click-modal="false">
     <div id="chart-container" style="width: 100%; height: 500px;"></div>
   </el-dialog>
 </template>
@@ -532,4 +464,3 @@ onMounted(() => {
   margin-bottom: 20px;
 }
 </style>
-

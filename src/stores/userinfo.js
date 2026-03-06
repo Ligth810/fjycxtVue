@@ -1,5 +1,5 @@
-import {defineStore} from "pinia"; // 引入defineStore方法
-import {ref} from "vue";
+import { defineStore } from "pinia"; // 引入defineStore方法
+import { ref } from "vue";
 
 export const useUserInfoStore = defineStore('userInfo',
     () => {
@@ -17,6 +17,6 @@ export const useUserInfoStore = defineStore('userInfo',
         }
     },
     {
-        persist: {enabled: true}
+        persist: { enabled: true }
     }
 );

@@ -35,25 +35,25 @@ const handleAvatarUpload = async (event) => {
     ElMessage.warning('请选择文件')
     return
   }
-  
+
   const loading = ElLoading.service({
     lock: true,
     text: '上传中...',
     background: 'rgba(0, 0, 0, 0.7)'
   })
-  
+
   try {
     // 上传文件到阿里云OSS
     const formData = new FormData()
     formData.append('file', file)
-    
+
     const uploadRes = await uploadFile(formData)
     uploadedAvatarUrl.value = uploadRes.data.data
-    
+
     // 显示上传后的头像预览
     avatarUrl.value = uploadedAvatarUrl.value
     isUploaded.value = true
-    
+
     ElMessage.success('头像上传成功，请点击保存')
   } catch (error) {
     ElMessage.error('头像上传失败')
@@ -69,17 +69,17 @@ const handleSaveAvatar = async () => {
     ElMessage.warning('请先上传头像')
     return
   }
-  
+
   try {
     // 更新用户头像
     await updateAvatar(uploadedAvatarUrl.value)
-    
+
     ElMessage.success('头像保存成功')
     isUploaded.value = false
-    
+
     // 刷新用户信息，同步到Layout
     fetchUserInfo()
-    
+
     // 更新pinia中的用户信息
     userInfoStore.setUserInfo({
       ...userInfoStore.info,
@@ -102,24 +102,14 @@ onMounted(() => {
         <span>用户头像</span>
       </div>
     </template>
-    
+
     <div class="avatar-container">
       <el-avatar :size="200" :src="avatarUrl" />
       <div class="avatar-actions">
         <el-button type="primary" @click="$refs.avatarInput.click()">上传头像</el-button>
-        <input 
-          ref="avatarInput" 
-          type="file" 
-          accept="image/*" 
-          style="display: none"
-          @change="handleAvatarUpload"
-        />
-        <el-button 
-          type="success" 
-          @click="handleSaveAvatar" 
-          :disabled="!isUploaded"
-          style="margin-left: 10px"
-        >保存头像</el-button>
+        <input ref="avatarInput" type="file" accept="image/*" style="display: none" @change="handleAvatarUpload" />
+        <el-button type="success" @click="handleSaveAvatar" :disabled="!isUploaded"
+          style="margin-left: 10px">保存头像</el-button>
       </div>
     </div>
   </el-card>

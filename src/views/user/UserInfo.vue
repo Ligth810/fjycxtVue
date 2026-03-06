@@ -81,13 +81,13 @@ const handleSave = async () => {
       birthday: userInfo.value.birthday,
       presentation: userInfo.value.presentation
     }
-    
+
     // 调用更新接口
     await updateInfo(updateData)
-    
+
     ElMessage.success('基本资料更新成功')
     isEditing.value = false
-    
+
     // 保存更新后的原始信息
     originalUserInfo.value = JSON.parse(JSON.stringify(userInfo.value))
   } catch (error) {
@@ -137,7 +137,7 @@ const startCountdown = (type) => {
     countdown = phoneUnbindCountdown
     setCountdown = (val) => { phoneUnbindCountdown.value = val }
   }
-  
+
   setCountdown(60)
   const timer = setInterval(() => {
     if (countdown.value <= 1) {
@@ -290,99 +290,60 @@ onMounted(() => {
       <div class="card-header">
         <span>基本资料</span>
         <div class="card-actions">
-          <el-button 
-            v-if="!isEditing" 
-            type="primary" 
-            @click="handleEdit"
-          >修改</el-button>
-          <el-button 
-            v-if="isEditing" 
-            type="success" 
-            @click="handleSave"
-            style="margin-left: 10px"
-          >保存</el-button>
-          <el-button 
-            v-if="isEditing" 
-            @click="handleCancel"
-            style="margin-left: 10px"
-          >取消</el-button>
+          <el-button v-if="!isEditing" type="primary" @click="handleEdit">修改</el-button>
+          <el-button v-if="isEditing" type="success" @click="handleSave" style="margin-left: 10px">保存</el-button>
+          <el-button v-if="isEditing" @click="handleCancel" style="margin-left: 10px">取消</el-button>
         </div>
       </div>
     </template>
-    
+
     <div class="user-info-container">
       <el-form :model="userInfo" label-width="100px" class="info-form">
         <el-form-item label="用户名">
           <el-input v-model="userInfo.username" disabled />
         </el-form-item>
-        
+
         <el-form-item label="用户昵称">
           <el-input v-model="userInfo.name" :disabled="!isEditing" />
         </el-form-item>
-        
+
         <el-form-item label="性别">
-          <el-select 
-            v-model="userInfo.sex" 
-            :disabled="!isEditing" 
-            placeholder="请选择性别"
-          >
+          <el-select v-model="userInfo.sex" :disabled="!isEditing" placeholder="请选择性别">
             <el-option label="男" :value="1" />
             <el-option label="女" :value="0" />
             <el-option label="保密" :value="2" />
           </el-select>
         </el-form-item>
-        
+
         <el-form-item label="手机号">
           <div class="phone-container">
             <el-input v-model="userInfo.phone" disabled style="flex: 1" />
-            <el-button 
-              v-if="!userInfo.phone" 
-              type="primary" 
-              @click="openPhoneBindDialog"
-            >绑定</el-button>
-            <el-button 
-              v-else 
-              type="danger" 
-              @click="openPhoneUnbindDialog"
-            >解绑</el-button>
+            <el-button v-if="!userInfo.phone" type="primary" @click="openPhoneBindDialog">绑定</el-button>
+            <el-button v-else type="danger" @click="openPhoneUnbindDialog">解绑</el-button>
           </div>
         </el-form-item>
-        
+
         <el-form-item label="地址">
           <el-input v-model="userInfo.address" :disabled="!isEditing" />
         </el-form-item>
-        
+
         <el-form-item label="邮箱">
           <div class="email-container">
             <el-input v-model="userInfo.email" disabled style="flex: 1" />
-            <el-button 
-              v-if="!userInfo.email" 
-              type="primary" 
-              @click="openEmailBindDialog"
-            >绑定</el-button>
-            <el-button 
-              v-else 
-              type="danger" 
-              @click="openEmailUnbindDialog"
-            >解绑</el-button>
+            <el-button v-if="!userInfo.email" type="primary" @click="openEmailBindDialog">绑定</el-button>
+            <el-button v-else type="danger" @click="openEmailUnbindDialog">解绑</el-button>
           </div>
         </el-form-item>
-        
+
         <el-form-item label="用户类型">
           <el-input v-model="userInfo.userTypeName" disabled />
         </el-form-item>
-        
+
         <el-form-item label="生日">
-        <el-date-picker
-          v-model="userInfo.birthday"
-          :disabled="!isEditing"
-          type="date"
-          placeholder="选择日期"
-          style="max-width: 400px; width: 100%"
-          format="YYYY-MM-DD"
-        />
+          <el-date-picker v-model="userInfo.birthday" :disabled="!isEditing" type="date" placeholder="选择日期"
+            style="max-width: 400px; width: 100%" format="YYYY-MM-DD" />
         </el-form-item>
-        
+
         <el-form-item label="个人介绍">
           <el-input v-model="userInfo.presentation" type="textarea" :rows="3" :disabled="!isEditing" />
         </el-form-item>
@@ -398,11 +359,7 @@ onMounted(() => {
       <el-form-item label="验证码">
         <div class="code-input">
           <el-input v-model="emailForm.code" placeholder="请输入验证码" style="flex: 1" />
-          <el-button 
-            :disabled="emailCountdown > 0" 
-            @click="sendEmailCode"
-            style="margin-left: 10px"
-          >
+          <el-button :disabled="emailCountdown > 0" @click="sendEmailCode" style="margin-left: 10px">
             {{ emailCountdown > 0 ? `${emailCountdown}s` : '发送验证码' }}
           </el-button>
         </div>
@@ -422,11 +379,7 @@ onMounted(() => {
       <el-form-item label="验证码">
         <div class="code-input">
           <el-input v-model="phoneForm.code" placeholder="请输入验证码" style="flex: 1" />
-          <el-button 
-            :disabled="phoneCountdown > 0" 
-            @click="sendPhoneCode"
-            style="margin-left: 10px"
-          >
+          <el-button :disabled="phoneCountdown > 0" @click="sendPhoneCode" style="margin-left: 10px">
             {{ phoneCountdown > 0 ? `${phoneCountdown}s` : '发送验证码' }}
           </el-button>
         </div>
@@ -443,11 +396,7 @@ onMounted(() => {
       <el-form-item label="验证码">
         <div class="code-input">
           <el-input v-model="unbindCodeForm.code" placeholder="请输入验证码" style="flex: 1" />
-          <el-button 
-            :disabled="emailUnbindCountdown > 0" 
-            @click="sendEmailUnbindCode"
-            style="margin-left: 10px"
-          >
+          <el-button :disabled="emailUnbindCountdown > 0" @click="sendEmailUnbindCode" style="margin-left: 10px">
             {{ emailUnbindCountdown > 0 ? `${emailUnbindCountdown}s` : '发送验证码' }}
           </el-button>
         </div>
@@ -464,11 +413,7 @@ onMounted(() => {
       <el-form-item label="验证码">
         <div class="code-input">
           <el-input v-model="unbindCodeForm.code" placeholder="请输入验证码" style="flex: 1" />
-          <el-button 
-            :disabled="phoneUnbindCountdown > 0" 
-            @click="sendPhoneUnbindCode"
-            style="margin-left: 10px"
-          >
+          <el-button :disabled="phoneUnbindCountdown > 0" @click="sendPhoneUnbindCode" style="margin-left: 10px">
             {{ phoneUnbindCountdown > 0 ? `${phoneUnbindCountdown}s` : '发送验证码' }}
           </el-button>
         </div>

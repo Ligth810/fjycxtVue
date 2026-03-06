@@ -76,7 +76,8 @@ const handleCommand = (command) => {
                     <!--下拉框-->
                     <el-dropdown placement="bottom-end" @command="handleCommand">
                         <div class="user-avatar-container">
-                            <el-avatar :size="40" :src="userInfo.info.userPic || userInfo.info.avatar || 'https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png'" />
+                            <el-avatar :size="40"
+                                :src="userInfo.info.userPic || userInfo.info.avatar || 'https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png'" />
                         </div>
                         <template #dropdown>
                             <el-dropdown-menu>
@@ -100,43 +101,43 @@ const handleCommand = (command) => {
                             <HomeFilled />
                         </el-icon>首页
                     </el-menu-item>
-                    
+
                     <el-menu-item index="/communication">
                         <el-icon>
                             <ChatLineRound />
                         </el-icon>交流
                     </el-menu-item>
-                    
+
                     <el-menu-item index="/housePriceHistory">
                         <el-icon>
                             <DataLine />
                         </el-icon>历史房价数据
                     </el-menu-item>
-                    
+
                     <el-menu-item index="/housePricePrediction">
                         <el-icon>
                             <TrendCharts />
                         </el-icon>房价预测
                     </el-menu-item>
-                    
+
                     <el-menu-item index="/articleManagement">
                         <el-icon>
                             <Document />
                         </el-icon>文章管理
                     </el-menu-item>
-                    
+
                     <el-menu-item index="/systemManagement" v-if="userInfo.info.userTypeDm != '1'">
                         <el-icon>
                             <Setting />
                         </el-icon>系统管理
                     </el-menu-item>
-                    
-                    <el-menu-item index="/housePriceDataManagement" v-if="userInfo.info.userTypeDm == 3">                       
+
+                    <el-menu-item index="/housePriceDataManagement" v-if="userInfo.info.userTypeDm == 3">
                         <el-icon>
                             <DataLine />
                         </el-icon>房价数据管理
                     </el-menu-item>
-                    
+
                     <el-sub-menu index="logManagement">
                         <template #title>
                             <el-icon>
@@ -165,7 +166,7 @@ const handleCommand = (command) => {
                             </el-menu-item>
                         </div>
                     </el-sub-menu>
-                    
+
                     <el-sub-menu index="profile">
                         <template #title>
                             <el-icon>
@@ -267,11 +268,11 @@ const handleCommand = (command) => {
     padding: 4px;
     border-radius: 4px;
     transition: background-color 0.3s ease;
-    
+
     &:hover {
         background-color: #f5f5f5;
     }
-    
+
     .el-avatar {
         cursor: pointer;
     }
@@ -286,7 +287,7 @@ const handleCommand = (command) => {
     padding: 8px 12px;
     border-radius: 4px;
     transition: background-color 0.3s ease;
-    
+
     &:hover {
         background-color: #f5f5f5;
     }

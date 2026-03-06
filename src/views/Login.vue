@@ -81,22 +81,22 @@ import { sendSmsCode, smsLogin } from "@/api/auth/sms"
 // 获取验证码图片
 const getCaptcha = async () => {
   try {
-    const response = await getLineCaptchaStream()    
+    const response = await getLineCaptchaStream()
     // 检查响应数据
     if (!response.data) {
       throw new Error('响应中没有图片数据')
     }
     // 创建 Blob URL
-    captchaUrl.value = URL.createObjectURL(response.data)    
+    captchaUrl.value = URL.createObjectURL(response.data)
     // 从响应头中获取 captchaKey（尝试多种可能的 key 名称）
-    const headers = response.headers    
-    const captchaKey = headers['captcha-key'] || 
-                      headers['x-captcha-key'] || 
-                      headers['Captcha-Key'] ||
-                      headers['captchaKey'] ||
-                      headers['CaptchaKey'] ||
-                      ''
-    
+    const headers = response.headers
+    const captchaKey = headers['captcha-key'] ||
+      headers['x-captcha-key'] ||
+      headers['Captcha-Key'] ||
+      headers['captchaKey'] ||
+      headers['CaptchaKey'] ||
+      ''
+
     passwordFormData.value.captchaKey = captchaKey
   } catch (error) {
     ElMessage.error('获取验证码失败，请稍后重试')
@@ -116,22 +116,22 @@ const handlePasswordLogin = async () => {
   try {
     // 验证整个表单
     await passwordFormRef.value.validate()
-    
+
     // 额外检查captchaKey
     if (!passwordFormData.value.captchaKey) {
       ElMessage.error('验证码已过期，请刷新验证码重新输入')
       refreshCaptcha()
       return
     }
-    
+
     // 验证通过，继续登录
     loading.value = true
     const response = await passwordLogin(passwordFormData.value)
-    
+
     // 正确解析响应数据
     // response 是 axios 的响应对象，实际数据在 response.data 中
     const result = response.data
-    
+
     // 检查后端返回的 code
     if (result.code === 0) {
       // 登录成功
@@ -238,10 +238,10 @@ const handlePhoneLogin = async () => {
   try {
     await phoneFormRef.value.validate()
     loading.value = true
-    
+
     const response = await smsLogin(phoneFormData.value)
     const result = response.data
-    
+
     if (result.code === 0) {
       tokenStore.setToken(result.data)  // result.data 就是 token
       ElMessage.success(result.msg || "登录成功")
@@ -291,138 +291,78 @@ onUnmounted(() => {
       <div class="login-card">
         <el-form class="login-form">
           <h1 class="title">房价预测系统</h1>
-          
+
           <!-- 登录方式切换 -->
           <div class="login-tabs">
-            <div 
-              class="tab-item" 
-              :class="{ active: loginType === 'password' }"
-              @click="loginType = 'password'"
-            >
+            <div class="tab-item" :class="{ active: loginType === 'password' }" @click="loginType = 'password'">
               密码登录
             </div>
-            <div 
-              class="tab-item" 
-              :class="{ active: loginType === 'phone' }"
-              @click="loginType = 'phone'"
-            >
+            <div class="tab-item" :class="{ active: loginType === 'phone' }" @click="loginType = 'phone'">
               手机号登录
             </div>
           </div>
-          
+
           <!-- 密码登录表单 -->
           <div v-if="loginType === 'password'" class="form-container">
-            <el-form 
-              ref="passwordFormRef" 
-              :rules="passwordRules" 
-              :model="passwordFormData"
-              @submit.prevent
-            >
+            <el-form ref="passwordFormRef" :rules="passwordRules" :model="passwordFormData" @submit.prevent>
               <el-form-item prop="username">
-                <el-input
-                  v-model="passwordFormData.username"
-                  placeholder="请输入用户名"
-                  :prefix-icon="User"
-                  clearable
-                  size="large"
-                />
+                <el-input v-model="passwordFormData.username" placeholder="请输入用户名" :prefix-icon="User" clearable
+                  size="large" />
               </el-form-item>
-              
+
               <el-form-item prop="password">
-                <el-input 
-                  v-model="passwordFormData.password"
-                  type="password"
-                  placeholder="请输入密码"
-                  :prefix-icon="Lock"
-                  show-password
-                  clearable
-                  size="large"
-                />
+                <el-input v-model="passwordFormData.password" type="password" placeholder="请输入密码" :prefix-icon="Lock"
+                  show-password clearable size="large" />
               </el-form-item>
-              
+
               <el-form-item prop="captcha" class="captcha-item">
                 <div class="captcha-container">
-                  <el-input
-                    v-model="passwordFormData.captcha"
-                    placeholder="请输入验证码"
-                    clearable
-                    size="large"
-                    class="captcha-input"
-                  />
+                  <el-input v-model="passwordFormData.captcha" placeholder="请输入验证码" clearable size="large"
+                    class="captcha-input" />
                   <div class="captcha-image" @click="refreshCaptcha">
                     <img v-if="captchaUrl" :src="captchaUrl" alt="验证码" />
                     <span v-else>获取验证码</span>
                   </div>
                 </div>
               </el-form-item>
-              
+
               <el-form-item>
-                <el-button 
-                  type="primary" 
-                  @click="handlePasswordLogin" 
-                  :loading="loading"
-                  size="large"
-                  class="login-button"
-                >
+                <el-button type="primary" @click="handlePasswordLogin" :loading="loading" size="large"
+                  class="login-button">
                   登录
                 </el-button>
               </el-form-item>
             </el-form>
           </div>
-          
+
           <!-- 手机号登录表单 -->
           <div v-if="loginType === 'phone'" class="form-container">
-            <el-form 
-              ref="phoneFormRef" 
-              :rules="phoneRules" 
-              :model="phoneFormData"
-              @submit.prevent
-            >
+            <el-form ref="phoneFormRef" :rules="phoneRules" :model="phoneFormData" @submit.prevent>
               <el-form-item prop="phone">
-                <el-input
-                  v-model="phoneFormData.phone"
-                  placeholder="请输入手机号"
-                  :prefix-icon="Phone"
-                  clearable
-                  size="large"
-                />
+                <el-input v-model="phoneFormData.phone" placeholder="请输入手机号" :prefix-icon="Phone" clearable
+                  size="large" />
               </el-form-item>
-              
+
               <el-form-item prop="code" class="code-item">
                 <div class="code-container">
-                  <el-input
-                    v-model="phoneFormData.code"
-                    placeholder="请输入验证码"
-                    :prefix-icon="Message"
-                    clearable
-                    size="large"
-                    class="code-input"
-                  />
-                  <el-button
-                    :disabled="countdown > 0 || codeSending"
-                    @click="sendCode"
-                    class="code-button"
-                    size="large"
-                  >
+                  <el-input v-model="phoneFormData.code" placeholder="请输入验证码" :prefix-icon="Message" clearable
+                    size="large" class="code-input" />
+                  <el-button :disabled="countdown > 0 || codeSending" @click="sendCode" class="code-button"
+                    size="large">
                     {{ countdown > 0 ? `${countdown}s后重试` : '获取验证码' }}
                   </el-button>
                 </div>
               </el-form-item>
-              
+
               <el-form-item>
-                <el-button 
-                  type="primary" 
-                  @click="handlePhoneLogin" 
-                  :loading="loading"
-                  size="large"
-                  class="login-button"
-                >
+                <el-button type="primary" @click="handlePhoneLogin" :loading="loading" size="large"
+                  class="login-button">
                   登录
                 </el-button>
               </el-form-item>
             </el-form>
           </div>
-          
+
           <!-- 注册链接 -->
           <div class="register-link">
             <span>还没有账号？</span>
@@ -432,22 +372,12 @@ onUnmounted(() => {
       </div>
     </div>
   </div>
-  
+
   <!-- 滑动验证码对话框 -->
-  <el-dialog
-    v-model="slideVerifyVisible"
-    title="滑动验证"
-    width="400px"
-    :close-on-click-modal="false"
-    :close-on-press-escape="false"
-  >
+  <el-dialog v-model="slideVerifyVisible" title="滑动验证" width="400px" :close-on-click-modal="false"
+    :close-on-press-escape="false">
     <div style="display: flex; justify-content: center;">
-      <Vue3SlideVerify
-        ref="slideVerifyRef"
-        @success="onSlideSuccess"
-        @fail="onSlideFail"
-        @refresh="onSlideRefresh"
-      />
+      <Vue3SlideVerify ref="slideVerifyRef" @success="onSlideSuccess" @fail="onSlideFail" @refresh="onSlideRefresh" />
     </div>
   </el-dialog>
 </template>
@@ -489,11 +419,11 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  
+
   .el-form-item {
     width: 100%;
     margin-bottom: 20px;
-    
+
     :deep(.el-form-item__content) {
       width: 100%;
     }
@@ -516,7 +446,7 @@ onUnmounted(() => {
   width: 100%;
   margin-bottom: 30px;
   border-bottom: 1px solid #dcdfe6;
-  
+
   .tab-item {
     flex: 1;
     text-align: center;
@@ -527,13 +457,13 @@ onUnmounted(() => {
     transition: all 0.3s;
     border-bottom: 2px solid transparent;
     margin-bottom: -1px;
-    
+
     &.active {
       color: #409EFF;
       border-bottom-color: #409EFF;
       font-weight: 600;
     }
-    
+
     &:hover:not(.active) {
       color: #409EFF;
     }
@@ -550,11 +480,11 @@ onUnmounted(() => {
   display: flex;
   width: 100%;
   gap: 10px;
-  
+
   .captcha-input {
     flex: 1;
   }
-  
+
   .captcha-image {
     width: 120px;
     height: 40px;
@@ -566,18 +496,18 @@ onUnmounted(() => {
     cursor: pointer;
     background-color: #f5f7fa;
     transition: all 0.3s;
-    
+
     &:hover {
       border-color: #409EFF;
     }
-    
+
     img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       border-radius: 4px;
     }
-    
+
     span {
       font-size: 12px;
       color: #909399;
@@ -590,11 +520,11 @@ onUnmounted(() => {
   display: flex;
   width: 100%;
   gap: 10px;
-  
+
   .code-input {
     flex: 1;
   }
-  
+
   .code-button {
     width: 120px;
     white-space: nowrap;
@@ -615,12 +545,12 @@ onUnmounted(() => {
   margin-top: 20px;
   font-size: 14px;
   color: #606266;
-  
+
   .link {
     color: #409EFF;
     text-decoration: none;
     margin-left: 5px;
-    
+
     &:hover {
       text-decoration: underline;
     }
@@ -635,17 +565,17 @@ onUnmounted(() => {
     margin: 20px;
     padding: 30px 25px;
   }
-  
+
   .title {
     font-size: 28px;
     margin-bottom: 25px;
   }
-  
+
   .captcha-container,
   .code-container {
     flex-direction: column;
     gap: 10px;
-    
+
     .captcha-image,
     .code-button {
       width: 100%;
@@ -653,5 +583,3 @@ onUnmounted(() => {
   }
 }
 </style>
-
-

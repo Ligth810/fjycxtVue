@@ -36,7 +36,7 @@ const fetchData = async () => {
       getTownTotal(),
       getYearSpan()
     ])
-    
+
     dataTotal.value = dataRes.data ? dataRes.data : dataRes
     provinceTotal.value = provinceRes.data ? provinceRes.data[0] : provinceRes[0]
     provinceType.value = provinceRes.data ? provinceRes.data[1] : provinceRes[1]
@@ -46,7 +46,7 @@ const fetchData = async () => {
     countyType.value = countyRes.data ? countyRes.data[1] : countyRes[1]
     townTotal.value = townRes.data ? townRes.data[0] : townRes[0]
     townType.value = townRes.data ? townRes.data[1] : townRes[1]
-    
+
     if (yearRes.data) {
       yearSpanData.value = yearRes.data
     } else {
@@ -94,7 +94,7 @@ const fetchCities = async () => {
     fetchDisplayData()
     return
   }
-  
+
   try {
     const res = await getAllCities(selectedProvince.value)
     cityList.value = res.data ? res.data : res
@@ -116,7 +116,7 @@ const fetchCounties = async () => {
     fetchDisplayData()
     return
   }
-  
+
   try {
     const res = await getAllCounties(selectedProvince.value, selectedCity.value)
     countyList.value = res.data ? res.data : res
@@ -134,7 +134,7 @@ const fetchTowns = async () => {
     fetchDisplayData()
     return
   }
-  
+
   try {
     const res = await getAllTowns(selectedProvince.value, selectedCity.value, selectedCounty.value)
     townList.value = res.data ? res.data : res
@@ -186,31 +186,31 @@ const handleSearch = () => {
       message = '查看所有省份数据'
       break
     case 'cities':
-      message = selectedProvince.value 
+      message = selectedProvince.value
         ? `查看 ${selectedProvince.value} 的城市数据`
         : '请选择省份'
       break
     case 'counties':
-      message = selectedCity.value 
+      message = selectedCity.value
         ? `查看 ${selectedProvince.value} - ${selectedCity.value} 的区县数据`
         : '请选择省份和城市'
       break
     case 'towns':
-      message = selectedCounty.value 
-        ? (selectedTown.value 
-            ? `查看 ${selectedProvince.value} - ${selectedCity.value} - ${selectedCounty.value} - ${selectedTown.value} 的数据`
-            : `查看 ${selectedProvince.value} - ${selectedCity.value} - ${selectedCounty.value} 的区域数据`)
+      message = selectedCounty.value
+        ? (selectedTown.value
+          ? `查看 ${selectedProvince.value} - ${selectedCity.value} - ${selectedCounty.value} - ${selectedTown.value} 的数据`
+          : `查看 ${selectedProvince.value} - ${selectedCity.value} - ${selectedCounty.value} 的区域数据`)
         : '请选择省份、城市和区县'
       break
   }
-  
+
   if ((currentType.value === 'cities' && !selectedProvince.value) ||
-      (currentType.value === 'counties' && (!selectedProvince.value || !selectedCity.value)) ||
-      (currentType.value === 'towns' && (!selectedProvince.value || !selectedCity.value || !selectedCounty.value))) {
+    (currentType.value === 'counties' && (!selectedProvince.value || !selectedCity.value)) ||
+    (currentType.value === 'towns' && (!selectedProvince.value || !selectedCity.value || !selectedCounty.value))) {
     ElMessage.warning(message)
     return
   }
-  
+
   ElMessage.success(message)
   dialogVisible.value = false
 }
@@ -248,74 +248,36 @@ onMounted(() => {
       <span class="stat-label">个区域</span>
     </div>
   </div>
-  
-  <el-dialog
-    v-model="dialogVisible"
-    title="区域搜索"
-    width="600px"
-    :close-on-click-modal="false"
-  >
+
+  <el-dialog v-model="dialogVisible" title="区域搜索" width="600px" :close-on-click-modal="false">
     <div class="search-container">
       <div class="search-item" v-if="currentType !== 'provinces'">
         <label>省：</label>
-        <el-select 
-          v-model="selectedProvince" 
-          placeholder="请选择省"
-          :disabled="isProvinceDisabled()"
-          @change="fetchCities"
-          style="width: 100%"
-        >
-          <el-option
-            v-for="item in provinceList"
-            :key="item"
-            :label="item"
-            :value="item"
-          />
+        <el-select v-model="selectedProvince" placeholder="请选择省" :disabled="isProvinceDisabled()" @change="fetchCities"
+          style="width: 100%">
+          <el-option v-for="item in provinceList" :key="item" :label="item" :value="item" />
         </el-select>
       </div>
       <div class="search-item" v-if="currentType !== 'provinces' && currentType !== 'cities'">
         <label>市：</label>
-        <el-select 
-          v-model="selectedCity" 
-          placeholder="请选择市"
-          :disabled="isCityDisabled()"
-          @change="fetchCounties"
-          style="width: 100%"
-        >
-          <el-option
-            v-for="item in cityList"
-            :key="item"
-            :label="item"
-            :value="item"
-          />
+        <el-select v-model="selectedCity" placeholder="请选择市" :disabled="isCityDisabled()" @change="fetchCounties"
+          style="width: 100%">
+          <el-option v-for="item in cityList" :key="item" :label="item" :value="item" />
         </el-select>
       </div>
-      <div class="search-item" v-if="currentType !== 'provinces' && currentType !== 'cities' && currentType !== 'counties'">
+      <div class="search-item"
+        v-if="currentType !== 'provinces' && currentType !== 'cities' && currentType !== 'counties'">
         <label>县：</label>
-        <el-select 
-          v-model="selectedCounty" 
-          placeholder="请选择县"
-          :disabled="isCountyDisabled()"
-          @change="fetchTowns"
-          style="width: 100%"
-        >
-          <el-option
-            v-for="item in countyList"
-            :key="item"
-            :label="item"
-            :value="item"
-          />
+        <el-select v-model="selectedCounty" placeholder="请选择县" :disabled="isCountyDisabled()" @change="fetchTowns"
+          style="width: 100%">
+          <el-option v-for="item in countyList" :key="item" :label="item" :value="item" />
         </el-select>
       </div>
     </div>
     <div class="data-display-container">
       <div class="data-title">数据列表：</div>
       <div class="data-list">
-        <div 
-          v-for="(item, index) in displayDataList" 
-          :key="index"
-          class="data-item"
-        >
+        <div v-for="(item, index) in displayDataList" :key="index" class="data-item">
           {{ item }}
         </div>
         <div v-if="displayDataList.length === 0" class="empty-data">

@@ -73,19 +73,19 @@ const initChart = () => {
     console.error('图表容器未找到')
     return
   }
-  
+
   // 确保容器有足够高度
   if (chartDom.offsetHeight === 0) {
     chartDom.style.height = '400px'
     console.log('设置图表容器高度为400px')
   }
-  
+
   console.log('图表容器尺寸:', chartDom.offsetWidth, chartDom.offsetHeight)
-  
+
   const myChart = echarts.init(chartDom)
-  
+
   console.log('图表数据:', chartData.value)
-  
+
   const xAxisData = chartData.value.map(item => {
     // 处理长地区名称，显示市县镇
     let result = ''
@@ -94,12 +94,12 @@ const initChart = () => {
     if (item.town) result += '-' + item.town
     return result
   })
-  
+
   const seriesData = chartData.value.map(item => item.price)
-  
+
   console.log('X轴数据:', xAxisData)
   console.log('系列数据:', seriesData)
-  
+
   const option = {
     tooltip: {
       trigger: 'axis',
@@ -142,18 +142,18 @@ const initChart = () => {
       }
     ]
   }
-  
+
   myChart.setOption(option)
-  
+
   const resizeObserver = new ResizeObserver(() => {
     myChart.resize()
   })
   resizeObserver.observe(chartDom)
-  
+
   chartCleanup = () => {
-  resizeObserver.disconnect()
-  myChart.dispose()
-}
+    resizeObserver.disconnect()
+    myChart.dispose()
+  }
 }
 
 const initPopularAreaChart = () => {
@@ -162,17 +162,17 @@ const initPopularAreaChart = () => {
     console.error('热门区域图表容器未找到')
     return
   }
-  
+
   // 确保容器有足够高度
   chartDom.style.height = '280px'
   console.log('设置热门区域图表容器高度为280px')
-  
+
   console.log('热门区域图表容器尺寸:', chartDom.offsetWidth, chartDom.offsetHeight)
-  
+
   const myChart = echarts.init(chartDom)
-  
+
   console.log('热门区域图表数据:', popularAreaData.value)
-  
+
   // 确保数据不为空
   if (popularAreaData.value.length === 0) {
     console.log('热门区域数据为空，显示提示')
@@ -190,14 +190,14 @@ const initPopularAreaChart = () => {
     myChart.setOption(option)
     return
   }
-  
+
   const xAxisData = popularAreaData.value.map(item => item.area)
-  
+
   const seriesData = popularAreaData.value.map(item => item.count)
-  
+
   console.log('热门区域X轴数据:', xAxisData)
   console.log('热门区域系列数据:', seriesData)
-  
+
   const option = {
     tooltip: {
       trigger: 'axis',
@@ -240,14 +240,14 @@ const initPopularAreaChart = () => {
       }
     ]
   }
-  
+
   myChart.setOption(option)
-  
+
   const resizeObserver = new ResizeObserver(() => {
     myChart.resize()
   })
   resizeObserver.observe(chartDom)
-  
+
   popularAreaChartCleanup = () => {
     resizeObserver.disconnect()
     myChart.dispose()
@@ -276,7 +276,7 @@ const fetchArticleList = async () => {
       pageSize: 10
     })
     console.log('获取文章列表响应:', res)
-    
+
     if (res.data && res.data.records) {
       articleList.value = res.data.records
     } else if (res.records) {
@@ -291,7 +291,7 @@ const fetchPredictCount = async () => {
   try {
     const res = await getPredictCount()
     console.log('获取预测次数响应:', res)
-    
+
     // 后端直接返回数字，没有code和data包装
     let count = 0
     if (res.data !== undefined) {
@@ -301,7 +301,7 @@ const fetchPredictCount = async () => {
       // 如果是直接返回的数据
       count = res
     }
-    
+
     // 确保是数字类型
     if (typeof count === 'number') {
       predictCount.value = count
@@ -320,7 +320,7 @@ const fetchPopularAreaData = async () => {
   try {
     const res = await getMostPopularArea()
     console.log('获取热门区域数据响应:', res)
-    
+
     // 后端直接返回List<MostPopularAreaVO>，没有code和data包装
     let data = []
     if (res.data !== undefined) {
@@ -330,7 +330,7 @@ const fetchPopularAreaData = async () => {
       // 如果是直接返回的数据
       data = res
     }
-    
+
     // 确保是数组类型
     if (Array.isArray(data)) {
       popularAreaData.value = data
@@ -370,14 +370,14 @@ const handleViewArticleDetail = async (id) => {
   try {
     const res = await getArticleById(id)
     console.log('获取文章详情响应:', res)
-    
+
     let data = null
     if (res.data && res.data.title) {
       data = res.data
     } else if (res.title) {
       data = res
     }
-    
+
     if (data) {
       articleDetail.value = {
         title: data.title,
@@ -450,11 +450,7 @@ onUnmounted(() => {
       <div class="section article-list-section">
         <div class="section-title">文章</div>
         <div class="article-list-container">
-          <div 
-            v-for="item in articleList" 
-            :key="item.id" 
-            class="article-item"
-          >
+          <div v-for="item in articleList" :key="item.id" class="article-item">
             <div class="article-title">
               <a href="javascript:void(0)" @click="handleViewArticleDetail(item.id)">{{ item.title }}</a>
             </div>
@@ -468,12 +464,8 @@ onUnmounted(() => {
       <div class="copyright">房价预测系统 ©2026 Created by HJL</div>
     </el-footer>
   </div>
-  
-  <el-dialog 
-    v-model="detailDialogVisible" 
-    title="文章详情" 
-    width="700px"
-  >
+
+  <el-dialog v-model="detailDialogVisible" title="文章详情" width="700px">
     <div class="article-detail">
       <div v-if="articleDetail.coverImg" class="article-cover">
         <img :src="articleDetail.coverImg" alt="封面" />
@@ -597,7 +589,7 @@ onUnmounted(() => {
   flex: 1;
   min-height: 0;
   min-height: 230px;
-  top: -20px; 
+  top: -20px;
 }
 
 .article-list-section {

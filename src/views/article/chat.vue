@@ -32,9 +32,9 @@ const fetchDataList = async () => {
       pageNum: pageNum.value,
       pageSize: pageSize.value
     })
-    
+
     console.log('获取文章列表响应:', res)
-    
+
     if (res.data && res.data.records) {
       dataList.value = res.data.records
       total.value = res.data.total || 0
@@ -96,14 +96,14 @@ const handleViewDetail = async (id) => {
   try {
     const res = await getArticleById(id)
     console.log('获取文章详情响应:', res)
-    
+
     let data = null
     if (res.data && res.data.title) {
       data = res.data
     } else if (res.title) {
       data = res
     }
-    
+
     if (data) {
       articleDetail.value = {
         title: data.title,
@@ -132,29 +132,20 @@ onMounted(() => {
         <span>交流模块</span>
       </div>
     </template>
-    
+
     <el-form :model="searchForm" class="search-form" inline>
       <el-form-item label="关键字">
-        <el-input 
-          v-model="searchForm.keyword" 
-          placeholder="请输入关键字" 
-          clearable
-          style="width: 300px"
-        />
+        <el-input v-model="searchForm.keyword" placeholder="请输入关键字" clearable style="width: 300px" />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" @click="handleSearch">搜索</el-button>
         <el-button @click="handleReset">重置</el-button>
       </el-form-item>
     </el-form>
-    
+
     <div class="article-list">
-      <div 
-        v-for="item in dataList" 
-        :key="item.id" 
-        class="article-item"
-        :class="{ 'own-article': isOwnArticle(item.username, item.name) }"
-      >
+      <div v-for="item in dataList" :key="item.id" class="article-item"
+        :class="{ 'own-article': isOwnArticle(item.username, item.name) }">
         <div class="article-time">{{ formatDate(item.uploadTime) }}</div>
         <div class="article-title">
           <a href="javascript:void(0)" @click="handleViewDetail(item.id)">{{ item.title }}</a>
@@ -165,25 +156,13 @@ onMounted(() => {
         </div>
       </div>
     </div>
-    
-    <el-pagination
-      v-model:current-page="pageNum"
-      v-model:page-size="pageSize"
-      :page-sizes="[5, 10, 20, 50]"
-      :total="total"
-      layout="total, sizes, prev, pager, next, jumper"
-      @size-change="handleSizeChange"
-      @current-change="handlePageChange"
-      style="margin-top: 20px; justify-content: flex-end;"
-      v-loading="loading"
-    />
+
+    <el-pagination v-model:current-page="pageNum" v-model:page-size="pageSize" :page-sizes="[5, 10, 20, 50]"
+      :total="total" layout="total, sizes, prev, pager, next, jumper" @size-change="handleSizeChange"
+      @current-change="handlePageChange" style="margin-top: 20px; justify-content: flex-end;" v-loading="loading" />
   </el-card>
-  
-  <el-dialog 
-    v-model="detailDialogVisible" 
-    title="文章详情" 
-    width="700px"
-  >
+
+  <el-dialog v-model="detailDialogVisible" title="文章详情" width="700px">
     <div class="article-detail">
       <div v-if="articleDetail.coverImg" class="article-cover">
         <img :src="articleDetail.coverImg" alt="封面" />

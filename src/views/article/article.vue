@@ -5,12 +5,12 @@
         <span>文章管理</span>
       </div>
     </template>
-    
+
     <el-form :model="searchForm" inline class="filter-form">
       <el-form-item label="标题">
         <el-input v-model="searchForm.title" placeholder="请输入标题" style="width: 200px;" clearable></el-input>
       </el-form-item>
-      
+
       <el-form-item label="状态">
         <el-select v-model="searchForm.state" placeholder="请选择状态" style="width: 150px;" clearable>
           <el-option label="全部" value="all"></el-option>
@@ -18,14 +18,14 @@
           <el-option label="已发布" value="已发布"></el-option>
         </el-select>
       </el-form-item>
-      
+
       <el-form-item>
         <el-button type="primary" @click="handleSearch">搜索</el-button>
         <el-button @click="handleReset">重置</el-button>
         <el-button type="success" @click="handleAdd">新增</el-button>
       </el-form-item>
     </el-form>
-    
+
     <el-table :data="articleList" border style="width: 100%; margin-top: 20px;" v-loading="loading">
       <el-table-column prop="title" label="标题" min-width="300">
         <template #default="scope">
@@ -45,11 +45,8 @@
       <el-table-column prop="updateTime" label="更新时间" width="200"></el-table-column>
       <el-table-column label="是否发布" width="180">
         <template #default="scope">
-          <el-button 
-            size="small" 
-            :type="scope.row.state === '草稿' ? 'success' : 'warning'"
-            @click="handlePublish(scope.row)"
-          >
+          <el-button size="small" :type="scope.row.state === '草稿' ? 'success' : 'warning'"
+            @click="handlePublish(scope.row)">
             {{ scope.row.state === '草稿' ? '发布' : '取消发布' }}
           </el-button>
         </template>
@@ -61,27 +58,16 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <div class="pagination-bar">
-      <el-pagination
-        @size-change="handleSizeChange"
-        @current-change="handleCurrentChange"
-        :current-page="pagination.pageNum"
-        :page-sizes="[10, 20, 50, 100]"
-        :page-size="pagination.pageSize"
-        layout="total, sizes, prev, pager, next, jumper"
-        :total="pagination.total"
-      >
+      <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange"
+        :current-page="pagination.pageNum" :page-sizes="[10, 20, 50, 100]" :page-size="pagination.pageSize"
+        layout="total, sizes, prev, pager, next, jumper" :total="pagination.total">
       </el-pagination>
     </div>
   </el-card>
   <!-- 文章详情对话框 -->
-  <el-dialog
-    v-model="detailDialogVisible"
-    title="文章详情"
-    width="700px"
-    :close-on-click-modal="false"
-  >
+  <el-dialog v-model="detailDialogVisible" title="文章详情" width="700px" :close-on-click-modal="false">
     <div class="article-detail">
       <div v-if="articleDetail.coverImg" class="article-cover">
         <img :src="articleDetail.coverImg" alt="封面" />
@@ -96,37 +82,23 @@
   </el-dialog>
 
   <!-- 新增/编辑文章对话框 -->
-  <el-dialog
-    v-model="addDialogVisible"
-    :title="isEdit ? '编辑文章' : '新增文章'"
-    width="800px"
-    :close-on-click-modal="false"
-    @closed="handleDialogClosed"
-  >
+  <el-dialog v-model="addDialogVisible" :title="isEdit ? '编辑文章' : '新增文章'" width="800px" :close-on-click-modal="false"
+    @closed="handleDialogClosed">
     <el-form :model="addArticleForm" label-width="80px">
       <el-form-item label="标题">
         <el-input v-model="addArticleForm.title" placeholder="请输入文章标题" clearable></el-input>
       </el-form-item>
       <el-form-item label="封面">
         <div class="avatar-uploader">
-          <el-upload
-            :show-file-list="false"
-            :before-upload="handleFileUpload"
-            accept="image/*"
-          >
+          <el-upload :show-file-list="false" :before-upload="handleFileUpload" accept="image/*">
             <img v-if="addArticleForm.coverImg" :src="addArticleForm.coverImg" class="avatar" />
             <el-icon v-else class="avatar-uploader-icon">+</el-icon>
           </el-upload>
         </div>
       </el-form-item>
       <el-form-item label="内容">
-        <el-input
-          v-model="addArticleForm.content"
-          type="textarea"
-          :rows="10"
-          placeholder="请输入文章内容"
-          style="width: 100%;"
-        ></el-input>
+        <el-input v-model="addArticleForm.content" type="textarea" :rows="10" placeholder="请输入文章内容"
+          style="width: 100%;"></el-input>
       </el-form-item>
     </el-form>
     <template #footer>
@@ -179,12 +151,12 @@ const fetchArticleList = async () => {
       pageNum: pagination.value.pageNum,
       pageSize: pagination.value.pageSize
     };
-    
+
     // 只有当 state 不是 'all' 且不为空时才传递 state 参数
     if (searchForm.value.state && searchForm.value.state !== 'all') {
       params.state = searchForm.value.state;
     }
-    
+
     const response = await getArticleUserPageList(params);
     articleList.value = response.data.records || [];
     pagination.value.total = response.data.total || 0;
@@ -297,7 +269,7 @@ const handleEdit = async (row) => {
       ElMessage.warning('该文章已发布，无法进行修改');
       return;
     }
-    
+
     const res = await getArticleById(row.id);
     let data = null;
     if (res.data && res.data.title) {
@@ -331,7 +303,7 @@ const handleViewDetail = async (id) => {
     } else if (res.title) {
       data = res;
     }
-    
+
     if (data) {
       articleDetail.value = {
         title: data.title,
@@ -370,7 +342,7 @@ const handleDelete = async (row) => {
       cancelButtonText: '取消',
       type: 'warning'
     });
-    
+
     await deleteArticle(row.id);
     ElMessage.success('删除成功');
     // 如果当前页只有一条数据且不是第一页，则跳转到上一页
@@ -390,14 +362,14 @@ const handleDelete = async (row) => {
 const handlePublish = async (row) => {
   try {
     const action = row.state === '草稿' ? '发布' : '取消发布';
-    
+
     // 添加确认对话框
     await ElMessageBox.confirm(`确定要${action}文章《${row.title}》吗？`, `${action}确认`, {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
       type: 'info'
     });
-    
+
     if (row.state === '草稿') {
       await uploadArticle(row.id);
       ElMessage.success('发布成功');
@@ -540,6 +512,7 @@ const handleCurrentChange = (val) => {
 /* 封面上传样式 */
 .avatar-uploader {
   :deep() {
+
     /* 图片预览样式 */
     .avatar {
       width: 178px;

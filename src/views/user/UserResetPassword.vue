@@ -19,13 +19,15 @@ const rules = ref({
   ],
   confirmPassword: [
     { required: true, message: '确认密码不能为空', trigger: 'blur' },
-    { validator: (rule, value, callback) => {
-      if (value !== passwordForm.value.newPassword) {
-        callback(new Error('两次输入的新密码不一致'))
-      } else {
-        callback()
-      }
-    }, trigger: 'blur' }
+    {
+      validator: (rule, value, callback) => {
+        if (value !== passwordForm.value.newPassword) {
+          callback(new Error('两次输入的新密码不一致'))
+        } else {
+          callback()
+        }
+      }, trigger: 'blur'
+    }
   ]
 })
 
@@ -34,7 +36,7 @@ const formRef = ref(null)
 const handleSubmit = async () => {
   try {
     await formRef.value.validate()
-    
+
     // 弹出确认弹窗
     await ElMessageBox.confirm(
       '修改密码后将立即返回登录页面，您确认修改吗？',
@@ -45,12 +47,12 @@ const handleSubmit = async () => {
         type: 'warning'
       }
     )
-    
+
     // 调用修改密码接口
     await updatePassword(passwordForm.value)
-    
+
     ElMessage.success('密码修改成功，请重新登录')
-    
+
     // 退出登录
     localStorage.removeItem('token')
     window.location.href = '/login'
@@ -71,28 +73,22 @@ const handleSubmit = async () => {
         <span>修改密码</span>
       </div>
     </template>
-    
+
     <div class="password-container">
-      <el-form 
-        :model="passwordForm" 
-        :rules="rules" 
-        ref="formRef" 
-        label-width="120px" 
-        class="password-form"
-        style="max-width: 520px; margin: 0 auto;"
-      >
+      <el-form :model="passwordForm" :rules="rules" ref="formRef" label-width="120px" class="password-form"
+        style="max-width: 520px; margin: 0 auto;">
         <el-form-item label="旧密码" prop="oldPassword">
           <el-input v-model="passwordForm.oldPassword" type="password" placeholder="请输入旧密码" show-password />
         </el-form-item>
-        
+
         <el-form-item label="新密码" prop="newPassword">
           <el-input v-model="passwordForm.newPassword" type="password" placeholder="请输入新密码" show-password />
         </el-form-item>
-        
+
         <el-form-item label="确认密码" prop="confirmPassword">
           <el-input v-model="passwordForm.confirmPassword" type="password" placeholder="请再次输入新密码" show-password />
         </el-form-item>
-        
+
         <el-form-item>
           <div class="submit-container">
             <el-button type="primary" @click="handleSubmit">提交</el-button>
