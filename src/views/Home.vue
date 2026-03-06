@@ -4,6 +4,7 @@ import { getMostHeightFjArea, getAllYears, getAllMonths, getPredictCount, getMos
 import { getArticleTotalPageList, getArticleById } from '@/api/user/article.js'
 import { ElMessage } from 'element-plus'
 import * as echarts from 'echarts'
+import HomeDataStatistics from './HomeDataStatistics.vue'
 
 const chartData = ref([])
 const years = ref([])
@@ -444,6 +445,7 @@ onUnmounted(() => {
       </div>
       <div class="section data-stat">
         <div class="section-title">房价数据统计</div>
+        <HomeDataStatistics />
       </div>
       <div class="section article-list-section">
         <div class="section-title">文章</div>

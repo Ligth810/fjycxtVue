@@ -118,3 +118,11 @@ export const getAllMonths = () => {
     method: 'post'
   })
 }
+
+// 获取年份跨度
+export const getYearSpan = () => {
+  return request({
+    url: '/fj/getYearSpan',
+    method: 'post'
+  })
+}

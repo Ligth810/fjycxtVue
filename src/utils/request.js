@@ -43,7 +43,10 @@ instance.interceptors.response.use(
             result.config.url.includes('/getAllYears') || result.config.url.includes('/getAllMonths') ||
             result.config.url.includes('/getMostHeightFjArea') ||
             result.config.url.includes('/getArticleTotalPageList') || result.config.url.includes('/getArticleById') ||
-            result.config.url.includes('/getPredictCount') || result.config.url.includes('/getMostPopularArea')) {
+            result.config.url.includes('/getPredictCount') || result.config.url.includes('/getMostPopularArea') ||
+            result.config.url.includes('/getDataTotal') || result.config.url.includes('/getProvinceTotal') ||
+            result.config.url.includes('/getCityTotal') || result.config.url.includes('/getCountyTotal') ||
+            result.config.url.includes('/getTownTotal') || result.config.url.includes('/getYearSpan')) {
             return result;
         }
         
