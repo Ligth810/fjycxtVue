@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { getDataTotal, getProvinceTotal, getCityTotal, getCountyTotal, getTownTotal, getYearSpan, getAllProvinces, getAllCities, getAllCounties, getAllTowns } from '@/api/home/home.js'
+import { getDataTotal, getProvinceTotal, getCityTotal, getCountyTotal, getTownTotal, getYearSpan, getAllProvinces, getAllCities, getAllCounties, getAllTowns, getDropdownData } from '@/api/home/home.js'
 import { ElMessage } from 'element-plus'
 
 const dataTotal = ref(0)
@@ -24,6 +24,7 @@ const provinceList = ref([])
 const cityList = ref([])
 const countyList = ref([])
 const townList = ref([])
+const displayDataList = ref([])
 
 const fetchData = async () => {
   try {
@@ -61,6 +62,7 @@ const openDialog = (type) => {
   dialogVisible.value = true
   resetSearch()
   fetchProvinces()
+  fetchDisplayData()
 }
 
 const resetSearch = () => {
@@ -89,6 +91,7 @@ const fetchCities = async () => {
     countyList.value = []
     selectedCounty.value = ''
     townList.value = []
+    fetchDisplayData()
     return
   }
   
@@ -99,6 +102,7 @@ const fetchCities = async () => {
     countyList.value = []
     selectedCounty.value = ''
     townList.value = []
+    fetchDisplayData()
   } catch (error) {
     console.error('获取城市列表失败:', error)
   }
@@ -109,6 +113,7 @@ const fetchCounties = async () => {
     countyList.value = []
     selectedCounty.value = ''
     townList.value = []
+    fetchDisplayData()
     return
   }
   
@@ -117,6 +122,7 @@ const fetchCounties = async () => {
     countyList.value = res.data ? res.data : res
     selectedCounty.value = ''
     townList.value = []
+    fetchDisplayData()
   } catch (error) {
     console.error('获取区县列表失败:', error)
   }
@@ -125,14 +131,39 @@ const fetchCounties = async () => {
 const fetchTowns = async () => {
   if (!selectedCounty.value) {
     townList.value = []
+    fetchDisplayData()
     return
   }
   
   try {
     const res = await getAllTowns(selectedProvince.value, selectedCity.value, selectedCounty.value)
     townList.value = res.data ? res.data : res
+    fetchDisplayData()
   } catch (error) {
     console.error('获取乡镇列表失败:', error)
+  }
+}
+
+const fetchDisplayData = async () => {
+  try {
+    let res
+    switch (currentType.value) {
+      case 'provinces':
+        res = await getAllProvinces()
+        break
+      case 'cities':
+        res = await getAllCities(selectedProvince.value)
+        break
+      case 'counties':
+        res = await getAllCounties(selectedProvince.value, selectedCity.value)
+        break
+      case 'towns':
+        res = await getAllTowns(selectedProvince.value, selectedCity.value, selectedCounty.value)
+        break
+    }
+    displayDataList.value = res.data ? res.data : res
+  } catch (error) {
+    console.error('获取显示数据失败:', error)
   }
 }
 
@@ -221,7 +252,7 @@ onMounted(() => {
   <el-dialog
     v-model="dialogVisible"
     title="区域搜索"
-    width="500px"
+    width="600px"
     :close-on-click-modal="false"
   >
     <div class="search-container">
@@ -242,7 +273,7 @@ onMounted(() => {
           />
         </el-select>
       </div>
-      <div class="search-item">
+      <div class="search-item" v-if="currentType !== 'provinces'">
         <label>市：</label>
         <el-select 
           v-model="selectedCity" 
@@ -259,7 +290,7 @@ onMounted(() => {
           />
         </el-select>
       </div>
-      <div class="search-item">
+      <div class="search-item" v-if="currentType !== 'provinces' && currentType !== 'cities'">
         <label>县：</label>
         <el-select 
           v-model="selectedCounty" 
@@ -276,26 +307,25 @@ onMounted(() => {
           />
         </el-select>
       </div>
-      <div class="search-item" v-if="currentType === 'towns'">
-        <label>区域：</label>
-        <el-select 
-          v-model="selectedTown" 
-          placeholder="请选择区域"
-          style="width: 100%"
+    </div>
+    <div class="data-display-container">
+      <div class="data-title">数据列表：</div>
+      <div class="data-list">
+        <div 
+          v-for="(item, index) in displayDataList" 
+          :key="index"
+          class="data-item"
         >
-          <el-option
-            v-for="item in townList"
-            :key="item"
-            :label="item"
-            :value="item"
-          />
-        </el-select>
+          {{ item }}
+        </div>
+        <div v-if="displayDataList.length === 0" class="empty-data">
+          暂无数据
+        </div>
       </div>
     </div>
     <template #footer>
       <span class="dialog-footer">
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSearch">搜索</el-button>
+        <el-button @click="dialogVisible = false">关闭</el-button>
       </span>
     </template>
   </el-dialog>
@@ -351,5 +381,43 @@ onMounted(() => {
   width: 60px;
   text-align: right;
   color: #666;
+}
+
+.data-display-container {
+  margin-top: 20px;
+  border-top: 1px solid #eee;
+  padding-top: 20px;
+}
+
+.data-title {
+  font-weight: bold;
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.data-list {
+  max-height: 200px;
+  overflow-y: auto;
+  border: 1px solid #eee;
+  border-radius: 4px;
+  padding: 10px;
+}
+
+.data-item {
+  padding: 8px 12px;
+  background: #f5f7fa;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  color: #606266;
+}
+
+.data-item:last-child {
+  margin-bottom: 0;
+}
+
+.empty-data {
+  text-align: center;
+  color: #909399;
+  padding: 20px;
 }
 </style>

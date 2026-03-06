@@ -126,3 +126,12 @@ export const getYearSpan = () => {
     method: 'post'
   })
 }
+
+// 获取下拉数据
+export const getDropdownData = (province, city, county) => {
+  return request({
+    url: '/fj/getDropdownData',
+    method: 'post',
+    params: { province, city, county }
+  })
+}
