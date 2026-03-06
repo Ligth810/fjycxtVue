@@ -525,7 +525,7 @@ onMounted(() => {
       </el-table>
     </div>
     
-    <div class="tips" style="margin-top: 30px; text-align: center; color: #f56c6c; font-size: 14px;">
+    <div class="tips" style="margin-top: 5px; text-align: center; color: #f56c6c; font-size: 14px;">
       <el-icon style="margin-right: 5px; vertical-align: middle;"><Info-Filled /></el-icon>
       请依次选择省、市、县、区域、预测期限即可进行预测
     </div>
