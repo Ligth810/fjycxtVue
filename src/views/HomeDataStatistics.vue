@@ -256,7 +256,7 @@ onMounted(() => {
     :close-on-click-modal="false"
   >
     <div class="search-container">
-      <div class="search-item">
+      <div class="search-item" v-if="currentType !== 'provinces'">
         <label>省：</label>
         <el-select 
           v-model="selectedProvince" 
@@ -273,7 +273,7 @@ onMounted(() => {
           />
         </el-select>
       </div>
-      <div class="search-item" v-if="currentType !== 'provinces'">
+      <div class="search-item" v-if="currentType !== 'provinces' && currentType !== 'cities'">
         <label>市：</label>
         <el-select 
           v-model="selectedCity" 
@@ -290,7 +290,7 @@ onMounted(() => {
           />
         </el-select>
       </div>
-      <div class="search-item" v-if="currentType !== 'provinces' && currentType !== 'cities'">
+      <div class="search-item" v-if="currentType !== 'provinces' && currentType !== 'cities' && currentType !== 'counties'">
         <label>县：</label>
         <el-select 
           v-model="selectedCounty" 
