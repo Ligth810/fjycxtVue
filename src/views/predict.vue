@@ -184,7 +184,7 @@ const handleAiAnalysis = async () => {
     ).join('\n')
     
     const predictDataText = predictResult.value.map(item => 
-      `${item.month}: ${item.price}元/㎡ (涨幅: ${item.changeRate || 0}%)`
+      `${item.year || ''}年${item.month}月: ${item.price}元/㎡ (涨幅: ${item.changeRate || 0}%)`
     ).join('\n')
 
     const messages = [
@@ -359,7 +359,12 @@ const renderChart = () => {
   const historyDates = historyData.value.map(item => `${item.year}-${String(item.month).padStart(2, '0')}`)
   const historyPrices = historyData.value.map(item => item.price)
   
-  const predictDates = predictResult.value.map(item => item.month)
+  const predictDates = predictResult.value.map(item => {
+    if (item.year && item.month) {
+      return `${item.year}-${String(item.month).padStart(2, '0')}`
+    }
+    return item.month
+  })
   const predictPrices = predictResult.value.map(item => item.price)
   
   const allDates = [...historyDates, ...predictDates]
@@ -595,7 +600,8 @@ onMounted(() => {
     <div v-if="predictResult.length > 0" style="margin-top: 20px;">
       <h3 style="margin-bottom: 15px;">预测结果</h3>
       <el-table :data="predictResult" border style="width: 100%;">
-        <el-table-column prop="month" label="月份" width="120" />
+        <el-table-column prop="year" label="年份" width="100" />
+        <el-table-column prop="month" label="月份" width="100" />
         <el-table-column prop="price" label="预测价格" width="150" />
         <el-table-column prop="changeRate" label="涨幅" width="120">
           <template #default="scope">
