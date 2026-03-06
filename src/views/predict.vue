@@ -1,8 +1,9 @@
 <script setup>
 import { ref, onMounted, watch, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
+import { InfoFilled, MagicStick } from '@element-plus/icons-vue'
 import { getDropdownData, getFjPageList } from '@/api/admin/fj.js'
-import { predictFastApi, getMonthsXl } from '@/api/model/model.js'
+import { predictFastApi, getMonthsXl, analyzeWithDeepSeek } from '@/api/model/model.js'
 import * as echarts from 'echarts'
 
 const predictForm = ref({
@@ -22,6 +23,9 @@ const predictResult = ref([])
 const historyData = ref([])
 const chartRef = ref(null)
 let chartInstance = null
+
+const aiAnalysisLoading = ref(false)
+const aiAnalysisResult = ref('')
 
 const loadProvinces = async () => {
   try {
@@ -159,12 +163,90 @@ const handleCountyChange = () => {
   }
 }
 
-const handleAiAnalysis = () => {
+const handleAiAnalysis = async () => {
   if (predictResult.value.length === 0) {
     ElMessage.warning('请先完成房价预测')
     return
   }
-  ElMessage.info('AI分析功能即将上线')
+  if (historyData.value.length === 0) {
+    ElMessage.warning('缺少历史数据，无法进行分析')
+    return
+  }
+
+  aiAnalysisLoading.value = true
+  aiAnalysisResult.value = ''
+
+  try {
+    const locationInfo = `${predictForm.value.province} ${predictForm.value.city} ${predictForm.value.county} ${predictForm.value.town}`
+    
+    const historyDataText = historyData.value.map(item => 
+      `${item.year}年${item.month}月: ${item.price}元/㎡`
+    ).join('\n')
+    
+    const predictDataText = predictResult.value.map(item => 
+      `${item.month}: ${item.price}元/㎡ (涨幅: ${item.changeRate || 0}%)`
+    ).join('\n')
+
+    const messages = [
+      {
+        role: 'system',
+        content: '你是一位专业的房地产市场分析师。请基于用户提供的历史房价数据和预测数据，结合当前中国房地产政策、市场规律和经济形势，对预测结果进行分析评估。'
+      },
+      {
+        role: 'user',
+        content: `请分析以下房价预测的合理性：
+
+【分析地点】
+${locationInfo}
+
+【历史数据】（按时间顺序）
+${historyDataText}
+
+【预测数据】
+${predictDataText}
+
+【分析要求】
+1. 请结合当前（2026年）中国房地产政策和经济形势
+2. 参考历史价格波动规律，评估预测趋势是否合理
+3. 判断预测涨幅是否符合市场预期
+4. 给出风险提示和投资建议
+5. 请用自然语言，分点清晰地阐述你的分析观点`
+      }
+    ]
+
+    const res = await analyzeWithDeepSeek(messages)
+    
+    if (res.choices && res.choices.length > 0) {
+      aiAnalysisResult.value = res.choices[0].message.content
+      ElMessage.success('AI分析完成')
+    } else {
+      ElMessage.error('AI分析失败，请稍后重试')
+    }
+  } catch (error) {
+    console.error('AI分析失败:', error)
+    
+    let errorMsg = 'AI分析失败，请稍后重试'
+    if (error.response) {
+      switch (error.response.status) {
+        case 401:
+          errorMsg = 'API认证失败，请检查API Key'
+          break
+        case 402:
+          errorMsg = 'API余额不足，请充值'
+          break
+        case 429:
+          errorMsg = '请求过于频繁，请稍后再试'
+          break
+        case 500:
+        case 503:
+          errorMsg = 'AI服务暂时不可用，请稍后重试'
+          break
+      }
+    }
+    ElMessage.error(errorMsg)
+  } finally {
+    aiAnalysisLoading.value = false
+  }
 }
 
 const handlePredict = async () => {
@@ -500,7 +582,7 @@ onMounted(() => {
         <el-col :span="18">
           <el-form-item>
             <el-button type="primary" @click="handlePredict">开始预测</el-button>
-            <el-button type="success" @click="handleAiAnalysis">AI分析</el-button>
+            <el-button type="success" :loading="aiAnalysisLoading" @click="handleAiAnalysis">AI分析</el-button>
           </el-form-item>
         </el-col>
       </el-row>
@@ -523,6 +605,20 @@ onMounted(() => {
           </template>
         </el-table-column>
       </el-table>
+    </div>
+    
+    <div v-if="aiAnalysisResult" style="margin-top: 20px;">
+      <el-card>
+        <template #header>
+          <div class="card-header" style="font-size: 16px; font-weight: bold;">
+            <el-icon style="margin-right: 8px; color: #409eff;"><MagicStick /></el-icon>
+            AI智能分析报告
+          </div>
+        </template>
+        <div class="ai-analysis-content" style="white-space: pre-wrap; line-height: 1.8; color: #333;">
+          {{ aiAnalysisResult }}
+        </div>
+      </el-card>
     </div>
     
     <div class="tips" style="margin-top: 5px; text-align: center; color: #f56c6c; font-size: 14px;">
