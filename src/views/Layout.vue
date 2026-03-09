@@ -27,11 +27,18 @@ getUserInfo();
 // 注销登录
 import { logoutService } from '@/api/user/user'; // 引用注销登录接口
 const logout = async () => {
-    await logoutService(); // 调用注销登录接口
-    userInfo.removeUserInfo();
-    tokenStore.removeToken();
-    // 立即跳转到登录页面
-    router.push('/login');
+    try {
+        await logoutService(); // 调用注销登录接口
+    } catch (error) {
+        console.error('注销登录接口调用失败:', error)
+    } finally {
+        userInfo.removeUserInfo();
+        tokenStore.removeToken();
+        // 清除可能存在的其他存储
+        localStorage.removeItem('userInfo');
+        // 立即跳转到登录页面
+        router.push('/login');
+    }
 }
 const handleCommand = (command) => {
     switch (command) {

@@ -194,15 +194,16 @@ const router = createRouter({
 })
 
 // 全局前置守卫
+import { useTokenStore } from '@/stores/token'
 router.beforeEach((to, from, next) => {
   // 设置页面标题
   document.title = to.meta.title ? `${to.meta.title} - 房价预测系统` : '房价预测系统'
 
   // 检查是否需要登录权限
-  const token = localStorage.getItem('token')
-  if (to.meta.requiresAuth && !token) {
+  const tokenStore = useTokenStore()
+  if (to.meta.requiresAuth && !tokenStore.token) {
     next('/login')
-  } else if (to.path === '/login' && token) {
+  } else if (to.path === '/login' && tokenStore.token) {
     // 如果已登录，访问登录页则重定向到首页
     next('/home')
   } else {
