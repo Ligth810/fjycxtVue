@@ -52,7 +52,7 @@ const handleCommand = (command) => {
             router.push('/resetPassword');
             break;
         case 'logout':
-            ElMessageBox.confirm('确定要退出登录吗？', '提示', {
+            ElMessageBox.confirm('您确定要退出登录吗？', '提示', {
                 confirmButtonText: '确定',
                 cancelButtonText: '取消',
                 type: 'warning'
