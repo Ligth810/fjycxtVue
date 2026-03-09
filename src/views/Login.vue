@@ -181,8 +181,10 @@ const sendCode = async () => {
 const onSlideSuccess = async () => {
   try {
     codeSending.value = true
-    await sendSmsCode({ phone: phoneFormData.value.phone })
-    ElMessage.success("验证码已发送")
+    const response = await sendSmsCode({ phone: phoneFormData.value.phone })
+    // 处理成功响应
+    const successMessage = response.data?.msg || "验证码已发送"
+    ElMessage.success(successMessage)
     // 开始倒计时
     countdown.value = 60
     timer.value = setInterval(() => {
@@ -195,8 +197,17 @@ const onSlideSuccess = async () => {
     // 关闭滑动验证码对话框
     slideVerifyVisible.value = false
   } catch (error) {
-    console.error('发送验证码失败:', error)
-    ElMessage.error(error.response?.data?.message || '发送验证码失败，请稍后重试')
+    // 处理错误响应
+    let errorMessage = '发送验证码失败，请稍后重试'
+    // 情况1：拦截器返回的错误（包含msg字段）
+    if (error.msg) {
+      errorMessage = error.msg
+    }
+    // 情况2：axios响应错误
+    else if (error.response?.data?.msg) {
+      errorMessage = error.response.data.msg
+    }
+    ElMessage.error(errorMessage)
     // 发送失败时重置滑动验证码
     resetSlideVerify()
   } finally {
@@ -219,7 +230,11 @@ const onSlideRefresh = () => {
 // 重置滑动验证码
 const resetSlideVerify = () => {
   if (slideVerifyRef.value) {
-    slideVerifyRef.value.refresh()
+    try {
+      slideVerifyRef.value.refresh()
+    } catch (error) {
+      console.error('重置滑动验证码失败:', error)
+    }
   }
 }
 
