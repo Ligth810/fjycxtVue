@@ -487,7 +487,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <el-card class="predict-card">
+  <el-card>
     <template #header>
       <div class="card-header">
         <span>房价预测模块</span>
@@ -590,9 +590,6 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.predict-card {
-  margin: 20px;
-}
 
 .card-header {
   font-size: 18px;

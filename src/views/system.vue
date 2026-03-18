@@ -368,7 +368,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <el-card class="system-card">
+  <el-card>
     <template #header>
       <div class="card-header">
         <span>用户管理</span>
@@ -511,9 +511,6 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.system-card {
-  margin: 20px;
-}
 
 .card-header {
   font-size: 18px;

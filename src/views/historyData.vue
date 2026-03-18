@@ -359,7 +359,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <el-card class="data-card">
+  <el-card>
     <template #header>
       <div class="card-header">
         <span>历史房价数据</span>
@@ -451,9 +451,6 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.data-card {
-  margin: 20px;
-}
 
 .card-header {
   font-size: 18px;

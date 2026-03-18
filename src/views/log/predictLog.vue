@@ -69,7 +69,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <el-card class="log-card">
+  <el-card>
     <template #header>
       <div class="card-header">
         <span>预测日志</span>
@@ -95,9 +95,7 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.log-card {
-  margin: 20px;
-}
+
 
 .card-header {
   font-size: 18px;

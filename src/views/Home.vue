@@ -492,14 +492,13 @@ onUnmounted(() => {
 .top-half {
   height: 500px;
   display: flex;
-  padding: 10px;
   gap: 10px;
+  margin-bottom: 10px;
 }
 
 .bottom-half {
   height: 300px;
   display: flex;
-  padding: 10px;
   gap: 10px;
 }
 

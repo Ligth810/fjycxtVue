@@ -126,7 +126,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <el-card class="chat-card">
+  <el-card>
     <template #header>
       <div class="card-header">
         <span>交流模块</span>
@@ -180,9 +180,6 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.chat-card {
-  margin: 20px;
-}
 
 .card-header {
   font-size: 18px;

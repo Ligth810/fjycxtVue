@@ -285,7 +285,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <el-card class="user-info-card">
+  <el-card>
     <template #header>
       <div class="card-header">
         <span>基本资料</span>
@@ -427,9 +427,6 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.user-info-card {
-  margin: 20px;
-}
 
 .card-header {
   font-size: 18px;

@@ -1,5 +1,5 @@
 <template>
-  <el-card class="article-card">
+  <el-card>
     <template #header>
       <div class="card-header">
         <span>文章管理</span>
@@ -401,9 +401,6 @@ const handleCurrentChange = (val) => {
 </script>
 
 <style scoped>
-.article-card {
-  margin: 20px;
-}
 
 .card-header {
   font-size: 18px;
