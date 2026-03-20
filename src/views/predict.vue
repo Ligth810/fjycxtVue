@@ -27,6 +27,53 @@ let chartInstance = null
 const aiAnalysisLoading = ref(false)
 const aiAnalysisResult = ref('')
 
+// 下载 AI 分析结果为 Markdown 文件
+const downloadAiAnalysis = () => {
+  if (!aiAnalysisResult.value) {
+    ElMessage.warning('没有可下载的分析内容')
+    return
+  }
+  
+  const locationInfo = `${predictForm.value.province} ${predictForm.value.city} ${predictForm.value.county} ${predictForm.value.town}`.replace(/\s+/g, '_')
+  const date = new Date().toISOString().split('T')[0]
+  const filename = `房价分析报告_${locationInfo || '未知地区'}_${date}.md`
+  
+  // 创建 Markdown 内容
+  const markdownContent = `# 房价分析报告
+
+## 分析地点
+${predictForm.value.province} ${predictForm.value.city} ${predictForm.value.county} ${predictForm.value.town}
+
+## 分析时间
+${new Date().toLocaleString('zh-CN')}
+
+## 分析内容
+
+${aiAnalysisResult.value}
+`
+  
+  // 创建 Blob 对象
+  const blob = new Blob([markdownContent], { type: 'text/markdown' })
+  const url = URL.createObjectURL(blob)
+  
+  // 创建下载链接
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  
+  // 触发下载
+  a.click()
+  
+  // 清理资源
+  setTimeout(() => {
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  }, 100)
+  
+  ElMessage.success('分析报告已下载')
+}
+
 const loadProvinces = async () => {
   try {
     const res = await getDropdownData('', '', '')
@@ -579,11 +626,16 @@ onMounted(() => {
     <div v-if="aiAnalysisResult" style="margin-top: 20px;">
       <el-card>
         <template #header>
-          <div class="card-header" style="font-size: 16px; font-weight: bold;">
-            <el-icon style="margin-right: 8px; color: #409eff;">
-              <MagicStick />
-            </el-icon>
-            AI智能分析报告
+          <div class="card-header" style="font-size: 16px; font-weight: bold; display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center;">
+              <el-icon style="margin-right: 8px; color: #409eff;">
+                <MagicStick />
+              </el-icon>
+              AI智能分析报告
+            </div>
+            <el-button type="primary" size="small" @click="downloadAiAnalysis">
+              下载报告
+            </el-button>
           </div>
         </template>
         <div class="ai-analysis-content" style="white-space: pre-wrap; line-height: 1.8; color: #333;">
