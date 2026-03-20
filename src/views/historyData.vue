@@ -325,6 +325,17 @@ const initChart = () => {
     tooltip: {
       trigger: 'axis'
     },
+    toolbox: {
+      feature: {
+        saveAsImage: {
+          title: '下载图片',
+          type: 'png',
+          name: `${searchForm.value.province}-${searchForm.value.city}-${searchForm.value.county}-${searchForm.value.town}-房价走势`
+        }
+      },
+      right: 10,
+      top: 10
+    },
     xAxis: {
       type: 'category',
       data: dates,

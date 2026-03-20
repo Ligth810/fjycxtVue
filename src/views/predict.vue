@@ -379,6 +379,17 @@ const renderChart = () => {
     tooltip: {
       trigger: 'axis'
     },
+    toolbox: {
+      feature: {
+        saveAsImage: {
+          title: '下载图片',
+          type: 'png',
+          name: `${predictForm.value.province}-${predictForm.value.city}-${predictForm.value.county}-${predictForm.value.town}-房价预测`
+        }
+      },
+      right: 10,
+      top: 10
+    },
     legend: {
       data: ['历史数据', '预测数据'],
       top: 30
