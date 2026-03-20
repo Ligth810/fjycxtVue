@@ -61,7 +61,7 @@ export const analyzeWithDeepSeek = async (messages) => {
     )
     return response.data
   } catch (error) {
-    console.error('GLM-5 API调用失败:', error)
+    console.error('魔塔社区 API调用失败:', error)
     throw error
   }
 }
