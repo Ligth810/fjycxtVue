@@ -215,14 +215,12 @@ ${predictDataText}
       }
     ]
 
-    const res = await analyzeWithDeepSeek(messages)
-
-    if (res.choices && res.choices.length > 0) {
-      aiAnalysisResult.value = res.choices[0].message.content
-      ElMessage.success('AI分析完成')
-    } else {
-      ElMessage.error('AI分析失败，请稍后重试')
+    const onChunk = (content) => {
+      aiAnalysisResult.value += content
     }
+
+    await analyzeWithDeepSeek(messages, onChunk)
+    ElMessage.success('AI分析完成')
   } catch (error) {
     console.error('AI分析失败:', error)
 
