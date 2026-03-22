@@ -210,6 +210,12 @@ const handleCountyChange = () => {
   }
 }
 
+const handleTownChange = () => {
+  // 清除预测结果和分析结果
+  predictResult.value = []
+  aiAnalysisResult.value = ''
+}
+
 const handleAiAnalysis = async () => {
   if (predictResult.value.length === 0) {
     ElMessage.warning('请先完成房价预测')
@@ -579,7 +585,7 @@ onMounted(() => {
         <el-col :span="6">
           <el-form-item label="区域">
             <el-select v-model="predictForm.town" placeholder="请选择区域" clearable
-              :disabled="!predictForm.province || !predictForm.city || !predictForm.county">
+              :disabled="!predictForm.province || !predictForm.city || !predictForm.county" @change="handleTownChange">
               <el-option v-for="item in townOptions" :key="item" :label="item" :value="item" />
             </el-select>
           </el-form-item>
