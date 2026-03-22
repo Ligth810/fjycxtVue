@@ -187,6 +187,14 @@ const handleProvinceChange = () => {
   cityOptions.value = []
   countyOptions.value = []
   townOptions.value = []
+  // 清除图表数据
+  historyData.value = []
+  predictResult.value = []
+  aiAnalysisResult.value = ''
+  // 清除图表内容
+  if (chartInstance) {
+    chartInstance.clear()
+  }
   if (predictForm.value.province) {
     loadCities()
   }
@@ -197,6 +205,14 @@ const handleCityChange = () => {
   predictForm.value.town = ''
   countyOptions.value = []
   townOptions.value = []
+  // 清除图表数据
+  historyData.value = []
+  predictResult.value = []
+  aiAnalysisResult.value = ''
+  // 清除图表内容
+  if (chartInstance) {
+    chartInstance.clear()
+  }
   if (predictForm.value.city) {
     loadCounties()
   }
@@ -205,6 +221,14 @@ const handleCityChange = () => {
 const handleCountyChange = () => {
   predictForm.value.town = ''
   townOptions.value = []
+  // 清除图表数据
+  historyData.value = []
+  predictResult.value = []
+  aiAnalysisResult.value = ''
+  // 清除图表内容
+  if (chartInstance) {
+    chartInstance.clear()
+  }
   if (predictForm.value.county) {
     loadTowns()
   }
