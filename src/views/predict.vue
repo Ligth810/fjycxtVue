@@ -445,9 +445,11 @@ const renderChart = () => {
 
   const allDates = [...historyDates, ...predictDates]
 
+  const locationInfo = `${predictForm.value.province}-${predictForm.value.city}-${predictForm.value.county}-${predictForm.value.town}`
+  
   const option = {
     title: {
-      text: '房价走势与预测',
+      text: `${locationInfo} 房价走势与预测`,
       left: 'center',
       top: 5
     },
