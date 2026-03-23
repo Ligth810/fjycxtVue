@@ -597,7 +597,7 @@ onMounted(() => {
       </div>
     </template>
 
-    <el-form :model="searchForm" class="search-form">
+    <el-form :model="searchForm">
       <el-row :gutter="20">
         <el-col :span="6">
           <el-form-item label="省">
@@ -653,7 +653,7 @@ onMounted(() => {
         </el-col>
       </el-row>
     </el-form>
-    <el-table :data="dataList" v-loading="loading" style="margin-top: 20px" stripe border>
+    <el-table :data="dataList" v-loading="loading" stripe border>
       <el-table-column prop="province" label="省" width="120" />
       <el-table-column prop="city" label="市" width="120" />
       <el-table-column prop="county" label="县" width="120" />
@@ -819,9 +819,5 @@ onMounted(() => {
 .card-header {
   font-size: 18px;
   font-weight: bold;
-}
-
-.search-form {
-  margin-bottom: 20px;
 }
 </style>
