@@ -577,7 +577,7 @@ onMounted(() => {
   <el-card>
     <template #header>
       <div class="card-header">
-        <span>房价预测模块</span>
+        <span>房价预测</span>
       </div>
     </template>
 

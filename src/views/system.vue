@@ -371,11 +371,11 @@ onMounted(() => {
   <el-card>
     <template #header>
       <div class="card-header">
-        <span>用户管理</span>
+        <span>系统管理</span>
       </div>
     </template>
 
-    <el-form :model="searchForm" class="search-form">
+    <el-form :model="searchForm">
       <el-row :gutter="20">
         <el-col :span="8">
           <el-form-item label="关键字">
@@ -430,13 +430,13 @@ onMounted(() => {
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="200">
+      <el-table-column label="操作" width="150" v-if="hasPermission">
         <template #default="{ row }">
-          <el-button :type="row.disable === 0 ? 'warning' : 'primary'" size="small" :disabled="!hasPermission"
+          <el-button v-if="row.userTypeDm !== 3" :type="row.disable === 0 ? 'warning' : 'primary'" size="small"
             @click="handleToggleStatus(row)">
             {{ row.disable === 0 ? '禁用' : '启用' }}
           </el-button>
-          <el-button type="danger" size="small" :disabled="!hasPermission" @click="handleDelete(row)"
+          <el-button v-if="row.userTypeDm !== 3" type="danger" size="small" @click="handleDelete(row)"
             style="margin-left: 10px">
             删除
           </el-button>
@@ -515,10 +515,6 @@ onMounted(() => {
 .card-header {
   font-size: 18px;
   font-weight: bold;
-}
-
-.search-form {
-  margin-bottom: 20px;
 }
 
 .avatar-uploader {
