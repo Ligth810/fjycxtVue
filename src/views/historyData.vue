@@ -363,6 +363,45 @@ const initChart = () => {
     chartInstance.value && chartInstance.value.resize()
   })
 }
+// 定位功能
+const loadMap = () => {
+  const key = 'C3HBZ-RWULA-HVSKE-C5ZP7-5D72T-LOBGX'
+  const url = `https://apis.map.qq.com/tools/geolocation/min?key=${key}&referer=location&callback=initMap`
+  const jsapi = document.createElement('script')
+  jsapi.charset = 'utf-8'
+  jsapi.src = url
+  document.head.appendChild(jsapi)
+}
+
+window.initMap = () => {
+  const key = 'C3HBZ-RWULA-HVSKE-C5ZP7-5D72T-LOBGX'
+  const geolocation = new window.qq.maps.Geolocation(key)
+  
+  geolocation.getLocation(
+    (position) => {
+      // 定位成功，显示位置信息
+      const locationInfo = `
+        经度: ${position.lng}
+        纬度: ${position.lat}
+        省:${position.province}
+        城市: ${position.city}
+        区县: ${position.district}
+      `
+      ElMessage.success(`定位成功！\n${locationInfo}`)
+      console.log('定位结果:', position)
+    },
+    (result) => {
+      // 定位失败
+      console.error('获取定位失败', JSON.stringify(result))
+      ElMessage.error('定位失败，请检查网络或位置权限')
+    },
+    {
+      timeout: 15000,
+      failTipFlag: true
+    }
+  )
+}
+
 onMounted(() => {
   loadProvinces()
   fetchDataList()
@@ -428,6 +467,7 @@ onMounted(() => {
           <el-form-item>
             <el-button type="primary" @click="handleSearch">搜索</el-button>
             <el-button @click="handleReset">重置</el-button>
+            <el-button type="primary" @click="loadMap">定位当前位置</el-button>
             <el-button type="success" @click="handleDrawChart">绘制折线图</el-button>
           </el-form-item>
         </el-col>
