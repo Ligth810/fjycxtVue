@@ -42,11 +42,11 @@ const routes = [
     }
   },
   {
-    path: '/resetPassword',
-    name: 'EmailResetPassword',
+    path: '/emailPhoneResetPassword',
+    name: 'EmailPhoneResetPassword',
     component: emailResetPassword,
     meta: {
-      title: '重置密码',
+      title: '邮箱手机号重置密码',
       requiresAuth: false
     }
   },
