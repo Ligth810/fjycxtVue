@@ -19,6 +19,7 @@ const predict = () => import('../views/Predict.vue')
 const communication = () => import('../views/article/Chat.vue')
 const articleManagement = () => import('../views/article/Article.vue')
 const systemManagement = () => import('../views/System.vue')
+const crawler = () => import('../views/Crawler.vue')
 
 // 路由配置
 const routes = [
@@ -174,6 +175,15 @@ const routes = [
         component: systemManagement,
         meta: {
           title: '系统管理',
+          requiresAuth: true
+        }
+      },
+      {
+        path: 'crawler',
+        name: 'Crawler',
+        component: crawler,
+        meta: {
+          title: '数据爬虫',
           requiresAuth: true
         }
       }

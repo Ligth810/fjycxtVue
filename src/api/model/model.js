@@ -11,6 +11,11 @@ export const getMonthsXl = () => {
   return instance.post('/predictFastApi/getMonthsXl')
 }
 
+// 爬虫接口
+export const crawler = (data) => {
+  return instance.post('/predictFastApi/crawler', data)
+}
+
 // DeepSeek AI分析接口
 // export const analyzeWithDeepSeek = async (messages) => {
 //   const apiKey = 'sk-211b96b42bb74392a17c9d506aac4480'
