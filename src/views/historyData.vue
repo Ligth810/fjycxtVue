@@ -389,6 +389,38 @@ window.initMap = () => {
       `
       ElMessage.success(`定位成功！\n${locationInfo}`)
       console.log('定位结果:', position)
+      
+      // 自动填入搜索表单
+      // 处理省份
+      let province = position.province
+      if (province.includes('广西壮族自治区')) {
+        province = '广西'
+      } else if (province.includes('广东省')) {
+        province = '广东'
+      }
+      searchForm.value.province = province
+      
+      // 处理城市
+      let city = position.city
+      if (city.includes('玉林市')) {
+        city = '玉林'
+      }
+      searchForm.value.city = city
+      
+      // 处理区县
+      let district = position.district
+      if (district.includes('玉州区')) {
+        district = '玉州'
+      } else if (district.includes('博白县')) {
+        district = '博白'
+      }
+      searchForm.value.county = district
+      
+      // 区域默认选全部（这里需要根据实际情况处理）
+      searchForm.value.town = '全部'
+      
+      // 自动执行搜索
+      handleSearch()
     },
     (result) => {
       // 定位失败
