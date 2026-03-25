@@ -9,3 +9,8 @@ export const bindPhone = (data) => {
 export const unbindPhone = (data) => {
   return instance.post('/sms/unbindPhone', data)
 }
+
+// 手机号重置密码
+export const phoneResetPassword = (dto) => {
+  return instance.post('/sms/phoneResetPassword', dto)
+}
