@@ -9,6 +9,7 @@ const register = () => import('../views/Register.vue')
 const userInfo = () => import('../views/user/UserInfo.vue')
 const userAvatar = () => import('../views/user/UserAvatar.vue')
 const resetPassword = () => import('../views/user/UserResetPassword.vue')
+const emailResetPassword = () => import('../views/EmailResetPassword.vue')
 const predictLog = () => import('../views/log/PredictLog.vue')
 const loginLog = () => import('../views/log/LoginLog.vue')
 const systemLog = () => import('../views/log/SystemLog.vue')
@@ -37,6 +38,15 @@ const routes = [
     component: register,
     meta: {
       title: '注册',
+      requiresAuth: false
+    }
+  },
+  {
+    path: '/resetPassword',
+    name: 'EmailResetPassword',
+    component: emailResetPassword,
+    meta: {
+      title: '重置密码',
       requiresAuth: false
     }
   },

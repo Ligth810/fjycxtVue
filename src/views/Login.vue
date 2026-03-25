@@ -383,11 +383,15 @@ onUnmounted(() => {
               </el-form-item>
             </el-form>
           </div>
-
-          <!-- 注册链接 -->
-          <div class="register-link">
-            <span>还没有账号？</span>
-            <router-link to="/register" class="link">立即注册</router-link>
+          <!-- 找回密码和注册链接 -->
+          <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+            <div class="register-link">
+              <router-link to="/resetPassword" class="link">忘记密码</router-link>
+            </div>
+            <div class="register-link">
+              <span>还没有账号？</span>
+              <router-link to="/register" class="link">立即注册</router-link>
+            </div>
           </div>
         </el-form>
       </div>

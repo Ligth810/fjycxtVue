@@ -109,22 +109,22 @@ const handleCommand = (command) => {
                         </el-icon>首页
                     </el-menu-item>
 
+                    <el-menu-item index="/housePricePrediction">
+                        <el-icon>
+                            <TrendCharts />
+                        </el-icon>房价预测
+                    </el-menu-item>
+
                     <el-menu-item index="/communication">
                         <el-icon>
                             <ChatLineRound />
-                        </el-icon>交流
+                        </el-icon>用户交流
                     </el-menu-item>
 
                     <el-menu-item index="/housePriceHistory">
                         <el-icon>
                             <DataLine />
-                        </el-icon>历史房价数据
-                    </el-menu-item>
-
-                    <el-menu-item index="/housePricePrediction">
-                        <el-icon>
-                            <TrendCharts />
-                        </el-icon>房价预测
+                        </el-icon>历史数据
                     </el-menu-item>
 
                     <el-menu-item index="/articleManagement">
