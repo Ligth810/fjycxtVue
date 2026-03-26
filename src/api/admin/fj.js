@@ -43,3 +43,8 @@ export const getDropdownData = (province, city, county) => {
     }
   })
 }
+
+// 批量保存爬虫数据
+export const batchSaveCrawlerData = (data) => {
+  return instance.post('/fj/batchSaveCrawlerData', data)
+}

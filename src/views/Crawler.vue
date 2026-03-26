@@ -97,7 +97,12 @@
 
       <!-- 爬虫结果展示 -->
       <div v-if="crawlerResult.length > 0" style="margin-top: 20px;">
-        <h3 style="margin-bottom: 15px;">爬虫结果</h3>
+        <div style="display: flex; align-items: center; margin-bottom: 15px;">
+          <h3 style="margin-right: 20px;">爬虫结果</h3>
+          <el-button type="success" @click="handleSaveToDatabase" :loading="saving">
+            保存至数据库
+          </el-button>
+        </div>
         <el-table :data="crawlerResult" border style="width: 100%;" max-height="500">
           <el-table-column prop="province" label="省" width="120" />
           <el-table-column prop="city" label="市" width="120" />
@@ -123,9 +128,11 @@
 import { ref, reactive } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { crawler } from '@/api/model/model'
+import { batchSaveCrawlerData } from '@/api/admin/fj'
 
 const crawlerFormRef = ref(null)
 const loading = ref(false)
+const saving = ref(false)
 const crawlerResult = ref([])
 
 const crawlerFormData = reactive({
@@ -195,6 +202,35 @@ const handleCrawler = async () => {
         loading.value = false
       }
     }
+  })
+}
+
+const handleSaveToDatabase = async () => {
+  if (crawlerResult.value.length === 0) {
+    ElMessage.warning('没有可保存的数据')
+    return
+  }
+
+  ElMessageBox.confirm('确定要保存爬虫数据到数据库吗？', '保存确认', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(async () => {
+    saving.value = true
+    try {
+      const response = await batchSaveCrawlerData(crawlerResult.value)
+      if (response.data.code === 0) {
+        ElMessage.success('保存成功')
+      } else {
+        ElMessage.error(response.data.message)
+      }
+    } catch (error) {
+      ElMessage.error('保存失败，请稍后重试')
+    } finally {
+      saving.value = false
+    }
+  }).catch(() => {
+    // 取消保存
   })
 }
 </script>
