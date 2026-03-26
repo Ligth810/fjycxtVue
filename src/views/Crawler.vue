@@ -45,36 +45,42 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="URL" prop="url">
-              <el-input
-                v-model="crawlerFormData.url"
-                placeholder="请输入爬虫URL"
-                clearable
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="开始年份" prop="start_year">
-              <el-input
-                v-model.number="crawlerFormData.start_year"
-                placeholder="请输入开始年份"
-                clearable
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="结束年份" prop="end_year">
-              <el-input
-                v-model.number="crawlerFormData.end_year"
-                placeholder="请输入结束年份"
-                clearable
-              />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="URL" prop="url">
+            <el-input
+              v-model="crawlerFormData.url"
+              placeholder="请输入爬虫URL"
+              clearable
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="6">
+          <el-form-item label="开始年月" prop="start_year">
+            <el-date-picker
+              v-model="crawlerFormData.start_year"
+              type="month"
+              placeholder="选择开始年月"
+              format="YYYY-MM"
+              value-format="YYYY-MM"
+              clearable
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="6">
+          <el-form-item label="结束年月" prop="end_year">
+            <el-date-picker
+              v-model="crawlerFormData.end_year"
+              type="month"
+              placeholder="选择结束年月"
+              format="YYYY-MM"
+              value-format="YYYY-MM"
+              clearable
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
           <el-col :span="24">
             <el-form-item>
               <el-button
@@ -149,12 +155,10 @@ const crawlerRules = {
     { required: true, message: '请输入爬虫URL', trigger: 'blur' }
   ],
   start_year: [
-    { required: true, message: '请输入开始年份', trigger: 'blur' },
-    { type: 'number', min: 2010, max: 2026, message: '开始年份必须在2010到2026之间', trigger: 'blur' }
+    { required: true, message: '请选择开始年月', trigger: 'blur' }
   ],
   end_year: [
-    { required: true, message: '请输入结束年份', trigger: 'blur' },
-    { type: 'number', min: 2010, max: 2026, message: '结束年份必须在2010到2026之间', trigger: 'blur' }
+    { required: true, message: '请选择结束年月', trigger: 'blur' }
   ]
 }
 
@@ -165,7 +169,19 @@ const handleCrawler = async () => {
     if (valid) {
       loading.value = true
       try {
-        const response = await crawler(crawlerFormData)
+        // 处理日期格式
+        const startDate = crawlerFormData.start_year.split('-')
+        const endDate = crawlerFormData.end_year.split('-')
+        
+        const requestData = {
+          ...crawlerFormData,
+          start_year: parseInt(startDate[0]),
+          start_month: parseInt(startDate[1]),
+          end_year: parseInt(endDate[0]),
+          end_month: parseInt(endDate[1])
+        }
+        
+        const response = await crawler(requestData)
 
         if (response.data.code === 0) {
           crawlerResult.value = response.data.data

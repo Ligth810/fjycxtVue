@@ -133,7 +133,7 @@ const handleCommand = (command) => {
                         </el-icon>文章管理
                     </el-menu-item>
 
-                    <el-menu-item index="/crawler">
+                    <el-menu-item index="/crawler" v-if="userInfo.info.userTypeDm == 3">
                         <el-icon>
                             <DataLine />
                         </el-icon>数据爬虫
