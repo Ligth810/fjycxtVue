@@ -53,3 +53,10 @@ export const batchSaveCrawlerData = (data) => {
 export const getJgqjzb = (data) => {
   return instance.post('/fj/getJgqjzb', data)
 }
+
+// 导出房价数据
+export const exportFjList = (data) => {
+  return instance.post('/fj/exportFjList', data, {
+    responseType: 'blob'
+  })
+}

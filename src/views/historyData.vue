@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
-import { getFjPageList, getDropdownData } from '@/api/admin/fj.js'
+import { getFjPageList, getDropdownData, exportFjList } from '@/api/admin/fj.js'
 import * as echarts from 'echarts'
 
 const dataList = ref([])
@@ -300,6 +300,42 @@ const handleDrawChart = async () => {
   }
 }
 
+const handleExportData = async () => {
+  try {
+    const reqData = {
+      province: searchForm.value.province,
+      city: searchForm.value.city,
+      county: searchForm.value.county,
+      town: searchForm.value.town
+    }
+
+    if (searchForm.value.startTime) {
+      reqData.startTime = searchForm.value.startTime
+    }
+    if (searchForm.value.endTime) {
+      reqData.endTime = searchForm.value.endTime
+    }
+
+    const res = await exportFjList(reqData)
+    
+    // 处理下载
+    const blob = new Blob([res.data], { type: 'text/csv;charset=utf-8' })
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    // 使用查询的地区信息命名文件
+    const areaName = [searchForm.value.province, searchForm.value.city, searchForm.value.county, searchForm.value.town].filter(Boolean).join('-')
+    link.download = `房价数据${areaName ? '-' + areaName : ''}.csv`
+    link.click()
+    window.URL.revokeObjectURL(url)
+    
+    ElMessage.success('导出成功')
+  } catch (error) {
+    console.error('导出数据失败:', error)
+    ElMessage.error('导出数据失败')
+  }
+}
+
 const initChart = () => {
   const chartDom = document.getElementById('chart-container')
   if (!chartDom) return
@@ -497,6 +533,7 @@ onMounted(() => {
             <el-button @click="handleReset">重置</el-button>
             <el-button type="primary" @click="loadMap">定位当前位置</el-button>
             <el-button type="success" @click="handleDrawChart">绘制折线图</el-button>
+            <el-button type="warning" @click="handleExportData">导出数据</el-button>
           </el-form-item>
         </el-col>
       </el-row>
