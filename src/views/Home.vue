@@ -36,8 +36,7 @@ const detailDialogVisible = ref(false)
 const fetchData = async () => {
   try {
     const res = await getMostHeightFjArea(selectedYear.value, selectedMonth.value)
-    console.log('房价最高地区数据:', res.data)
-    chartData.value = res.data
+    chartData.value = res.data.data
     // 确保DOM更新完成后再初始化图表
     nextTick(() => {
       initChart()
@@ -174,14 +173,7 @@ const initPopularAreaChart = () => {
 
   // 确保容器有足够高度
   chartDom.style.height = '280px'
-  console.log('设置热门区域图表容器高度为280px')
-
-  console.log('热门区域图表容器尺寸:', chartDom.offsetWidth, chartDom.offsetHeight)
-
   const myChart = echarts.init(chartDom)
-
-  console.log('热门区域图表数据:', popularAreaData.value)
-
   // 确保数据不为空
   if (popularAreaData.value.length === 0) {
     console.log('热门区域数据为空，显示提示')
@@ -481,13 +473,7 @@ const fetchPredictCount = async () => {
 
     // 后端直接返回数字，没有code和data包装
     let count = 0
-    if (res.data !== undefined) {
-      // 如果是axios响应格式，数据在res.data中
-      count = res.data
-    } else {
-      // 如果是直接返回的数据
-      count = res
-    }
+    count = res.data.data
 
     // 确保是数字类型
     if (typeof count === 'number') {
@@ -510,29 +496,19 @@ const fetchPopularAreaData = async () => {
 
     // 后端直接返回List<MostPopularAreaVO>，没有code和data包装
     let data = []
-    if (res.data !== undefined) {
-      // 如果是axios响应格式，数据在res.data中
-      data = res.data
-    } else {
-      // 如果是直接返回的数据
-      data = res
-    }
+    data = res.data.data
 
     // 确保是数组类型
     if (Array.isArray(data)) {
       popularAreaData.value = data
-      console.log('热门区域数据处理完成:', popularAreaData.value)
-      console.log('热门区域数据长度:', popularAreaData.value.length)
       // 确保DOM更新完成后再初始化图表
       nextTick(() => {
         initPopularAreaChart()
       })
     } else {
-      console.error('热门区域数据不是数组类型:', data)
       popularAreaData.value = []
     }
   } catch (error) {
-    console.error('获取热门区域数据失败:', error)
     console.log('错误详情:', error.response || error)
   }
 }

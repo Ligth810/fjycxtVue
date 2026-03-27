@@ -37,15 +37,15 @@ const fetchData = async () => {
       getYearSpan()
     ])
 
-    dataTotal.value = dataRes.data ? dataRes.data : dataRes
-    provinceTotal.value = provinceRes.data ? provinceRes.data[0] : provinceRes[0]
-    provinceType.value = provinceRes.data ? provinceRes.data[1] : provinceRes[1]
-    cityTotal.value = cityRes.data ? cityRes.data[0] : cityRes[0]
-    cityType.value = cityRes.data ? cityRes.data[1] : cityRes[1]
-    countyTotal.value = countyRes.data ? countyRes.data[0] : countyRes[0]
-    countyType.value = countyRes.data ? countyRes.data[1] : countyRes[1]
-    townTotal.value = townRes.data ? townRes.data[0] : townRes[0]
-    townType.value = townRes.data ? townRes.data[1] : townRes[1]
+    dataTotal.value = dataRes.data.data
+    provinceTotal.value = provinceRes.data.data[0]
+    provinceType.value = provinceRes.data.data[1]
+    cityTotal.value = cityRes.data.data[0]
+    cityType.value = cityRes.data.data[1]
+    countyTotal.value = countyRes.data.data[0]
+    countyType.value = countyRes.data.data[1]
+    townTotal.value = townRes.data.data[0]
+    townType.value = townRes.data.data[1]
     yearSpanData.value = yearRes.data.data
   } catch (error) {
     console.error('获取统计数据失败:', error)

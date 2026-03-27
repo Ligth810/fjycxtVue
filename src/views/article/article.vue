@@ -151,17 +151,14 @@ const fetchArticleList = async () => {
       pageNum: pagination.value.pageNum,
       pageSize: pagination.value.pageSize
     };
-
     // 只有当 state 不是 'all' 且不为空时才传递 state 参数
     if (searchForm.value.state && searchForm.value.state !== 'all') {
       params.state = searchForm.value.state;
     }
-
     const response = await getArticleUserPageList(params);
     articleList.value = response.data.data.records || [];
     pagination.value.total = response.data.data.total || 0;
   } catch (error) {
-    console.error('获取文章列表失败:', error);
     ElMessage.error('获取文章列表失败');
     articleList.value = [];
   } finally {
@@ -230,7 +227,6 @@ const handleFileUpload = async (file) => {
     addArticleForm.value.coverImg = response.data.msg;
     ElMessage.success('封面上传成功');
   } catch (error) {
-    console.error('封面上传失败:', error);
     ElMessage.error('封面上传失败');
   }
 };
@@ -247,7 +243,6 @@ const submitAddArticle = async () => {
   }
   try {
     if (isEdit.value) {
-      console.log('修改文章参数:', addArticleForm.value);
       await updateArticle(addArticleForm.value);
       ElMessage.success('文章修改成功');
     } else {
@@ -257,7 +252,6 @@ const submitAddArticle = async () => {
     addDialogVisible.value = false;
     fetchArticleList();
   } catch (error) {
-    console.error('操作失败:', error);
     ElMessage.error(isEdit.value ? '文章修改失败' : '文章新增失败');
   }
 };
@@ -269,7 +263,6 @@ const handleEdit = async (row) => {
       ElMessage.warning('该文章已发布，无法进行修改');
       return;
     }
-
     const res = await getArticleById(row.id);
     let data = null;
     data = res.data.data;
@@ -284,7 +277,6 @@ const handleEdit = async (row) => {
       addDialogVisible.value = true;
     }
   } catch (error) {
-    console.error('获取文章详情失败:', error);
     ElMessage.error('获取文章详情失败');
   }
 };
@@ -295,7 +287,6 @@ const handleViewDetail = async (id) => {
     const res = await getArticleById(id);
     let data = null;
     data = res.data.data;
-
     if (data) {
       articleDetail.value = {
         title: data.title,
@@ -307,7 +298,6 @@ const handleViewDetail = async (id) => {
       detailDialogVisible.value = true;
     }
   } catch (error) {
-    console.error('获取文章详情失败:', error);
     ElMessage.error('获取文章详情失败');
   }
 };
@@ -344,7 +334,6 @@ const handleDelete = async (row) => {
     fetchArticleList();
   } catch (error) {
     if (error !== 'cancel') {
-      console.error('删除失败:', error);
       ElMessage.error('删除失败');
     }
   }
@@ -354,14 +343,12 @@ const handleDelete = async (row) => {
 const handlePublish = async (row) => {
   try {
     const action = row.state === '草稿' ? '发布' : '取消发布';
-
     // 添加确认对话框
     await ElMessageBox.confirm(`确定要${action}文章《${row.title}》吗？`, `${action}确认`, {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
       type: 'info'
     });
-
     if (row.state === '草稿') {
       await uploadArticle(row.id);
       ElMessage.success('发布成功');
@@ -372,7 +359,6 @@ const handlePublish = async (row) => {
     fetchArticleList();
   } catch (error) {
     if (error !== 'cancel') {
-      console.error('操作失败:', error);
       ElMessage.error('操作失败');
     }
   }

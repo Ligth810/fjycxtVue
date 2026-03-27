@@ -18,11 +18,7 @@ const isUploaded = ref(false)
 const fetchUserInfo = async () => {
   try {
     const res = await getUserInfo()
-    if (res.data && res.data.code === 0) {
-      userInfo.value = res.data.data
-    } else {
-      userInfo.value = res.data
-    }
+    userInfo.value = res.data.data
     avatarUrl.value = userInfo.value.userPic || 'https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png'
   } catch (error) {
     ElMessage.error('获取用户信息失败')
@@ -48,7 +44,7 @@ const handleAvatarUpload = async (event) => {
     formData.append('file', file)
 
     const uploadRes = await uploadFile(formData)
-    uploadedAvatarUrl.value = uploadRes.data.data
+    uploadedAvatarUrl.value = uploadRes.data.msg
 
     // 显示上传后的头像预览
     avatarUrl.value = uploadedAvatarUrl.value

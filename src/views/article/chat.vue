@@ -38,7 +38,6 @@ const fetchDataList = async () => {
     dataList.value = res.data.data.records
     total.value = res.data.data.total || 0
   } catch (error) {
-    console.error('获取文章列表失败:', error)
     ElMessage.error('获取文章列表失败')
   } finally {
     loading.value = false
