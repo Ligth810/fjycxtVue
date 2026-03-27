@@ -416,12 +416,6 @@ onUnmounted(() => {
 <template>
   <div class="home-container">
     <div class="top-half">
-      <div class="section system-intro">
-        <div class="section-title">系统介绍</div>
-        <div class="section-content">
-          本系统在理论层面，通过将前沿的XGBoost算法与DeepSeek技术相结合，应用于城市房价这一复杂经济系统的预测问题，有助于探索机器学习模型在社会科学领域的表现边界，为特征重要性分析和模型可解释性研究提供有价值的实证案例。在应用层面，能够为政府调控房地产市场、金融机构进行信贷风险评估、开发商制定投资策略以及居民做出购房选择提供科学、量化的数据支持，对促进房地产市场的健康稳定发展、提升相关决策的智能化与科学化水平具有积极的推动作用。
-        </div>
-      </div>
       <div class="section top20-chart">
         <div class="section-title">房价最高地区top20</div>
         <div class="filter-container">
@@ -435,6 +429,12 @@ onUnmounted(() => {
           </select>
         </div>
         <div id="top20-chart"></div>
+      </div>
+      <div class="section system-intro">
+        <div class="section-title">系统介绍</div>
+        <div class="section-content">
+          本系统在理论层面，通过将前沿的XGBoost算法与DeepSeek技术相结合，应用于城市房价这一复杂经济系统的预测问题，有助于探索机器学习模型在社会科学领域的表现边界，为特征重要性分析和模型可解释性研究提供有价值的实证案例。在应用层面，能够为政府调控房地产市场、金融机构进行信贷风险评估、开发商制定投资策略以及居民做出购房选择提供科学、量化的数据支持，对促进房地产市场的健康稳定发展、提升相关决策的智能化与科学化水平具有积极的推动作用。
+        </div>
       </div>
     </div>
     <div class="bottom-half">
