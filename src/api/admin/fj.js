@@ -48,3 +48,8 @@ export const getDropdownData = (province, city, county) => {
 export const batchSaveCrawlerData = (data) => {
   return instance.post('/fj/batchSaveCrawlerData', data)
 }
+
+// 获取价格区间占比
+export const getJgqjzb = (data) => {
+  return instance.post('/fj/getJgqjzb', data)
+}

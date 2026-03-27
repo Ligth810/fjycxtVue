@@ -2,6 +2,7 @@
 import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 import { getMostHeightFjArea, getAllYears, getAllMonths, getPredictCount, getMostPopularArea } from '@/api/home/home.js'
 import { getArticleTotalPageList, getArticleById } from '@/api/user/article.js'
+import { getJgqjzb, getDropdownData } from '@/api/admin/fj.js'
 import { ElMessage } from 'element-plus'
 import * as echarts from 'echarts'
 import HomeDataStatistics from './HomeDataStatistics.vue'
@@ -13,6 +14,14 @@ const selectedYear = ref(2025)
 const selectedMonth = ref(12)
 const predictCount = ref(0)
 const popularAreaData = ref([])
+
+const jgqjzbData = ref([])
+const jgProvince = ref('')
+const jgCity = ref('')
+const jgProvinceOptions = ref([])
+const jgCityOptions = ref([])
+const jgSelectedYear = ref(2025)
+const jgSelectedMonth = ref(12)
 
 const articleList = ref([])
 const articleDetail = ref({
@@ -256,6 +265,192 @@ const initPopularAreaChart = () => {
 
 let chartCleanup = null
 let popularAreaChartCleanup = null
+let jgqjzbChartCleanup = null
+
+const loadJgProvinces = async () => {
+  try {
+    const res = await getDropdownData('', '', '')
+    let data = null
+    if (Array.isArray(res)) {
+      data = res
+    } else if (res.data && Array.isArray(res.data)) {
+      data = res.data
+    } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
+      data = res.data.data
+    }
+    if (data) {
+      jgProvinceOptions.value = data
+    }
+  } catch (error) {
+    console.error('获取省份列表失败:', error)
+  }
+}
+
+const loadJgCities = async () => {
+  if (!jgProvince.value) return
+  try {
+    const res = await getDropdownData(jgProvince.value, '', '')
+    let data = null
+    if (Array.isArray(res)) {
+      data = res
+    } else if (res.data && Array.isArray(res.data)) {
+      data = res.data
+    } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
+      data = res.data.data
+    }
+    if (data) {
+      jgCityOptions.value = data
+    }
+  } catch (error) {
+    console.error('获取城市列表失败:', error)
+  }
+}
+
+const handleJgProvinceChange = () => {
+  jgCity.value = ''
+  jgCityOptions.value = []
+  if (jgProvince.value) {
+    loadJgCities()
+  }
+  fetchJgqjzbData()
+}
+
+const handleJgCityChange = () => {
+  fetchJgqjzbData()
+}
+
+const handleJgYearChange = () => {
+  fetchJgqjzbData()
+}
+
+const handleJgMonthChange = () => {
+  fetchJgqjzbData()
+}
+
+const fetchJgqjzbData = async () => {
+  try {
+    const requestData = {
+      year: jgSelectedYear.value,
+      month: jgSelectedMonth.value
+    }
+    if (jgProvince.value) {
+      requestData.province = jgProvince.value
+    }
+    if (jgCity.value) {
+      requestData.city = jgCity.value
+    }
+    const res = await getJgqjzb(requestData)
+    let data = null
+    console.log('价格区间占比响应数据:', res)
+    if (Array.isArray(res)) {
+      data = res
+    } else if (res.data && Array.isArray(res.data)) {
+      data = res.data
+    } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
+      data = res.data.data
+    }
+    console.log('处理后的价格区间占比数据:', data)
+    if (data) {
+      jgqjzbData.value = data
+      nextTick(() => {
+        initJgqjzbChart()
+      })
+    } else {
+      jgqjzbData.value = []
+      nextTick(() => {
+        initJgqjzbChart()
+      })
+    }
+  } catch (error) {
+    console.error('获取价格区间占比数据失败:', error)
+    jgqjzbData.value = []
+    nextTick(() => {
+      initJgqjzbChart()
+    })
+  }
+}
+
+const initJgqjzbChart = () => {
+  const chartDom = document.getElementById('jgqjzb-chart')
+  if (!chartDom) {
+    console.error('价格区间占比图表容器未找到')
+    return
+  }
+
+  if (jgqjzbChartCleanup) {
+    jgqjzbChartCleanup()
+  }
+
+  chartDom.style.height = '380px'
+  const myChart = echarts.init(chartDom)
+
+  if (jgqjzbData.value.length === 0) {
+    const option = {
+      title: {
+        text: '暂无数据',
+        left: 'center',
+        top: 'center',
+        textStyle: {
+          fontSize: 14,
+          color: '#999'
+        }
+      }
+    }
+    myChart.setOption(option, true)
+  } else {
+    const option = {
+      tooltip: {
+        trigger: 'item',
+        formatter: '{b}: {c}%'
+      },
+      legend: {
+        orient: 'vertical',
+        left: 'left',
+        top: 'center'
+      },
+      series: [
+        {
+          name: '占比',
+          type: 'pie',
+          radius: ['40%', '70%'],
+          center: ['60%', '50%'],
+          avoidLabelOverlap: false,
+          itemStyle: {
+            borderRadius: 10,
+            borderColor: '#fff',
+            borderWidth: 2
+          },
+          label: {
+            show: true,
+            formatter: '{b}: {c}%'
+          },
+          emphasis: {
+            label: {
+              show: true,
+              fontSize: 16,
+              fontWeight: 'bold'
+            }
+          },
+          data: jgqjzbData.value.map(item => ({
+            value: item.ratio,
+            name: item.priceRange
+          }))
+        }
+      ]
+    }
+    myChart.setOption(option, true)
+  }
+
+  const resizeObserver = new ResizeObserver(() => {
+    myChart.resize()
+  })
+  resizeObserver.observe(chartDom)
+
+  jgqjzbChartCleanup = () => {
+    resizeObserver.disconnect()
+    myChart.dispose()
+  }
+}
 
 const handleYearChange = () => {
   if (selectedYear.value && selectedMonth.value) {
@@ -401,6 +596,8 @@ onMounted(() => {
   fetchArticleList()
   fetchPredictCount()
   fetchPopularAreaData()
+  loadJgProvinces()
+  fetchJgqjzbData()
 })
 
 onUnmounted(() => {
@@ -409,6 +606,9 @@ onUnmounted(() => {
   }
   if (popularAreaChartCleanup) {
     popularAreaChartCleanup()
+  }
+  if (jgqjzbChartCleanup) {
+    jgqjzbChartCleanup()
   }
 })
 </script>
@@ -430,11 +630,35 @@ onUnmounted(() => {
         </div>
         <div id="top20-chart"></div>
       </div>
-      <div class="section system-intro">
-        <div class="section-title">系统介绍</div>
-        <div class="section-content">
-          本系统在理论层面，通过将前沿的XGBoost算法与DeepSeek技术相结合，应用于城市房价这一复杂经济系统的预测问题，有助于探索机器学习模型在社会科学领域的表现边界，为特征重要性分析和模型可解释性研究提供有价值的实证案例。在应用层面，能够为政府调控房地产市场、金融机构进行信贷风险评估、开发商制定投资策略以及居民做出购房选择提供科学、量化的数据支持，对促进房地产市场的健康稳定发展、提升相关决策的智能化与科学化水平具有积极的推动作用。
+      <div class="section price-range">
+        <div class="section-title">价格区间占比</div>
+        <div class="jg-filter-container">
+          <div class="jg-filter-item">
+            <label>省</label>
+            <el-select v-model="jgProvince" placeholder="请选择省" clearable @change="handleJgProvinceChange" class="jg-select">
+              <el-option v-for="item in jgProvinceOptions" :key="item" :label="item" :value="item" />
+            </el-select>
+          </div>
+          <div class="jg-filter-item">
+            <label>市</label>
+            <el-select v-model="jgCity" placeholder="请选择市" clearable :disabled="!jgProvince" @change="handleJgCityChange" class="jg-select">
+              <el-option v-for="item in jgCityOptions" :key="item" :label="item" :value="item" />
+            </el-select>
+          </div>
+          <div class="jg-filter-item">
+            <label>年份</label>
+            <select v-model="jgSelectedYear" @change="handleJgYearChange">
+              <option v-for="year in years" :key="year" :value="year">{{ year }}</option>
+            </select>
+          </div>
+          <div class="jg-filter-item">
+            <label>月份</label>
+            <select v-model="jgSelectedMonth" @change="handleJgMonthChange">
+              <option v-for="month in months" :key="month" :value="month">{{ month }}</option>
+            </select>
+          </div>
         </div>
+        <div id="jgqjzb-chart"></div>
       </div>
     </div>
     <div class="bottom-half">
@@ -660,6 +884,63 @@ onUnmounted(() => {
 .copyright {
   width: 100%;
   text-align: center;
+}
+
+.price-range {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.jg-filter-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.jg-filter-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.jg-filter-item label {
+  font-size: 14px;
+  color: #666;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.jg-filter-item select {
+  padding: 6px 10px;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  font-size: 14px;
+  min-width: 100px;
+  background-color: #fff;
+  cursor: pointer;
+}
+
+.jg-filter-item select:hover {
+  border-color: #1890ff;
+}
+
+.jg-filter-item select:focus {
+  outline: none;
+  border-color: #1890ff;
+  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+}
+
+.jg-select {
+  min-width: 100px;
+}
+
+#jgqjzb-chart {
+  flex: 1;
+  min-height: 0;
 }
 </style>
 

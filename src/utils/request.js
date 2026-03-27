@@ -48,7 +48,8 @@ instance.interceptors.response.use(
             result.config.url.includes('/getCityTotal') || result.config.url.includes('/getCountyTotal') ||
             result.config.url.includes('/getTownTotal') || result.config.url.includes('/getYearSpan') ||
             result.config.url.includes('/getAllProvinces') || result.config.url.includes('/getAllCities') ||
-            result.config.url.includes('/getAllCounties') || result.config.url.includes('/getAllTowns')) {
+            result.config.url.includes('/getAllCounties') || result.config.url.includes('/getAllTowns') ||
+            result.config.url.includes('/getJgqjzb') || result.config.url.includes('/batchSaveCrawlerData')) {
             return result;
         }
 
