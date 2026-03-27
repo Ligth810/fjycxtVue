@@ -535,11 +535,7 @@ const handleViewArticleDetail = async (id) => {
     console.log('获取文章详情响应:', res)
 
     let data = null
-    if (res.data && res.data.title) {
-      data = res.data
-    } else if (res.title) {
-      data = res
-    }
+    data = res.data.data
 
     if (data) {
       articleDetail.value = {

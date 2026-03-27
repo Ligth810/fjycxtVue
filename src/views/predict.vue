@@ -334,13 +334,7 @@ const handlePredict = async () => {
   try {
     const res = await predictFastApi(predictForm.value)
     let data = null
-    if (Array.isArray(res)) {
-      data = res
-    } else if (res.data && Array.isArray(res.data)) {
-      data = res.data
-    } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
-      data = res.data.data
-    }
+    data = res.data.data
 
     if (data) {
       predictResult.value = data
@@ -349,7 +343,6 @@ const handlePredict = async () => {
       })
     }
   } catch (error) {
-    console.error('预测失败:', error)
     ElMessage.error('预测失败')
   }
 }
@@ -360,7 +353,6 @@ const loadHistoryData = async () => {
   }
 
   try {
-    console.log('开始获取历史数据...')
     const res = await getFjPageList({
       province: predictForm.value.province,
       city: predictForm.value.city,
@@ -370,35 +362,21 @@ const loadHistoryData = async () => {
       pageSize: 1000
     })
 
-    console.log('历史数据响应:', res)
-
     let data = null
-    if (res.data && res.data.records) {
-      data = res.data.records
-    } else if (res.data && res.data.data && res.data.data.records) {
-      data = res.data.data.records
-    } else if (res.records) {
-      data = res.records
-    }
-
-    console.log('解析后的数据:', data)
-
+    data = res.data.data.records
     if (data && data.length > 0) {
       historyData.value = data.sort((a, b) => {
         const dateA = new Date(a.year, a.month - 1)
         const dateB = new Date(b.year, b.month - 1)
         return dateA - dateB
       })
-      console.log('排序后的数据:', historyData.value)
       nextTick(() => {
         renderChart()
       })
     } else {
-      console.log('没有找到历史数据')
       ElMessage.warning('该地区暂无历史数据')
     }
   } catch (error) {
-    console.error('获取历史数据失败:', error)
     ElMessage.error('获取历史数据失败')
   }
 }

@@ -73,7 +73,7 @@ const resetSearch = () => {
 const fetchProvinces = async () => {
   try {
     const res = await getAllProvinces()
-    provinceList.value = res.data ? res.data : res
+    provinceList.value = res.data
   } catch (error) {
     console.error('获取省份列表失败:', error)
   }
