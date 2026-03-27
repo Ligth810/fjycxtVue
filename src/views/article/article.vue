@@ -227,7 +227,7 @@ const handleFileUpload = async (file) => {
     const formData = new FormData();
     formData.append('file', file);
     const response = await uploadFile(formData);
-    addArticleForm.value.coverImg = response.data.data;
+    addArticleForm.value.coverImg = response.data.msg;
     ElMessage.success('封面上传成功');
   } catch (error) {
     console.error('封面上传失败:', error);
@@ -272,11 +272,7 @@ const handleEdit = async (row) => {
 
     const res = await getArticleById(row.id);
     let data = null;
-    if (res.data && res.data.title) {
-      data = res.data;
-    } else if (res.title) {
-      data = res;
-    }
+    data = res.data.data;
     if (data) {
       addArticleForm.value = {
         id: row.id,
@@ -298,11 +294,7 @@ const handleViewDetail = async (id) => {
   try {
     const res = await getArticleById(id);
     let data = null;
-    if (res.data && res.data.title) {
-      data = res.data;
-    } else if (res.title) {
-      data = res;
-    }
+    data = res.data.data;
 
     if (data) {
       articleDetail.value = {
