@@ -37,6 +37,7 @@ const fetchData = async () => {
       getYearSpan()
     ])
 
+    // ✅ 统一取 res.data.data
     dataTotal.value = dataRes.data.data
     provinceTotal.value = provinceRes.data.data[0]
     provinceType.value = provinceRes.data.data[1]
@@ -70,15 +71,17 @@ const resetSearch = () => {
   townList.value = []
 }
 
+// ✅ 获取省份（修复）
 const fetchProvinces = async () => {
   try {
     const res = await getAllProvinces()
-    provinceList.value = res.data
+    provinceList.value = res.data.data || [] // 只取data数组
   } catch (error) {
     console.error('获取省份列表失败:', error)
   }
 }
 
+// ✅ 获取城市（修复）
 const fetchCities = async () => {
   if (!selectedProvince.value) {
     cityList.value = []
@@ -92,7 +95,7 @@ const fetchCities = async () => {
 
   try {
     const res = await getAllCities(selectedProvince.value)
-    cityList.value = res.data ? res.data : res
+    cityList.value = res.data.data || []
     selectedCity.value = ''
     countyList.value = []
     selectedCounty.value = ''
@@ -103,6 +106,7 @@ const fetchCities = async () => {
   }
 }
 
+// ✅ 获取区县（修复）
 const fetchCounties = async () => {
   if (!selectedCity.value) {
     countyList.value = []
@@ -114,7 +118,7 @@ const fetchCounties = async () => {
 
   try {
     const res = await getAllCounties(selectedProvince.value, selectedCity.value)
-    countyList.value = res.data ? res.data : res
+    countyList.value = res.data.data || []
     selectedCounty.value = ''
     townList.value = []
     fetchDisplayData()
@@ -123,6 +127,7 @@ const fetchCounties = async () => {
   }
 }
 
+// ✅ 获取乡镇（修复）
 const fetchTowns = async () => {
   if (!selectedCounty.value) {
     townList.value = []
@@ -132,13 +137,14 @@ const fetchTowns = async () => {
 
   try {
     const res = await getAllTowns(selectedProvince.value, selectedCity.value, selectedCounty.value)
-    townList.value = res.data ? res.data : res
+    townList.value = res.data.data || []
     fetchDisplayData()
   } catch (error) {
     console.error('获取乡镇列表失败:', error)
   }
 }
 
+// ✅ 获取展示列表（修复）
 const fetchDisplayData = async () => {
   try {
     let res
@@ -156,7 +162,7 @@ const fetchDisplayData = async () => {
         res = await getAllTowns(selectedProvince.value, selectedCity.value, selectedCounty.value)
         break
     }
-    displayDataList.value = res.data ? res.data : res
+    displayDataList.value = res.data.data || [] // 只取data
   } catch (error) {
     console.error('获取显示数据失败:', error)
   }
@@ -215,6 +221,7 @@ onMounted(() => {
 })
 </script>
 
+<!-- 下面 template 和 style 完全不变 -->
 <template>
   <div class="data-statistics-container">
     <div class="stat-item">
