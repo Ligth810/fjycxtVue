@@ -255,13 +255,7 @@ const loadJgProvinces = async () => {
   try {
     const res = await getDropdownData('', '', '')
     let data = null
-    if (Array.isArray(res)) {
-      data = res
-    } else if (res.data && Array.isArray(res.data)) {
-      data = res.data
-    } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
-      data = res.data.data
-    }
+    data = res.data.data
     if (data) {
       jgProvinceOptions.value = data
     }
@@ -275,13 +269,7 @@ const loadJgCities = async () => {
   try {
     const res = await getDropdownData(jgProvince.value, '', '')
     let data = null
-    if (Array.isArray(res)) {
-      data = res
-    } else if (res.data && Array.isArray(res.data)) {
-      data = res.data
-    } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
-      data = res.data.data
-    }
+    data = res.data.data
     if (data) {
       jgCityOptions.value = data
     }

@@ -30,17 +30,8 @@ const townOptions = ref([])
 const loadProvinces = async () => {
   try {
     const res = await getDropdownData('', '', '')
-    console.log('获取省份响应:', res)
-
     let data = null
-    if (Array.isArray(res)) {
-      data = res
-    } else if (res.data && Array.isArray(res.data)) {
-      data = res.data
-    } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
-      data = res.data.data
-    }
-
+    data = res.data.data
     if (data) {
       provinceOptions.value = data
     }
@@ -54,17 +45,8 @@ const loadCities = async () => {
 
   try {
     const res = await getDropdownData(searchForm.value.province, '', '')
-    console.log('获取城市响应:', res)
-
     let data = null
-    if (Array.isArray(res)) {
-      data = res
-    } else if (res.data && Array.isArray(res.data)) {
-      data = res.data
-    } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
-      data = res.data.data
-    }
-
+    data = res.data.data
     if (data) {
       cityOptions.value = data
     }
@@ -78,17 +60,8 @@ const loadCounties = async () => {
 
   try {
     const res = await getDropdownData(searchForm.value.province, searchForm.value.city, '')
-    console.log('获取区县响应:', res)
-
     let data = null
-    if (Array.isArray(res)) {
-      data = res
-    } else if (res.data && Array.isArray(res.data)) {
-      data = res.data
-    } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
-      data = res.data.data
-    }
-
+    data = res.data.data
     if (data) {
       countyOptions.value = data
     }
@@ -99,20 +72,10 @@ const loadCounties = async () => {
 
 const loadTowns = async () => {
   if (!searchForm.value.province || !searchForm.value.city || !searchForm.value.county) return
-
   try {
     const res = await getDropdownData(searchForm.value.province, searchForm.value.city, searchForm.value.county)
-    console.log('获取区域响应:', res)
-
     let data = null
-    if (Array.isArray(res)) {
-      data = res
-    } else if (res.data && Array.isArray(res.data)) {
-      data = res.data
-    } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
-      data = res.data.data
-    }
-
+    data = res.data.data
     if (data) {
       townOptions.value = data
     }

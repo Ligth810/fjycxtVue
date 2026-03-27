@@ -1,13 +1,11 @@
 import axios from 'axios' // 导入axios模块
 import { ElMessage } from 'element-plus' // 引入ElMessage
+import router from '../router/index.js' // 导入路由模块
+import { useTokenStore } from '../stores/token.js' // 导入用户的token
 
 //定义一个变量记录公共的前缀
 const baseURL = '/api'
 const instance = axios.create({ baseURL })
-
-import router from '../router/index.js' // 导入路由模块
-import { useTokenStore } from '../stores/token.js' // 导入用户的token
-
 
 // 定义请求拦截器
 instance.interceptors.request.use((config) => {
@@ -33,12 +31,6 @@ instance.interceptors.response.use(
         if (result.config.responseType === 'blob') {
             return result;
         }
-
-        // 登录接口、用户信息接口、日志接口、房价数据接口、区域下拉接口和文章接口特殊处理，不检查code是否为0
-        if (result.config.url.includes('/getDropdownData')) {
-            return result;
-        }
-
         // 判断响应状态码
         if (result.data.code === 0) {
             return result;
@@ -75,5 +67,4 @@ instance.interceptors.response.use(
         return Promise.reject(error);
     }
 )
-
 export default instance;

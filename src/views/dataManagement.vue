@@ -56,17 +56,8 @@ const townOptions = ref([])
 const loadProvinces = async () => {
   try {
     const res = await getDropdownData('', '', '')
-    console.log('获取省份响应:', res)
-
     let data = null
-    if (Array.isArray(res)) {
-      data = res
-    } else if (res.data && Array.isArray(res.data)) {
-      data = res.data
-    } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
-      data = res.data.data
-    }
-
+    data = res.data.data
     if (data) {
       provinceOptions.value = data
     }
@@ -80,17 +71,8 @@ const loadCities = async () => {
 
   try {
     const res = await getDropdownData(searchForm.value.province, '', '')
-    console.log('获取城市响应:', res)
-
     let data = null
-    if (Array.isArray(res)) {
-      data = res
-    } else if (res.data && Array.isArray(res.data)) {
-      data = res.data
-    } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
-      data = res.data.data
-    }
-
+    data = res.data.data
     if (data) {
       cityOptions.value = data
     }
@@ -104,17 +86,8 @@ const loadCounties = async () => {
 
   try {
     const res = await getDropdownData(searchForm.value.province, searchForm.value.city, '')
-    console.log('获取区县响应:', res)
-
     let data = null
-    if (Array.isArray(res)) {
-      data = res
-    } else if (res.data && Array.isArray(res.data)) {
-      data = res.data
-    } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
-      data = res.data.data
-    }
-
+    data = res.data.data
     if (data) {
       countyOptions.value = data
     }
@@ -128,17 +101,8 @@ const loadTowns = async () => {
 
   try {
     const res = await getDropdownData(searchForm.value.province, searchForm.value.city, searchForm.value.county)
-    console.log('获取区域响应:', res)
-
     let data = null
-    if (Array.isArray(res)) {
-      data = res
-    } else if (res.data && Array.isArray(res.data)) {
-      data = res.data
-    } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
-      data = res.data.data
-    }
-
+    data = res.data.data
     if (data) {
       townOptions.value = data
     }
@@ -242,8 +206,6 @@ const handleReset = () => {
 const loadAddProvinces = async () => {
   try {
     const res = await getDropdownData('', '', '')
-    console.log('获取添加省份响应:', res)
-
     let data = null
     data = res.data.data
     if (data) {
@@ -259,11 +221,8 @@ const loadAddCities = async () => {
 
   try {
     const res = await getDropdownData(addForm.value.province, '', '')
-    console.log('获取添加城市响应:', res)
-
     let data = null
     data = res.data.data
-
     if (data) {
       addCityOptions.value = data
     }
@@ -277,8 +236,6 @@ const loadAddCounties = async () => {
 
   try {
     const res = await getDropdownData(addForm.value.province, addForm.value.city, '')
-    console.log('获取添加区县响应:', res)
-
     let data = null
     data = res.data.data
     if (data) {
@@ -294,8 +251,6 @@ const loadAddTowns = async () => {
 
   try {
     const res = await getDropdownData(addForm.value.province, addForm.value.city, addForm.value.county)
-    console.log('获取添加区域响应:', res)
-
     let data = null
     data = res.data.data
     if (data) {

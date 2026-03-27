@@ -78,14 +78,7 @@ const loadProvinces = async () => {
   try {
     const res = await getDropdownData('', '', '')
     let data = null
-    if (Array.isArray(res)) {
-      data = res
-    } else if (res.data && Array.isArray(res.data)) {
-      data = res.data
-    } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
-      data = res.data.data
-    }
-
+    data = res.data.data
     if (data) {
       provinceOptions.value = data
     }
@@ -100,14 +93,7 @@ const loadCities = async () => {
   try {
     const res = await getDropdownData(predictForm.value.province, '', '')
     let data = null
-    if (Array.isArray(res)) {
-      data = res
-    } else if (res.data && Array.isArray(res.data)) {
-      data = res.data
-    } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
-      data = res.data.data
-    }
-
+    data = res.data.data
     if (data) {
       cityOptions.value = data
     }
@@ -122,14 +108,7 @@ const loadCounties = async () => {
   try {
     const res = await getDropdownData(predictForm.value.province, predictForm.value.city, '')
     let data = null
-    if (Array.isArray(res)) {
-      data = res
-    } else if (res.data && Array.isArray(res.data)) {
-      data = res.data
-    } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
-      data = res.data.data
-    }
-
+    data = res.data.data
     if (data) {
       countyOptions.value = data
     }
@@ -144,14 +123,7 @@ const loadTowns = async () => {
   try {
     const res = await getDropdownData(predictForm.value.province, predictForm.value.city, predictForm.value.county)
     let data = null
-    if (Array.isArray(res)) {
-      data = res
-    } else if (res.data && Array.isArray(res.data)) {
-      data = res.data
-    } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
-      data = res.data.data
-    }
-
+    data = res.data.data
     if (data) {
       townOptions.value = data
     }
