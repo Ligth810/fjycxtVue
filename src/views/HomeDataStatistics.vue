@@ -46,12 +46,7 @@ const fetchData = async () => {
     countyType.value = countyRes.data ? countyRes.data[1] : countyRes[1]
     townTotal.value = townRes.data ? townRes.data[0] : townRes[0]
     townType.value = townRes.data ? townRes.data[1] : townRes[1]
-
-    if (yearRes.data) {
-      yearSpanData.value = yearRes.data
-    } else {
-      yearSpanData.value = yearRes
-    }
+    yearSpanData.value = yearRes.data.data
   } catch (error) {
     console.error('获取统计数据失败:', error)
   }

@@ -42,11 +42,11 @@ instance.interceptors.response.use(
             result.config.url.includes('/deleteFj') || result.config.url.includes('/article/') ||
             result.config.url.includes('/getAllYears') || result.config.url.includes('/getAllMonths') ||
             result.config.url.includes('/getMostHeightFjArea') ||
-            result.config.url.includes('/getArticleTotalPageList') || result.config.url.includes('/getArticleById') ||
+            result.config.url.includes('/getArticleById') ||
             result.config.url.includes('/getPredictCount') || result.config.url.includes('/getMostPopularArea') ||
             result.config.url.includes('/getDataTotal') || result.config.url.includes('/getProvinceTotal') ||
             result.config.url.includes('/getCityTotal') || result.config.url.includes('/getCountyTotal') ||
-            result.config.url.includes('/getTownTotal') || result.config.url.includes('/getYearSpan') ||
+            result.config.url.includes('/getTownTotal') ||
             result.config.url.includes('/getAllProvinces') || result.config.url.includes('/getAllCities') ||
             result.config.url.includes('/getAllCounties') || result.config.url.includes('/getAllTowns') ||
             result.config.url.includes('/getJgqjzb') || result.config.url.includes('/batchSaveCrawlerData')) {
@@ -57,6 +57,8 @@ instance.interceptors.response.use(
         if (result.data.code === 0) {
             return result;
         }
+        // 提示错误信息
+        ElMessage.error(result.data.msg ?result.data.msg:'服务器异常')
         // 返回一个错误的promise
         return Promise.reject(result.data);
     },

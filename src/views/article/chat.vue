@@ -35,13 +35,8 @@ const fetchDataList = async () => {
 
     console.log('获取文章列表响应:', res)
 
-    if (res.data && res.data.records) {
-      dataList.value = res.data.records
-      total.value = res.data.total || 0
-    } else if (res.records) {
-      dataList.value = res.records
-      total.value = res.total || 0
-    }
+    dataList.value = res.data.data.records
+    total.value = res.data.data.total || 0
   } catch (error) {
     console.error('获取文章列表失败:', error)
     ElMessage.error('获取文章列表失败')

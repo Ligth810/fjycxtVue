@@ -474,11 +474,7 @@ const fetchArticleList = async () => {
     })
     console.log('获取文章列表响应:', res)
 
-    if (res.data && res.data.records) {
-      articleList.value = res.data.records
-    } else if (res.records) {
-      articleList.value = res.records
-    }
+    articleList.value = res.data.data.records
   } catch (error) {
     console.error('获取文章列表失败:', error)
   }
