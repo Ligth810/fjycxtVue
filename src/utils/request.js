@@ -35,8 +35,7 @@ instance.interceptors.response.use(
         }
 
         // 登录接口、用户信息接口、日志接口、房价数据接口、区域下拉接口和文章接口特殊处理，不检查code是否为0
-        if (result.config.url.includes('/getLogPageList') || result.config.url.includes('/getDropdownData') ||
-            result.config.url.includes('/getAllYears') || result.config.url.includes('/getAllMonths')) {
+        if (result.config.url.includes('/getDropdownData')) {
             return result;
         }
 

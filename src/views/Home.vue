@@ -532,8 +532,6 @@ const getAuthorName = (name) => {
 const handleViewArticleDetail = async (id) => {
   try {
     const res = await getArticleById(id)
-    console.log('获取文章详情响应:', res)
-
     let data = null
     data = res.data.data
 

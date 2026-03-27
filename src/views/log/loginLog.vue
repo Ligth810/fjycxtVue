@@ -20,17 +20,8 @@ const fetchLogList = async () => {
       pageSize: pageSize.value
     })
 
-    console.log('完整响应:', res)
-    console.log('res.data:', res.data)
-
     let data = null
-    if (res.data && res.data.records) {
-      data = res.data
-    } else if (res.data && res.data.data && res.data.data.records) {
-      data = res.data.data
-    } else if (res.records) {
-      data = res
-    }
+    data = res.data.data
 
     if (data && data.records) {
       logList.value = data.records
@@ -40,7 +31,6 @@ const fetchLogList = async () => {
       total.value = 0
     }
   } catch (error) {
-    console.error('获取日志错误:', error)
     ElMessage.error('获取日志列表失败')
   } finally {
     loading.value = false
