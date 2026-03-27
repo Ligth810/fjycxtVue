@@ -308,30 +308,31 @@ const handleExportData = async () => {
       county: searchForm.value.county,
       town: searchForm.value.town
     }
-
     if (searchForm.value.startTime) {
       reqData.startTime = searchForm.value.startTime
     }
     if (searchForm.value.endTime) {
       reqData.endTime = searchForm.value.endTime
     }
-
     const res = await exportFjList(reqData)
-    
     // 处理下载
     const blob = new Blob([res.data], { type: 'text/csv;charset=utf-8' })
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    // 使用查询的地区信息命名文件
-    const areaName = [searchForm.value.province, searchForm.value.city, searchForm.value.county, searchForm.value.town].filter(Boolean).join('-')
-    link.download = `房价数据${areaName ? '-' + areaName : ''}.csv`
+    // 解析后端返回的文件名
+    const contentDisposition = res.headers['content-disposition']
+    let filename = '房价数据.csv'
+    if (contentDisposition) {
+      // 匹配 filename*=utf-8'' 格式
+      const utf8FilenameMatch = contentDisposition.match(/filename\*=utf-8''([^;]+)/)
+      filename = decodeURIComponent(utf8FilenameMatch[1])
+    }
+    link.download = filename
     link.click()
     window.URL.revokeObjectURL(url)
-    
     ElMessage.success('导出成功')
   } catch (error) {
-    console.error('导出数据失败:', error)
     ElMessage.error('导出数据失败')
   }
 }
