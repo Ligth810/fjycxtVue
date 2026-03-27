@@ -50,15 +50,7 @@ const fetchData = async () => {
 const fetchOptions = async (apiCall, defaultOptions = []) => {
   try {
     const res = await apiCall()
-    console.log('响应数据:', res)
-    // 处理不同的响应格式
-    if (res.data && Array.isArray(res.data)) {
-      return res.data
-    } else if (Array.isArray(res)) {
-      return res
-    } else {
-      return []
-    }
+    return res.data.data
   } catch (error) {
     console.error('获取数据失败:', error)
     return defaultOptions
