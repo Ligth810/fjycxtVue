@@ -399,45 +399,47 @@ const initJgqjzbChart = () => {
     myChart.setOption(option, true)
   } else {
     const option = {
-      tooltip: {
-        trigger: 'item',
-        formatter: '{b}: {c}%'
-      },
-      legend: {
-        orient: 'vertical',
-        left: 'left',
-        top: 'center'
-      },
-      series: [
-        {
-          name: '占比',
-          type: 'pie',
-          radius: ['40%', '70%'],
-          center: ['60%', '50%'],
-          avoidLabelOverlap: false,
-          itemStyle: {
-            borderRadius: 10,
-            borderColor: '#fff',
-            borderWidth: 2
-          },
-          label: {
-            show: true,
-            formatter: '{b}: {c}%'
-          },
-          emphasis: {
+        tooltip: {
+          trigger: 'item',
+          formatter: '{b}: {c}%'
+        },
+        legend: {
+          orient: 'vertical',
+          right: 'right',
+          top: 'center',
+          itemGap: 15
+        },
+        series: [
+          {
+            name: '占比',
+            type: 'pie',
+            radius: ['35%', '65%'],
+            center: ['45%', '50%'],
+            avoidLabelOverlap: true,
+            itemStyle: {
+              borderRadius: 10,
+              borderColor: '#fff',
+              borderWidth: 2
+            },
             label: {
               show: true,
-              fontSize: 16,
-              fontWeight: 'bold'
-            }
-          },
-          data: jgqjzbData.value.map(item => ({
-            value: item.ratio,
-            name: item.priceRange
-          }))
-        }
-      ]
-    }
+              formatter: '{b}: {c}%',
+              distance: 20
+            },
+            emphasis: {
+              label: {
+                show: true,
+                fontSize: 16,
+                fontWeight: 'bold'
+              }
+            },
+            data: jgqjzbData.value.map(item => ({
+              value: item.ratio,
+              name: item.priceRange
+            }))
+          }
+        ]
+      }
     myChart.setOption(option, true)
   }
 
