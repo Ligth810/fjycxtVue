@@ -193,11 +193,7 @@ const fetchDataList = async () => {
     console.log('获取历史房价数据响应:', res)
 
     let data = null
-    if (res.data && res.data.records) {
-      data = res.data
-    } else if (res.records) {
-      data = res
-    }
+    data = res.data.data
 
     if (data && data.records) {
       dataList.value = data.records

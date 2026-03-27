@@ -53,12 +53,7 @@ const fetchUserInfo = async () => {
     const res = await getUserInfo()
     console.log('获取用户信息响应:', res)
     // 检查响应结构
-    if (res.data && res.data.code === 0) {
-      userInfo.value = res.data.data
-    } else {
-      // 直接使用res.data作为用户信息
-      userInfo.value = res.data
-    }
+    userInfo.value = res.data.data
     // 保存原始信息用于取消编辑
     originalUserInfo.value = JSON.parse(JSON.stringify(userInfo.value))
   } catch (error) {

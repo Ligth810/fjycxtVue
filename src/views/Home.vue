@@ -342,13 +342,7 @@ const fetchJgqjzbData = async () => {
     const res = await getJgqjzb(requestData)
     let data = null
     console.log('价格区间占比响应数据:', res)
-    if (Array.isArray(res)) {
-      data = res
-    } else if (res.data && Array.isArray(res.data)) {
-      data = res.data
-    } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
-      data = res.data.data
-    }
+    data = res.data.data
     console.log('处理后的价格区间占比数据:', data)
     if (data) {
       jgqjzbData.value = data

@@ -200,13 +200,7 @@ const fetchDataList = async () => {
     console.log('获取房价数据响应:', res)
 
     let data = null
-    if (res.data && res.data.records) {
-      data = res.data
-    } else if (res.data && res.data.data && res.data.data.records) {
-      data = res.data.data
-    } else if (res.records) {
-      data = res
-    }
+    data = res.data.data
 
     if (data && data.records) {
       dataList.value = data.records
@@ -251,14 +245,7 @@ const loadAddProvinces = async () => {
     console.log('获取添加省份响应:', res)
 
     let data = null
-    if (Array.isArray(res)) {
-      data = res
-    } else if (res.data && Array.isArray(res.data)) {
-      data = res.data
-    } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
-      data = res.data.data
-    }
-
+    data = res.data.data
     if (data) {
       addProvinceOptions.value = data
     }
@@ -275,13 +262,7 @@ const loadAddCities = async () => {
     console.log('获取添加城市响应:', res)
 
     let data = null
-    if (Array.isArray(res)) {
-      data = res
-    } else if (res.data && Array.isArray(res.data)) {
-      data = res.data
-    } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
-      data = res.data.data
-    }
+    data = res.data.data
 
     if (data) {
       addCityOptions.value = data
@@ -299,14 +280,7 @@ const loadAddCounties = async () => {
     console.log('获取添加区县响应:', res)
 
     let data = null
-    if (Array.isArray(res)) {
-      data = res
-    } else if (res.data && Array.isArray(res.data)) {
-      data = res.data
-    } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
-      data = res.data.data
-    }
-
+    data = res.data.data
     if (data) {
       addCountyOptions.value = data
     }
@@ -323,14 +297,7 @@ const loadAddTowns = async () => {
     console.log('获取添加区域响应:', res)
 
     let data = null
-    if (Array.isArray(res)) {
-      data = res
-    } else if (res.data && Array.isArray(res.data)) {
-      data = res.data
-    } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
-      data = res.data.data
-    }
-
+    data = res.data.data
     if (data) {
       addTownOptions.value = data
     }
@@ -423,8 +390,6 @@ const handleAddSubmit = async () => {
       fetchDataList()
     } else if (res.data && res.data.msg) {
       ElMessage.error(res.data.msg)
-    } else if (res.msg) {
-      ElMessage.error(res.msg)
     } else {
       ElMessage.error('添加失败')
     }
@@ -464,11 +429,7 @@ const handleEdit = async (row) => {
     console.log('获取详情响应:', res)
 
     let data = null
-    if (res.data && res.data.id) {
-      data = res.data
-    } else if (res.id) {
-      data = res
-    }
+    data = res.data.data
 
     if (data) {
       editForm.value = {
@@ -515,8 +476,6 @@ const handleEditSubmit = async () => {
       fetchDataList()
     } else if (res.data && res.data.msg) {
       ElMessage.error(res.data.msg)
-    } else if (res.msg) {
-      ElMessage.error(res.msg)
     } else {
       ElMessage.error('修改失败')
     }

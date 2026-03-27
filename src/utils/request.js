@@ -35,11 +35,8 @@ instance.interceptors.response.use(
         }
 
         // 登录接口、用户信息接口、日志接口、房价数据接口、区域下拉接口和文章接口特殊处理，不检查code是否为0
-        if (result.config.url.includes('/login') || result.config.url.includes('/getUserInfo') ||
-            result.config.url.includes('/getLogPageList') || result.config.url.includes('/getFjPageList') ||
-            result.config.url.includes('/getDropdownData') || result.config.url.includes('/addFj') ||
-            result.config.url.includes('/getFj') || result.config.url.includes('/updateFj') ||
-            result.config.url.includes('/deleteFj') || result.config.url.includes('/article/') ||
+        if (result.config.url.includes('/getLogPageList') || result.config.url.includes('/getFjPageList') ||
+            result.config.url.includes('/getDropdownData') ||
             result.config.url.includes('/getAllYears') || result.config.url.includes('/getAllMonths') ||
             result.config.url.includes('/getMostHeightFjArea') ||
             result.config.url.includes('/getArticleById') ||
@@ -48,8 +45,7 @@ instance.interceptors.response.use(
             result.config.url.includes('/getCityTotal') || result.config.url.includes('/getCountyTotal') ||
             result.config.url.includes('/getTownTotal') ||
             result.config.url.includes('/getAllProvinces') || result.config.url.includes('/getAllCities') ||
-            result.config.url.includes('/getAllCounties') || result.config.url.includes('/getAllTowns') ||
-            result.config.url.includes('/getJgqjzb') || result.config.url.includes('/batchSaveCrawlerData')) {
+            result.config.url.includes('/getAllCounties') || result.config.url.includes('/getAllTowns')) {
             return result;
         }
 

@@ -158,8 +158,8 @@ const fetchArticleList = async () => {
     }
 
     const response = await getArticleUserPageList(params);
-    articleList.value = response.data.records || [];
-    pagination.value.total = response.data.total || 0;
+    articleList.value = response.data.data.records || [];
+    pagination.value.total = response.data.data.total || 0;
   } catch (error) {
     console.error('获取文章列表失败:', error);
     ElMessage.error('获取文章列表失败');
