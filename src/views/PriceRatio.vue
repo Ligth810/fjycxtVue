@@ -388,6 +388,16 @@ const initMostChangeRateChart = () => {
         return `${params.name}<br/>涨幅: ${params.value}%`
       }
     },
+    toolbox: {
+      feature: {
+        saveAsImage: {
+          title: '下载图片',
+          type: 'png',
+          name: '涨幅最高的地区'
+        }
+      },
+      right: 10,
+    },
     grid: {
       left: '5%',
       right: '5%',
@@ -471,6 +481,16 @@ const initLowChangeRateChart = () => {
       formatter: function(params) {
         return `${params.name}<br/>跌幅: ${params.value}%`
       }
+    },
+    toolbox: {
+      feature: {
+        saveAsImage: {
+          title: '下载图片',
+          type: 'png',
+          name: '跌幅最高的地区'
+        }
+      },
+      right: 10,
     },
     grid: {
       left: '5%',
