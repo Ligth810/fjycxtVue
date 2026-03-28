@@ -391,17 +391,17 @@ window.initMap = () => {
 
       // 处理城市：去掉末尾的"市"字
       let city = position.city
-      if (city.endsWith('市')) {
+      if (city && city.length > 1) {
         city = city.slice(0, -1)
       }
       searchForm.value.city = city
 
       // 处理区县：去掉末尾的"区"或"县"字
       let district = position.district
-      if (district.endsWith('区') || district.endsWith('县')) {
+      if (district && district.length > 1) {
         district = district.slice(0, -1)
       }
-      searchForm.value.district = district
+      searchForm.value.county = district
       
       // 区域默认选全部（这里需要根据实际情况处理）
       searchForm.value.town = '全部'
