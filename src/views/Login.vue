@@ -150,17 +150,6 @@ const handlePasswordLogin = async () => {
       refreshCaptcha()
     }
   } catch (error) {
-    // 判断是表单验证错误还是登录错误
-    if (error.message && error.message.includes('validate')) {
-      // 这是表单验证错误，ElMessage 已经自动显示，不需要额外提示
-      console.log('表单验证失败:', error)
-    } else if (error.response) {
-      // HTTP 错误（如 500 等）
-      ElMessage.error(error.response?.data?.msg || '服务器错误，请稍后重试')
-    } else {
-      // 网络错误或其他错误
-      ElMessage.error(error.message || '登录失败，请稍后重试')
-    }
     // 登录失败后刷新验证码
     refreshCaptcha()
   } finally {
@@ -225,11 +214,6 @@ const onSlideFail = () => {
   resetSlideVerify()
 }
 
-// 滑动验证刷新回调
-const onSlideRefresh = () => {
-  ElMessage.info('验证码已刷新')
-}
-
 // 重置滑动验证码
 const resetSlideVerify = () => {
   if (slideVerifyRef.value) {
@@ -273,7 +257,6 @@ const handlePhoneLogin = async () => {
       ElMessage.error(result.msg || '登录失败')
     }
   } catch (error) {
-    console.error('登录失败:', error)
     ElMessage.error(error.response?.data?.msg || '登录失败，请检查手机号和验证码')
   } finally {
     loading.value = false
@@ -402,7 +385,7 @@ onUnmounted(() => {
   <el-dialog v-model="slideVerifyVisible" title="滑动验证" width="400px" :close-on-click-modal="false"
     :close-on-press-escape="false">
     <div style="display: flex; justify-content: center;">
-      <Vue3SlideVerify ref="slideVerifyRef" @success="onSlideSuccess" @fail="onSlideFail" @refresh="onSlideRefresh" />
+      <Vue3SlideVerify ref="slideVerifyRef" @success="onSlideSuccess" @fail="onSlideFail" />
     </div>
   </el-dialog>
 </template>

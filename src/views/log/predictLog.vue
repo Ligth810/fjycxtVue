@@ -19,10 +19,8 @@ const fetchLogList = async () => {
       pageNum: pageNum.value,
       pageSize: pageSize.value
     })
-
     let data = null
     data = res.data.data
-
     if (data && data.records) {
       logList.value = data.records
       total.value = data.total
@@ -57,7 +55,6 @@ onMounted(() => {
   fetchLogList()
 })
 </script>
-
 <template>
   <el-card>
     <template #header>
@@ -65,25 +62,21 @@ onMounted(() => {
         <span>预测日志</span>
       </div>
     </template>
-
     <div class="search-container">
       <el-input v-model="keyword" placeholder="请输入关键字搜索" style="width: 300px" clearable @keyup.enter="handleSearch" />
       <el-button type="primary" @click="handleSearch" style="margin-left: 10px">搜索</el-button>
     </div>
-
     <el-table :data="logList" v-loading="loading" style="margin-top: 20px" stripe border>
       <el-table-column prop="time" label="时间" width="200" />
       <el-table-column prop="username" label="用户名" width="150" />
       <el-table-column prop="userTypeName" label="用户类型名称" width="150" />
       <el-table-column prop="event" label="事件" />
     </el-table>
-
     <el-pagination v-model:current-page="pageNum" v-model:page-size="pageSize" :page-sizes="[10, 20, 50, 100]"
       :total="total" layout="total, sizes, prev, pager, next, jumper" @size-change="handleSizeChange"
       @current-change="handlePageChange" style="margin-top: 20px; justify-content: flex-end;" />
   </el-card>
 </template>
-
 <style scoped>
 
 
