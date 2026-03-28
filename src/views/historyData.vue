@@ -57,30 +57,21 @@ const loadCities = async () => {
 
 const loadCounties = async () => {
   if (!searchForm.value.province || !searchForm.value.city) return
-
-  try {
-    const res = await getDropdownData(searchForm.value.province, searchForm.value.city, '')
-    let data = null
-    data = res.data.data
-    if (data) {
-      countyOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取区县列表失败:', error)
+  const res = await getDropdownData(searchForm.value.province, searchForm.value.city, '')
+  let data = null
+  data = res.data.data
+  if (data) {
+    countyOptions.value = data
   }
 }
 
 const loadTowns = async () => {
   if (!searchForm.value.province || !searchForm.value.city || !searchForm.value.county) return
-  try {
-    const res = await getDropdownData(searchForm.value.province, searchForm.value.city, searchForm.value.county)
-    let data = null
-    data = res.data.data
-    if (data) {
-      townOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取区域列表失败:', error)
+  const res = await getDropdownData(searchForm.value.province, searchForm.value.city, searchForm.value.county)
+  let data = null
+  data = res.data.data
+  if (data) {
+    townOptions.value = data
   }
 }
 
@@ -151,13 +142,9 @@ const fetchDataList = async () => {
     if (searchForm.value.endTime) {
       reqData.endTime = searchForm.value.endTime
     }
-
     const res = await getFjPageList(reqData)
-    console.log('获取历史房价数据响应:', res)
-
     let data = null
     data = res.data.data
-
     if (data && data.records) {
       dataList.value = data.records
       total.value = data.total
@@ -166,7 +153,6 @@ const fetchDataList = async () => {
       total.value = 0
     }
   } catch (error) {
-    console.error('获取历史房价数据错误:', error)
     ElMessage.error('获取历史房价数据失败')
   } finally {
     loading.value = false
@@ -174,7 +160,6 @@ const fetchDataList = async () => {
 }
 
 const handleSearch = () => {
-  console.log('搜索条件:', searchForm.value)
   pageNum.value = 1
   fetchDataList()
 }
@@ -354,7 +339,7 @@ const initChart = () => {
 }
 // 定位功能
 const loadMap = () => {
-  const key = 'C3HBZ-RWULA-HVSKE-C5ZP7-5D72T-LOBGX'
+  const key = 'JXXBZ-AGOC3-4OK3J-RMWNP-3ZSPH-26BS4'
   const url = `https://apis.map.qq.com/tools/geolocation/min?key=${key}&referer=location&callback=initMap`
   const jsapi = document.createElement('script')
   jsapi.charset = 'utf-8'
@@ -363,22 +348,19 @@ const loadMap = () => {
 }
 
 window.initMap = () => {
-  const key = 'C3HBZ-RWULA-HVSKE-C5ZP7-5D72T-LOBGX'
+  const key = 'JXXBZ-AGOC3-4OK3J-RMWNP-3ZSPH-26BS4'
   const geolocation = new window.qq.maps.Geolocation(key)
-  
   geolocation.getLocation(
     (position) => {
       // 定位成功，显示位置信息
       const locationInfo = `
         经度: ${position.lng}
         纬度: ${position.lat}
-        省:${position.province}
+        省: ${position.province}
         城市: ${position.city}
         区县: ${position.district}
       `
       ElMessage.success(`定位成功！\n${locationInfo}`)
-      console.log('定位结果:', position)
-      
       // 自动填入搜索表单
       // 处理省份
       let province = position.province
@@ -402,10 +384,8 @@ window.initMap = () => {
         district = district.slice(0, -1)
       }
       searchForm.value.county = district
-      
       // 区域默认选全部（这里需要根据实际情况处理）
       searchForm.value.town = '全部'
-      
       // 自动执行搜索
       handleSearch()
     },
@@ -522,7 +502,6 @@ onMounted(() => {
 </template>
 
 <style scoped>
-
 .card-header {
   font-size: 18px;
   font-weight: bold;
