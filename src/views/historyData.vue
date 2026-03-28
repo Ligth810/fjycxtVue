@@ -232,13 +232,7 @@ const handleDrawChart = async () => {
     const res = await getFjPageList(reqData)
 
     let data = null
-    if (res.data && res.data.records) {
-      data = res.data.records
-    } else if (res.records) {
-      data = res.records
-    } else {
-      data = []
-    }
+    data = res.data.data.records
 
     if (data.length === 0) {
       ElMessage.warning('暂无数据可绘制')
@@ -258,7 +252,6 @@ const handleDrawChart = async () => {
     initChart()
 
   } catch (error) {
-    console.error('获取图表数据失败:', error)
     ElMessage.error('获取图表数据失败')
   }
 }
@@ -395,22 +388,20 @@ window.initMap = () => {
         province = '广东'
       }
       searchForm.value.province = province
-      
-      // 处理城市
+
+      // 处理城市：去掉末尾的"市"字
       let city = position.city
-      if (city.includes('玉林市')) {
-        city = '玉林'
+      if (city.endsWith('市')) {
+        city = city.slice(0, -1)
       }
       searchForm.value.city = city
-      
-      // 处理区县
+
+      // 处理区县：去掉末尾的"区"或"县"字
       let district = position.district
-      if (district.includes('玉州区')) {
-        district = '玉州'
-      } else if (district.includes('博白县')) {
-        district = '博白'
+      if (district.endsWith('区') || district.endsWith('县')) {
+        district = district.slice(0, -1)
       }
-      searchForm.value.county = district
+      searchForm.value.district = district
       
       // 区域默认选全部（这里需要根据实际情况处理）
       searchForm.value.town = '全部'
