@@ -137,10 +137,10 @@ const handlePasswordLogin = async () => {
       // 登录成功
       tokenStore.setToken(result.data)  // result.data 就是 token 字符串
       ElMessage.success(result.msg || "登录成功")
-      // 确保路由跳转前状态已更新
-      setTimeout(() => {
+      // 确保路由跳转前状态已更新，使用 nextTick 确保 DOM 更新后再跳转
+      nextTick(() => {
         router.push('/home')
-      }, 100)
+      })
       // 清空表单
       passwordFormData.value = { username: '', password: '', captcha: '', captchaKey: '' }
     } else {
@@ -247,10 +247,10 @@ const handlePhoneLogin = async () => {
     if (result.code === 0) {
       tokenStore.setToken(result.data)  // result.data 就是 token
       ElMessage.success(result.msg || "登录成功")
-      // 确保路由跳转前状态已更新
-      setTimeout(() => {
+      // 确保路由跳转前状态已更新，使用 nextTick 确保 DOM 更新后再跳转
+      nextTick(() => {
         router.push('/home')
-      }, 100)
+      })
       // 清空表单
       phoneFormData.value = { phone: '', code: '' }
     } else {

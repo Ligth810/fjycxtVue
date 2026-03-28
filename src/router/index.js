@@ -221,9 +221,11 @@ router.beforeEach((to, from, next) => {
 
   // 检查是否需要登录权限
   const tokenStore = useTokenStore()
-  if (to.meta.requiresAuth && !tokenStore.token) {
+  // 同时检查 tokenStore 和 localStorage 中的 token，确保能及时检测到登录状态
+  const hasToken = tokenStore.token || localStorage.getItem('token')
+  if (to.meta.requiresAuth && !hasToken) {
     next('/login')
-  } else if (to.path === '/login' && tokenStore.token) {
+  } else if (to.path === '/login' && hasToken) {
     // 如果已登录，访问登录页则重定向到首页
     next('/home')
   } else {
