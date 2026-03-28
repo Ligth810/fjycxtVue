@@ -20,6 +20,7 @@ const communication = () => import('../views/article/Chat.vue')
 const articleManagement = () => import('../views/article/Article.vue')
 const systemManagement = () => import('../views/System.vue')
 const crawler = () => import('../views/Crawler.vue')
+const priceRatio = () => import('../views/PriceRatio.vue')
 
 // 路由配置
 const routes = [
@@ -184,6 +185,15 @@ const routes = [
         component: crawler,
         meta: {
           title: '数据爬虫',
+          requiresAuth: true
+        }
+      },
+      {
+        path: 'PriceRatio',
+        name: 'PriceRatio',
+        component: priceRatio,
+        meta: {
+          title: '环比可视化',
           requiresAuth: true
         }
       }

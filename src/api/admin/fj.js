@@ -60,3 +60,23 @@ export const exportFjList = (data) => {
     responseType: 'blob'
   })
 }
+
+// 获取涨幅最高的地区
+export const getMostChangeRateArea = (year, month) => {
+  return instance.post('/fj/getMostChangeRateArea', null, {
+    params: {
+      year,
+      month
+    }
+  })
+}
+
+// 获取跌幅最高的地区
+export const getLowChangeRateTown = (year, month) => {
+  return instance.post('/fj/getLowChangeRateTown', null, {
+    params: {
+      year,
+      month
+    }
+  })
+}
