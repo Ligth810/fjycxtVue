@@ -332,7 +332,7 @@ const renderChart = () => {
       data: xAxisData,
       axisLabel: {
         interval: 0,
-        rotate: 45,
+        rotate: 0,
         fontSize: 12
       }
     },
@@ -537,7 +537,7 @@ onMounted(() => {
     </div>
 
     <div style="margin-top: 20px;">
-      <div ref="chartRef" style="width: 100%; height: 400px;"></div>
+      <div ref="chartRef" style="width: 100%; height: 500px;"></div>
     </div>
   </el-card>
 </template>
