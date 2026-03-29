@@ -127,16 +127,16 @@ const handleCommand = (command) => {
                         </el-icon>历史数据
                     </el-menu-item>
 
-                    <el-menu-item index="/PriceRatio">
-                        <el-icon>
-                            <DataLine />
-                        </el-icon>环比可视化
-                    </el-menu-item>
-
                     <el-menu-item index="/PriceCompare">
                         <el-icon>
                             <DataLine />
                         </el-icon>房价对比
+                    </el-menu-item>
+
+                    <el-menu-item index="/PriceRatio">
+                        <el-icon>
+                            <DataLine />
+                        </el-icon>环比可视化
                     </el-menu-item>
 
                     <el-menu-item index="/articleManagement">
