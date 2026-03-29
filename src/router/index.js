@@ -21,6 +21,7 @@ const articleManagement = () => import('../views/article/Article.vue')
 const systemManagement = () => import('../views/System.vue')
 const crawler = () => import('../views/Crawler.vue')
 const priceRatio = () => import('../views/PriceRatio.vue')
+const priceCompare = () => import('../views/PriceCompare.vue')
 
 // 路由配置
 const routes = [
@@ -194,6 +195,15 @@ const routes = [
         component: priceRatio,
         meta: {
           title: '环比可视化',
+          requiresAuth: true
+        }
+      },
+      {
+        path: 'PriceCompare',
+        name: 'PriceCompare',
+        component: priceCompare,
+        meta: {
+          title: '房价对比',
           requiresAuth: true
         }
       }

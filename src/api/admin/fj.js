@@ -80,3 +80,8 @@ export const getLowChangeRateTown = (year, month) => {
     }
   })
 }
+
+// 获取某一月房价
+export const getFjdb = (data) => {
+  return instance.post('/fj/getFjdb', data)
+}
