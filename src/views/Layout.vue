@@ -1,5 +1,5 @@
 <script setup>
-import { List, UserFilled, HomeFilled, Avatar, Crop, EditPen, SwitchButton, Plus, InfoFilled, ChatLineRound, DataLine, TrendCharts, Document, Setting, Clock, User } from '@element-plus/icons-vue'
+import { List, UserFilled, HomeFilled, Avatar, Crop, EditPen, SwitchButton, Plus, InfoFilled, ChatLineRound, DataLine, TrendCharts, Document, Setting, Clock, User, Delete } from '@element-plus/icons-vue'
 import { useUserInfoStore } from "@/stores/userinfo.js"; // 引入userInfo的pinia
 import { useTokenStore } from "@/stores/token.js"; // 引入token的pinia
 import router from '@/router';
@@ -156,6 +156,29 @@ const handleCommand = (command) => {
                             <Setting />
                         </el-icon>系统管理
                     </el-menu-item>
+
+                    <el-sub-menu index="recycle" v-if="userInfo.info.userTypeDm == 3">
+                        <template #title>
+                            <el-icon>
+                                <Delete />
+                            </el-icon>
+                            <span style="font-size: larger;font-family: '宋体', 'SimSun', serif;">回收站</span>
+                        </template>
+                        <div class="sub-menu-div">
+                            <el-menu-item index="/userRecycle">
+                                <el-icon>
+                                    <UserFilled />
+                                </el-icon>
+                                用户数据回收
+                            </el-menu-item>
+                            <el-menu-item index="/housePriceRecycle">
+                                <el-icon>
+                                    <DataLine />
+                                </el-icon>
+                                房价数据回收
+                            </el-menu-item>
+                        </div>
+                    </el-sub-menu>
 
                     <el-menu-item index="/housePriceDataManagement" v-if="userInfo.info.userTypeDm == 3">
                         <el-icon>

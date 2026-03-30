@@ -67,3 +67,21 @@ export const cancelDisableUser = (id) => {
     }
   })
 }
+
+// 超级管理员彻底删除用户
+export const deleteUserByAdmin = (id) => {
+  return instance.post('/admin/deleteUserByAdmin', null, {
+    params: {
+      id
+    }
+  })
+}
+
+// 超级管理员恢复用户
+export const recoverUserByAdmin = (id) => {
+  return instance.post('/admin/recoverUserByAdmin', null, {
+    params: {
+      id
+    }
+  })
+}

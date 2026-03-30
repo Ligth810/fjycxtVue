@@ -22,6 +22,7 @@ const systemManagement = () => import('../views/System.vue')
 const crawler = () => import('../views/Crawler.vue')
 const priceRatio = () => import('../views/PriceRatio.vue')
 const priceCompare = () => import('../views/PriceCompare.vue')
+const userRecycle = () => import('../views/recycle/UserRecycle.vue')
 
 // 路由配置
 const routes = [
@@ -204,6 +205,15 @@ const routes = [
         component: priceCompare,
         meta: {
           title: '房价对比',
+          requiresAuth: true
+        }
+      },
+      {
+        path: 'userRecycle',
+        name: 'UserRecycle',
+        component: userRecycle,
+        meta: {
+          title: '用户数据回收',
           requiresAuth: true
         }
       }

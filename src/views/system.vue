@@ -111,7 +111,6 @@ const handleSizeChange = (val) => {
 
 // 切换用户状态（禁用/启用）
 const handleToggleStatus = async (row) => {
-  try {
     const action = row.disable === 0 ? '禁用' : '启用'
     await ElMessageBox.confirm(
       `确定要${action}用户「${row.username}」吗？`,
@@ -132,19 +131,13 @@ const handleToggleStatus = async (row) => {
     } else {
       ElMessage.error(res.data.msg || `${action}用户失败`)
     }
-  } catch (error) {
-    if (error !== 'cancel') {
-      console.error('操作失败:', error)
-      ElMessage.error(error.response?.data?.msg || '操作失败，请稍后重试')
-    }
-  }
 }
 
 // 删除用户
 const handleDelete = async (row) => {
   try {
     await ElMessageBox.confirm(
-      `确定要删除用户「${row.username}」吗？删除后无法恢复！`,
+      `确定要删除用户「${row.username}」吗？`,
       '警告',
       {
         confirmButtonText: '确定',
@@ -163,7 +156,6 @@ const handleDelete = async (row) => {
     }
   } catch (error) {
     if (error !== 'cancel') {
-      console.error('删除失败:', error)
       ElMessage.error(error.response?.data?.msg || '删除失败，请稍后重试')
     }
   }
@@ -202,7 +194,6 @@ const handleResetLoginFailure = async () => {
     }
   } catch (error) {
     if (error !== 'cancel') {
-      console.error('清除登录时间限制失败:', error)
       ElMessage.error(error.response?.data?.msg || '清除登录时间限制失败，请稍后重试')
     }
   }
@@ -226,11 +217,7 @@ const handleResetUserPassword = async () => {
       ElMessage.warning('用户名不能为空')
       return
     }
-
-    console.log('准备调用接口，用户名:', username)
     const res = await resetUserPassword(username)
-
-    console.log('接口返回:', res)
     const code = res.code ?? res.data?.code;
     const msg = res.msg ?? res.data?.msg;
     if (code === 0) {
@@ -243,7 +230,6 @@ const handleResetUserPassword = async () => {
     if (error === 'cancel') {
       console.log('用户取消了重置密码操作')
     } else {
-      console.error('重置用户密码失败:', error)
       ElMessage.error(error.response?.data?.msg || '重置用户密码失败，请稍后重试')
     }
   }
@@ -278,7 +264,6 @@ const toggleSystemAdmin = async (row) => {
     }
   } catch (error) {
     if (error !== 'cancel') {
-      console.error('切换系统管理员状态失败:', error)
       ElMessage.error(error.response?.data?.msg || '切换系统管理员状态失败，请稍后重试')
     }
   }
@@ -339,7 +324,6 @@ const handleAvatarUpload = async (file) => {
     addUserForm.value.userPic = response.data.data
     ElMessage.success('头像上传成功')
   } catch (error) {
-    console.error('头像上传失败:', error)
     ElMessage.error('头像上传失败')
   }
 }
@@ -355,7 +339,6 @@ const handleAddUserSubmit = async () => {
         addUserDialogVisible.value = false
         fetchUserList()
       } catch (error) {
-        console.error('添加用户失败:', error)
         ElMessage.error(error.response?.data?.msg || '添加用户失败')
       }
     }
@@ -430,7 +413,7 @@ onMounted(() => {
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="150" v-if="hasPermission">
+      <el-table-column label="操作" width="150">
         <template #default="{ row }">
           <el-button v-if="row.userTypeDm !== 3" :type="row.disable === 0 ? 'warning' : 'primary'" size="small"
             @click="handleToggleStatus(row)">

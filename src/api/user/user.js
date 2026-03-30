@@ -5,6 +5,11 @@ export const getUserList = (data) => {
   return instance.post('/user/getUserList', data)
 }
 
+// 获取用户回收站列表
+export const getUserRecycleList = (data) => {
+  return instance.post('/user/getUserRecycleList', data)
+}
+
 // 用户注册
 export const register = (data) => {
   return instance.post('/user/register', data)
