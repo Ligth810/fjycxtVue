@@ -46,14 +46,7 @@ const fetchUserList = async () => {
     const res = await getUserList(params)
 
     let data = null
-    if (res.data && res.data.records) {
-      data = res.data
-    } else if (res.data && res.data.data && res.data.data.records) {
-      data = res.data.data
-    } else if (res.records) {
-      data = res
-    }
-
+    data = res.data.data
     if (data) {
       userList.value = data.records || []
       total.value = data.total || 0
@@ -62,7 +55,6 @@ const fetchUserList = async () => {
       total.value = 0
     }
   } catch (error) {
-    console.error('获取用户列表失败:', error)
     ElMessage.error('获取用户列表失败')
     userList.value = []
     total.value = 0
@@ -321,7 +313,7 @@ const handleAvatarUpload = async (file) => {
     const formData = new FormData()
     formData.append('file', file)
     const response = await uploadFile(formData)
-    addUserForm.value.userPic = response.data.data
+    addUserForm.value.userPic = response.data.msg
     ElMessage.success('头像上传成功')
   } catch (error) {
     ElMessage.error('头像上传失败')
