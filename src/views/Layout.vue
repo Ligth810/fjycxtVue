@@ -157,6 +157,12 @@ const handleCommand = (command) => {
                         </el-icon>系统管理
                     </el-menu-item>
 
+                    <el-menu-item index="/housePriceDataManagement" v-if="userInfo.info.userTypeDm == 3">
+                        <el-icon>
+                            <DataLine />
+                        </el-icon>房价数据管理
+                    </el-menu-item>
+
                     <el-sub-menu index="recycle" v-if="userInfo.info.userTypeDm == 3">
                         <template #title>
                             <el-icon>
@@ -179,12 +185,6 @@ const handleCommand = (command) => {
                             </el-menu-item>
                         </div>
                     </el-sub-menu>
-
-                    <el-menu-item index="/housePriceDataManagement" v-if="userInfo.info.userTypeDm == 3">
-                        <el-icon>
-                            <DataLine />
-                        </el-icon>房价数据管理
-                    </el-menu-item>
 
                     <el-sub-menu index="logManagement">
                         <template #title>
