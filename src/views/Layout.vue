@@ -352,7 +352,8 @@ const handleCommand = (command) => {
     z-index: 100;
 
     .el-menu {
-        height: 100%;
+        height: auto;
+        min-height: calc(100vh - 8vh);
         background-color: #b0c4de;
 
         .el-menu-item {
