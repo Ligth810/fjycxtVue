@@ -23,6 +23,7 @@ const crawler = () => import('../views/Crawler.vue')
 const priceRatio = () => import('../views/PriceRatio.vue')
 const priceCompare = () => import('../views/PriceCompare.vue')
 const userRecycle = () => import('../views/recycle/UserRecycle.vue')
+const housePriceRecycle = () => import('../views/recycle/HousePriceRecycle.vue')
 
 // 路由配置
 const routes = [
@@ -214,6 +215,15 @@ const routes = [
         component: userRecycle,
         meta: {
           title: '用户数据回收',
+          requiresAuth: true
+        }
+      },
+      {
+        path: 'housePriceRecycle',
+        name: 'HousePriceRecycle',
+        component: housePriceRecycle,
+        meta: {
+          title: '房价数据回收',
           requiresAuth: true
         }
       }

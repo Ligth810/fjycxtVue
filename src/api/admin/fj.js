@@ -85,3 +85,26 @@ export const getLowChangeRateTown = (year, month) => {
 export const getFjdb = (data) => {
   return instance.post('/fj/getFjdb', data)
 }
+
+// 获取回收站房价数据列表
+export const getFjRecyclePageList = (data) => {
+  return instance.post('/fj/getFjRecyclePageList', data)
+}
+
+// 彻底删除房价数据
+export const CdDeleteFj = (id) => {
+  return instance.post('/fj/CdDeleteFj', null, {
+    params: {
+      id
+    }
+  })
+}
+
+// 恢复房价数据
+export const recoverFj = (id) => {
+  return instance.post('/fj/recoverFj', null, {
+    params: {
+      id
+    }
+  })
+}
