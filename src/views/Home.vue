@@ -121,18 +121,19 @@ const initChart = () => {
         label: {
           show: false
         },
-        barWidth: '60%'
+        barWidth: '60%',
+        itemStyle: {
+          color: '#FF9500',
+          borderRadius: [4, 4, 0, 0]
+        }
       }
     ]
   }
-
   myChart.setOption(option)
-
   const resizeObserver = new ResizeObserver(() => {
     myChart.resize()
   })
   resizeObserver.observe(chartDom)
-
   chartCleanup = () => {
     resizeObserver.disconnect()
     myChart.dispose()
@@ -200,13 +201,15 @@ const initPopularAreaChart = () => {
           show: false
         },
         // 调整柱子宽度
-        barWidth: '60%'
+        barWidth: '60%',
+        itemStyle: {
+          color: '#6A5ACD',
+          borderRadius: [4, 4, 0, 0]
+        }
       }
     ]
   }
-
   myChart.setOption(option)
-
   const resizeObserver = new ResizeObserver(() => {
     myChart.resize()
   })
