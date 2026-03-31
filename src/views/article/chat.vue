@@ -85,11 +85,8 @@ const getAuthorName = (name) => {
 
 const handleViewDetail = async (id) => {
   const res = await getArticleById(id)
-  console.log('获取文章详情响应:', res)
-
   let data = null
   data = res.data.data
-
   if (data) {
     articleDetail.value = {
       title: data.title,
@@ -117,7 +114,7 @@ onMounted(() => {
 
     <el-form :model="searchForm" inline>
       <el-form-item label="关键字">
-        <el-input v-model="searchForm.keyword" placeholder="请输入关键字" clearable style="width: 300px" />
+        <el-input v-model="searchForm.keyword" placeholder="请输入关键字" clearable style="width: 300px"/>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" @click="handleSearch">搜索</el-button>
