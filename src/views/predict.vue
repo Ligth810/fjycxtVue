@@ -33,11 +33,11 @@ const downloadAiAnalysis = () => {
     ElMessage.warning('没有可下载的分析内容')
     return
   }
-  
+
   const locationInfo = `${predictForm.value.province} ${predictForm.value.city} ${predictForm.value.county} ${predictForm.value.town}`.replace(/\s+/g, '_')
   const date = new Date().toISOString().split('T')[0]
   const filename = `房价分析报告_${locationInfo || '未知地区'}_${date}.md`
-  
+
   // 创建 Markdown 内容
   const markdownContent = `# 房价分析报告
 
@@ -51,26 +51,26 @@ ${new Date().toLocaleString('zh-CN')}
 
 ${aiAnalysisResult.value}
 `
-  
+
   // 创建 Blob 对象
   const blob = new Blob([markdownContent], { type: 'text/markdown' })
   const url = URL.createObjectURL(blob)
-  
+
   // 创建下载链接
   const a = document.createElement('a')
   a.href = url
   a.download = filename
   document.body.appendChild(a)
-  
+
   // 触发下载
   a.click()
-  
+
   // 清理资源
   setTimeout(() => {
     document.body.removeChild(a)
     URL.revokeObjectURL(url)
   }, 100)
-  
+
   ElMessage.success('分析报告已下载')
 }
 
@@ -89,66 +89,46 @@ const loadProvinces = async () => {
 
 const loadCities = async () => {
   if (!predictForm.value.province) return
-
-  try {
-    const res = await getDropdownData(predictForm.value.province, '', '')
-    let data = null
-    data = res.data.data
-    if (data) {
-      cityOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取城市列表失败:', error)
+  const res = await getDropdownData(predictForm.value.province, '', '')
+  let data = null
+  data = res.data.data
+  if (data) {
+    cityOptions.value = data
   }
 }
 
 const loadCounties = async () => {
   if (!predictForm.value.province || !predictForm.value.city) return
-
-  try {
-    const res = await getDropdownData(predictForm.value.province, predictForm.value.city, '')
-    let data = null
-    data = res.data.data
-    if (data) {
-      countyOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取区县列表失败:', error)
+  const res = await getDropdownData(predictForm.value.province, predictForm.value.city, '')
+  let data = null
+  data = res.data.data
+  if (data) {
+    countyOptions.value = data
   }
 }
 
 const loadTowns = async () => {
   if (!predictForm.value.province || !predictForm.value.city || !predictForm.value.county) return
-
-  try {
-    const res = await getDropdownData(predictForm.value.province, predictForm.value.city, predictForm.value.county)
-    let data = null
-    data = res.data.data
-    if (data) {
-      townOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取区域列表失败:', error)
+  const res = await getDropdownData(predictForm.value.province, predictForm.value.city, predictForm.value.county)
+  let data = null
+  data = res.data.data
+  if (data) {
+    townOptions.value = data
   }
 }
 
 const loadMonths = async () => {
-  try {
-    const res = await getMonthsXl()
-    let data = null
-    if (Array.isArray(res)) {
-      data = res
-    } else if (res.data && Array.isArray(res.data)) {
-      data = res.data
-    } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
-      data = res.data.data
-    }
-
-    if (data) {
-      monthOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取预测期限失败:', error)
+  const res = await getMonthsXl()
+  let data = null
+  if (Array.isArray(res)) {
+    data = res
+  } else if (res.data && Array.isArray(res.data)) {
+    data = res.data
+  } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
+    data = res.data.data
+  }
+  if (data) {
+    monthOptions.value = data
   }
 }
 
@@ -221,10 +201,8 @@ const handleAiAnalysis = async () => {
     ElMessage.warning('缺少历史数据，无法进行分析')
     return
   }
-
   aiAnalysisLoading.value = true
   aiAnalysisResult.value = ''
-
   try {
     const locationInfo = `${predictForm.value.province} ${predictForm.value.city} ${predictForm.value.county} ${predictForm.value.town}`
 
@@ -271,8 +249,6 @@ ${predictDataText}
     await analyzeWithDeepSeek(messages, onChunk)
     ElMessage.success('AI分析完成')
   } catch (error) {
-    console.error('AI分析失败:', error)
-
     let errorMsg = 'AI分析失败，请稍后重试'
     if (error.response) {
       switch (error.response.status) {
@@ -302,12 +278,10 @@ const handlePredict = async () => {
     ElMessage.warning('请填写完整信息')
     return
   }
-
   try {
     const res = await predictFastApi(predictForm.value)
     let data = null
     data = res.data.data
-
     if (data) {
       predictResult.value = data
       nextTick(() => {
@@ -323,7 +297,6 @@ const loadHistoryData = async () => {
   if (!predictForm.value.province || !predictForm.value.city || !predictForm.value.county || !predictForm.value.town) {
     return
   }
-
   try {
     const res = await getFjPageList({
       province: predictForm.value.province,
@@ -333,7 +306,6 @@ const loadHistoryData = async () => {
       pageNum: 1,
       pageSize: 1000
     })
-
     let data = null
     data = res.data.data.records
     if (data && data.length > 0) {
@@ -354,37 +326,22 @@ const loadHistoryData = async () => {
 }
 
 const initChart = () => {
-  if (!chartRef.value) {
-    console.log('图表容器未找到')
-    return
-  }
   chartInstance = echarts.init(chartRef.value)
-  console.log('图表初始化成功')
-
   window.addEventListener('resize', () => {
     chartInstance && chartInstance.resize()
   })
 }
 
 const renderChart = () => {
-  console.log('renderChart 被调用', chartInstance, historyData.value.length, predictResult.value.length)
   if (!chartInstance) {
-    console.log('图表实例不存在，尝试重新初始化')
     initChart()
     if (!chartInstance) {
       setTimeout(() => renderChart(), 100)
     }
     return
   }
-
-  if (historyData.value.length === 0 && predictResult.value.length === 0) {
-    console.log('没有数据')
-    return
-  }
-
   const historyDates = historyData.value.map(item => `${item.year}-${String(item.month).padStart(2, '0')}`)
   const historyPrices = historyData.value.map(item => item.price)
-
   const predictDates = predictResult.value.map(item => {
     if (item.year && item.month) {
       return `${item.year}-${String(item.month).padStart(2, '0')}`
@@ -392,11 +349,8 @@ const renderChart = () => {
     return item.month
   })
   const predictPrices = predictResult.value.map(item => item.price)
-
   const allDates = [...historyDates, ...predictDates]
-
   const locationInfo = `${predictForm.value.province}-${predictForm.value.city}-${predictForm.value.county}-${predictForm.value.town}`
-  
   const option = {
     title: {
       text: `${locationInfo} 房价走势与预测`,
@@ -454,7 +408,6 @@ const renderChart = () => {
     ],
     series: []
   }
-
   if (historyData.value.length > 0) {
     option.series.push({
       name: '历史数据',
@@ -476,7 +429,6 @@ const renderChart = () => {
       }
     })
   }
-
   if (predictResult.value.length > 0) {
     option.series.push({
       name: '预测数据',
@@ -498,7 +450,6 @@ const renderChart = () => {
       }
     })
   }
-
   chartInstance.setOption(option, true)
 }
 
@@ -608,7 +559,8 @@ onMounted(() => {
     <div v-if="aiAnalysisResult" style="margin-top: 20px;">
       <el-card>
         <template #header>
-          <div class="card-header" style="font-size: 16px; font-weight: bold; display: flex; justify-content: space-between; align-items: center;">
+          <div class="card-header"
+            style="font-size: 16px; font-weight: bold; display: flex; justify-content: space-between; align-items: center;">
             <div style="display: flex; align-items: center;">
               <el-icon style="margin-right: 8px; color: #409eff;">
                 <MagicStick />
@@ -634,7 +586,6 @@ onMounted(() => {
 </template>
 
 <style scoped>
-
 .card-header {
   font-size: 18px;
   font-weight: bold;

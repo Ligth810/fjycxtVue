@@ -359,7 +359,6 @@ const renderChart = () => {
       }
     ]
   }
-
   chartInstance.setOption(option, true)
 }
 
@@ -380,17 +379,14 @@ const handleReset = () => {
     year: 2025,
     month: 12
   }
-  
   cityOptions1.value = []
   cityOptions2.value = []
   countyOptions1.value = []
   countyOptions2.value = []
   townOptions1.value = []
   townOptions2.value = []
-  
   price1.value = null
   price2.value = null
-  
   if (chartInstance) {
     chartInstance.clear()
   }

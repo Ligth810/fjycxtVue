@@ -32,9 +32,6 @@ const fetchDataList = async () => {
       pageNum: pageNum.value,
       pageSize: pageSize.value
     })
-
-    console.log('获取文章列表响应:', res)
-
     dataList.value = res.data.data.records
     total.value = res.data.data.total || 0
   } catch (error) {
@@ -87,26 +84,21 @@ const getAuthorName = (name) => {
 }
 
 const handleViewDetail = async (id) => {
-  try {
-    const res = await getArticleById(id)
-    console.log('获取文章详情响应:', res)
+  const res = await getArticleById(id)
+  console.log('获取文章详情响应:', res)
 
-    let data = null
-    data = res.data.data
+  let data = null
+  data = res.data.data
 
-    if (data) {
-      articleDetail.value = {
-        title: data.title,
-        content: data.content,
-        coverImg: data.coverImg,
-        name: data.name,
-        uploadTime: data.uploadTime
-      }
-      detailDialogVisible.value = true
+  if (data) {
+    articleDetail.value = {
+      title: data.title,
+      content: data.content,
+      coverImg: data.coverImg,
+      name: data.name,
+      uploadTime: data.uploadTime
     }
-  } catch (error) {
-    console.error('获取文章详情失败:', error)
-    ElMessage.error('获取文章详情失败')
+    detailDialogVisible.value = true
   }
 }
 
@@ -170,7 +162,6 @@ onMounted(() => {
 </template>
 
 <style scoped>
-
 .card-header {
   font-size: 18px;
   font-weight: bold;

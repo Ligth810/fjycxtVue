@@ -19,10 +19,8 @@ const fetchLogList = async () => {
       pageNum: pageNum.value,
       pageSize: pageSize.value
     })
-
     let data = null
     data = res.data.data
-
     if (data && data.records) {
       logList.value = data.records
       total.value = data.total
@@ -83,7 +81,6 @@ onMounted(() => {
       @current-change="handlePageChange" style="margin-top: 20px; justify-content: flex-end;" />
   </el-card>
 </template>
-
 <style scoped>
 
 .card-header {

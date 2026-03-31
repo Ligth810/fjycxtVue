@@ -38,13 +38,10 @@ const fetchUserList = async () => {
       pageNum: pageNum.value,
       pageSize: pageSize.value
     }
-
     if (searchForm.value.sex !== null) {
       params.sex = searchForm.value.sex
     }
-
     const res = await getUserList(params)
-
     let data = null
     data = res.data.data
     if (data) {
@@ -103,26 +100,24 @@ const handleSizeChange = (val) => {
 
 // 切换用户状态（禁用/启用）
 const handleToggleStatus = async (row) => {
-    const action = row.disable === 0 ? '禁用' : '启用'
-    await ElMessageBox.confirm(
-      `确定要${action}用户「${row.username}」吗？`,
-      '提示',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-
-    const api = row.disable === 0 ? disableUser : cancelDisableUser
-    const res = await api(row.id)
-
-    if (res.data.code === 0) {
-      ElMessage.success(res.data.msg || `${action}用户成功`)
-      fetchUserList()
-    } else {
-      ElMessage.error(res.data.msg || `${action}用户失败`)
+  const action = row.disable === 0 ? '禁用' : '启用'
+  await ElMessageBox.confirm(
+    `确定要${action}用户「${row.username}」吗？`,
+    '提示',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
     }
+  )
+  const api = row.disable === 0 ? disableUser : cancelDisableUser
+  const res = await api(row.id)
+  if (res.data.code === 0) {
+    ElMessage.success(res.data.msg || `${action}用户成功`)
+    fetchUserList()
+  } else {
+    ElMessage.error(res.data.msg || `${action}用户失败`)
+  }
 }
 
 // 删除用户
@@ -137,9 +132,7 @@ const handleDelete = async (row) => {
         type: 'danger'
       }
     )
-
     const res = await deleteUser(row.id)
-
     if (res.data.code === 0) {
       ElMessage.success(res.data.msg || '删除用户成功')
       fetchUserList()
@@ -168,16 +161,11 @@ const handleResetLoginFailure = async () => {
         inputErrorMessage: '用户名只能包含字母、数字和下划线'
       }
     )
-
     if (!username) {
       ElMessage.warning('用户名不能为空')
       return
     }
-
-    console.log('准备调用接口，用户名:', username)
     const res = await resetLoginFailure(username)
-
-    console.log('接口返回:', res)
     if (res.data.code === 0) {
       ElMessage.success(res.data.msg || '清除登录时间限制成功')
       fetchUserList()
@@ -194,7 +182,6 @@ const handleResetLoginFailure = async () => {
 // 重置用户密码
 const handleResetUserPassword = async () => {
   try {
-    console.log('重置用户密码按钮被点击')
     const { value: username } = await ElMessageBox.prompt(
       '请输入要重置密码的用户名:',
       '重置用户密码',
@@ -219,11 +206,7 @@ const handleResetUserPassword = async () => {
       ElMessage.error(msg || '重置用户密码失败')
     }
   } catch (error) {
-    if (error === 'cancel') {
-      console.log('用户取消了重置密码操作')
-    } else {
-      ElMessage.error(error.response?.data?.msg || '重置用户密码失败，请稍后重试')
-    }
+    ElMessage.error(error.response?.data?.msg || '重置用户密码失败，请稍后重试')
   }
 }
 
@@ -233,7 +216,6 @@ const toggleSystemAdmin = async (row) => {
     const isAdmin = row.userTypeDm === 2
     const action = isAdmin ? '撤销' : '设为'
     const api = isAdmin ? removeSystemAdmin : addSystemAdmin
-
     await ElMessageBox.confirm(
       `确定要${action}用户「${row.username}」为系统管理员吗？`,
       '提示',
@@ -243,9 +225,7 @@ const toggleSystemAdmin = async (row) => {
         type: 'warning'
       }
     )
-
     const res = await api(row.id)
-
     const code = res.code ?? res.data?.code;
     const msg = res.msg ?? res.data?.msg;
     if (code === 0) {
@@ -486,7 +466,6 @@ onMounted(() => {
 </template>
 
 <style scoped>
-
 .card-header {
   font-size: 18px;
   font-weight: bold;

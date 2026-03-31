@@ -21,7 +21,6 @@ const fetchLogList = async () => {
     })
     let data = null
     data = res.data.data
-
     if (data && data.records) {
       logList.value = data.records
       total.value = data.total
@@ -30,7 +29,6 @@ const fetchLogList = async () => {
       total.value = 0
     }
   } catch (error) {
-    console.error('获取日志错误:', error)
     ElMessage.error('获取日志列表失败')
   } finally {
     loading.value = false

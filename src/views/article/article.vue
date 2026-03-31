@@ -127,11 +127,8 @@ const pagination = ref({
   total: 0
 });
 
-// Article list
 const articleList = ref([]);
 const loading = ref(false);
-
-// Article detail
 const detailDialogVisible = ref(false);
 const articleDetail = ref({
   title: '',
@@ -194,8 +191,6 @@ const addArticleForm = ref({
   coverImg: ''
 });
 const isEdit = ref(false);
-
-// Handle add
 const handleAdd = () => {
   isEdit.value = false;
   // 先清空表单再打开对话框
@@ -323,7 +318,6 @@ const handleDelete = async (row) => {
     cancelButtonText: '取消',
     type: 'warning'
   });
-
   await deleteArticle(row.id);
   ElMessage.success('删除成功');
   // 如果当前页只有一条数据且不是第一页，则跳转到上一页

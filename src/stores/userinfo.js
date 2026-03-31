@@ -7,11 +7,9 @@ export const useUserInfoStore = defineStore('userInfo',
         const setUserInfo = (newUserInfo) => {
             info.value = newUserInfo
         }
-
         const removeUserInfo = () => {
             info.value = {}
         }
-
         return {
             info, setUserInfo, removeUserInfo
         }

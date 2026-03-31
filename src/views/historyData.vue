@@ -196,7 +196,6 @@ const handleDrawChart = async () => {
     ElMessage.warning('请先选择省、市、县、区域')
     return
   }
-
   try {
     const reqData = {
       province: searchForm.value.province,
@@ -206,36 +205,28 @@ const handleDrawChart = async () => {
       pageNum: 1,
       pageSize: 1000
     }
-
     if (searchForm.value.startTime) {
       reqData.startTime = searchForm.value.startTime
     }
     if (searchForm.value.endTime) {
       reqData.endTime = searchForm.value.endTime
     }
-
     const res = await getFjPageList(reqData)
-
     let data = null
     data = res.data.data.records
-
     if (data.length === 0) {
       ElMessage.warning('暂无数据可绘制')
       return
     }
-
     chartData.value = data.sort((a, b) => {
       if (a.year !== b.year) {
         return a.year - b.year
       }
       return a.month - b.month
     })
-
     chartDialogVisible.value = true
-
     await nextTick()
     initChart()
-
   } catch (error) {
     ElMessage.error('获取图表数据失败')
   }
@@ -281,16 +272,12 @@ const handleExportData = async () => {
 const initChart = () => {
   const chartDom = document.getElementById('chart-container')
   if (!chartDom) return
-
   if (chartInstance.value) {
     chartInstance.value.dispose()
   }
-
   chartInstance.value = echarts.init(chartDom)
-
   const dates = chartData.value.map(item => `${item.year}年${item.month}月`)
   const prices = chartData.value.map(item => item.price)
-
   const option = {
     title: {
       text: `${searchForm.value.province}-${searchForm.value.city}-${searchForm.value.county}-${searchForm.value.town} 房价走势`,

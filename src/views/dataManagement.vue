@@ -54,60 +54,41 @@ const countyOptions = ref([])
 const townOptions = ref([])
 
 const loadProvinces = async () => {
-  try {
-    const res = await getDropdownData('', '', '')
-    let data = null
-    data = res.data.data
-    if (data) {
-      provinceOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取省份列表失败:', error)
+  const res = await getDropdownData('', '', '')
+  let data = null
+  data = res.data.data
+  if (data) {
+    provinceOptions.value = data
   }
 }
 
 const loadCities = async () => {
   if (!searchForm.value.province) return
-
-  try {
-    const res = await getDropdownData(searchForm.value.province, '', '')
-    let data = null
-    data = res.data.data
-    if (data) {
-      cityOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取城市列表失败:', error)
+  const res = await getDropdownData(searchForm.value.province, '', '')
+  let data = null
+  data = res.data.data
+  if (data) {
+    cityOptions.value = data
   }
 }
 
 const loadCounties = async () => {
   if (!searchForm.value.province || !searchForm.value.city) return
-
-  try {
-    const res = await getDropdownData(searchForm.value.province, searchForm.value.city, '')
-    let data = null
-    data = res.data.data
-    if (data) {
-      countyOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取区县列表失败:', error)
+  const res = await getDropdownData(searchForm.value.province, searchForm.value.city, '')
+  let data = null
+  data = res.data.data
+  if (data) {
+    countyOptions.value = data
   }
 }
 
 const loadTowns = async () => {
   if (!searchForm.value.province || !searchForm.value.city || !searchForm.value.county) return
-
-  try {
-    const res = await getDropdownData(searchForm.value.province, searchForm.value.city, searchForm.value.county)
-    let data = null
-    data = res.data.data
-    if (data) {
-      townOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取区域列表失败:', error)
+  const res = await getDropdownData(searchForm.value.province, searchForm.value.city, searchForm.value.county)
+  let data = null
+  data = res.data.data
+  if (data) {
+    townOptions.value = data
   }
 }
 
@@ -160,12 +141,8 @@ const fetchDataList = async () => {
       pageNum: pageNum.value,
       pageSize: pageSize.value
     })
-
-    console.log('获取房价数据响应:', res)
-
     let data = null
     data = res.data.data
-
     if (data && data.records) {
       dataList.value = data.records
       total.value = data.total
@@ -174,7 +151,6 @@ const fetchDataList = async () => {
       total.value = 0
     }
   } catch (error) {
-    console.error('获取房价数据错误:', error)
     ElMessage.error('获取房价数据失败')
   } finally {
     loading.value = false
@@ -182,7 +158,6 @@ const fetchDataList = async () => {
 }
 
 const handleSearch = () => {
-  console.log('搜索条件:', searchForm.value)
   pageNum.value = 1
   fetchDataList()
 }
@@ -204,60 +179,41 @@ const handleReset = () => {
 }
 
 const loadAddProvinces = async () => {
-  try {
-    const res = await getDropdownData('', '', '')
-    let data = null
-    data = res.data.data
-    if (data) {
-      addProvinceOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取添加省份列表失败:', error)
+  const res = await getDropdownData('', '', '')
+  let data = null
+  data = res.data.data
+  if (data) {
+    addProvinceOptions.value = data
   }
 }
 
 const loadAddCities = async () => {
   if (!addForm.value.province) return
-
-  try {
-    const res = await getDropdownData(addForm.value.province, '', '')
-    let data = null
-    data = res.data.data
-    if (data) {
-      addCityOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取添加城市列表失败:', error)
+  const res = await getDropdownData(addForm.value.province, '', '')
+  let data = null
+  data = res.data.data
+  if (data) {
+    addCityOptions.value = data
   }
 }
 
 const loadAddCounties = async () => {
   if (!addForm.value.province || !addForm.value.city) return
-
-  try {
-    const res = await getDropdownData(addForm.value.province, addForm.value.city, '')
-    let data = null
-    data = res.data.data
-    if (data) {
-      addCountyOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取添加区县列表失败:', error)
+  const res = await getDropdownData(addForm.value.province, addForm.value.city, '')
+  let data = null
+  data = res.data.data
+  if (data) {
+    addCountyOptions.value = data
   }
 }
 
 const loadAddTowns = async () => {
   if (!addForm.value.province || !addForm.value.city || !addForm.value.county) return
-
-  try {
-    const res = await getDropdownData(addForm.value.province, addForm.value.city, addForm.value.county)
-    let data = null
-    data = res.data.data
-    if (data) {
-      addTownOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取添加区域列表失败:', error)
+  const res = await getDropdownData(addForm.value.province, addForm.value.city, addForm.value.county)
+  let data = null
+  data = res.data.data
+  if (data) {
+    addTownOptions.value = data
   }
 }
 
@@ -325,38 +281,24 @@ const handleAddSubmit = async () => {
     return
   }
 
-  try {
-    const res = await addFj({
-      province: addForm.value.province,
-      city: addForm.value.city,
-      county: addForm.value.county,
-      town: addForm.value.town,
-      year: parseInt(addForm.value.year),
-      month: parseInt(addForm.value.month),
-      price: parseInt(addForm.value.price),
-      changeRate: parseFloat(addForm.value.changeRate)
-    })
-
-    console.log('添加响应:', res)
-
-    if (res.data && res.data.code === 0) {
-      ElMessage.success(res.data.msg || '添加成功')
-      dialogVisible.value = false
-      fetchDataList()
-    } else if (res.data && res.data.msg) {
-      ElMessage.error(res.data.msg)
-    } else {
-      ElMessage.error('添加失败')
-    }
-  } catch (error) {
-    console.error('添加失败:', error)
-    if (error.msg) {
-      ElMessage.error(error.msg)
-    } else if (error.message) {
-      ElMessage.error(error.message)
-    } else {
-      ElMessage.error('添加失败')
-    }
+  const res = await addFj({
+    province: addForm.value.province,
+    city: addForm.value.city,
+    county: addForm.value.county,
+    town: addForm.value.town,
+    year: parseInt(addForm.value.year),
+    month: parseInt(addForm.value.month),
+    price: parseInt(addForm.value.price),
+    changeRate: parseFloat(addForm.value.changeRate)
+  })
+  if (res.data && res.data.code === 0) {
+    ElMessage.success(res.data.msg || '添加成功')
+    dialogVisible.value = false
+    fetchDataList()
+  } else if (res.data && res.data.msg) {
+    ElMessage.error(res.data.msg)
+  } else {
+    ElMessage.error('添加失败')
   }
 }
 
@@ -379,30 +321,22 @@ const handleAdd = () => {
 }
 
 const handleEdit = async (row) => {
-  try {
-    const res = await getFj(row.id)
-    console.log('获取详情响应:', res)
-
-    let data = null
-    data = res.data.data
-
-    if (data) {
-      editForm.value = {
-        id: data.id,
-        province: data.province,
-        city: data.city,
-        county: data.county,
-        town: data.town,
-        year: data.year,
-        month: data.month,
-        price: data.price,
-        changeRate: data.changeRate
-      }
-      editDialogVisible.value = true
+  const res = await getFj(row.id)
+  let data = null
+  data = res.data.data
+  if (data) {
+    editForm.value = {
+      id: data.id,
+      province: data.province,
+      city: data.city,
+      county: data.county,
+      town: data.town,
+      year: data.year,
+      month: data.month,
+      price: data.price,
+      changeRate: data.changeRate
     }
-  } catch (error) {
-    console.error('获取详情失败:', error)
-    ElMessage.error('获取详情失败')
+    editDialogVisible.value = true
   }
 }
 
@@ -416,33 +350,19 @@ const handleEditSubmit = async () => {
     return
   }
 
-  try {
-    const res = await updateFj({
-      id: editForm.value.id,
-      price: parseInt(editForm.value.price),
-      changeRate: parseFloat(editForm.value.changeRate)
-    })
-
-    console.log('修改响应:', res)
-
-    if (res.data && res.data.code === 0) {
-      ElMessage.success(res.data.msg || '修改成功')
-      editDialogVisible.value = false
-      fetchDataList()
-    } else if (res.data && res.data.msg) {
-      ElMessage.error(res.data.msg)
-    } else {
-      ElMessage.error('修改失败')
-    }
-  } catch (error) {
-    console.error('修改失败:', error)
-    if (error.msg) {
-      ElMessage.error(error.msg)
-    } else if (error.message) {
-      ElMessage.error(error.message)
-    } else {
-      ElMessage.error('修改失败')
-    }
+  const res = await updateFj({
+    id: editForm.value.id,
+    price: parseInt(editForm.value.price),
+    changeRate: parseFloat(editForm.value.changeRate)
+  })
+  if (res.data && res.data.code === 0) {
+    ElMessage.success(res.data.msg || '修改成功')
+    editDialogVisible.value = false
+    fetchDataList()
+  } else if (res.data && res.data.msg) {
+    ElMessage.error(res.data.msg)
+  } else {
+    ElMessage.error('修改失败')
   }
 }
 
@@ -456,30 +376,16 @@ const handleDelete = (row) => {
       type: 'warning'
     }
   ).then(async () => {
-    try {
-      const res = await deleteFj(row.id)
-
-      console.log('删除响应:', res)
-
-      if (res.data && res.data.code === 0) {
-        ElMessage.success(res.data.msg || '删除成功')
-        fetchDataList()
-      } else if (res.data && res.data.msg) {
-        ElMessage.error(res.data.msg)
-      } else if (res.msg) {
-        ElMessage.error(res.msg)
-      } else {
-        ElMessage.error('删除失败')
-      }
-    } catch (error) {
-      console.error('删除失败:', error)
-      if (error.msg) {
-        ElMessage.error(error.msg)
-      } else if (error.message) {
-        ElMessage.error(error.message)
-      } else {
-        ElMessage.error('删除失败')
-      }
+    const res = await deleteFj(row.id)
+    if (res.data && res.data.code === 0) {
+      ElMessage.success(res.data.msg || '删除成功')
+      fetchDataList()
+    } else if (res.data && res.data.msg) {
+      ElMessage.error(res.data.msg)
+    } else if (res.msg) {
+      ElMessage.error(res.msg)
+    } else {
+      ElMessage.error('删除失败')
     }
   }).catch(() => {
     // 用户取消删除，不做任何处理
@@ -729,7 +635,6 @@ onMounted(() => {
 </template>
 
 <style scoped>
-
 .card-header {
   font-size: 18px;
   font-weight: bold;

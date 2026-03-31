@@ -23,7 +23,6 @@ const userInfo = ref({
 
 const isEditing = ref(false)
 const originalUserInfo = ref({})
-
 const emailDialogVisible = ref(false)
 const phoneDialogVisible = ref(false)
 const emailUnbindDialogVisible = ref(false)
@@ -51,14 +50,12 @@ const phoneUnbindCountdown = ref(0)
 const fetchUserInfo = async () => {
   try {
     const res = await getUserInfo()
-    console.log('获取用户信息响应:', res)
     // 检查响应结构
     userInfo.value = res.data.data
     // 保存原始信息用于取消编辑
     originalUserInfo.value = JSON.parse(JSON.stringify(userInfo.value))
   } catch (error) {
     ElMessage.error('获取用户信息失败')
-    console.error('获取用户信息错误:', error)
   }
 }
 
@@ -76,13 +73,10 @@ const handleSave = async () => {
       birthday: userInfo.value.birthday,
       presentation: userInfo.value.presentation
     }
-
     // 调用更新接口
     await updateInfo(updateData)
-
     ElMessage.success('基本资料更新成功')
     isEditing.value = false
-
     // 保存更新后的原始信息
     originalUserInfo.value = JSON.parse(JSON.stringify(userInfo.value))
   } catch (error) {
@@ -422,7 +416,6 @@ onMounted(() => {
 </template>
 
 <style scoped>
-
 .card-header {
   font-size: 18px;
   font-weight: bold;

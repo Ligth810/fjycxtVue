@@ -65,17 +65,13 @@ const handleSaveAvatar = async () => {
     ElMessage.warning('请先上传头像')
     return
   }
-
   try {
     // 更新用户头像
     await updateAvatar(uploadedAvatarUrl.value)
-
     ElMessage.success('头像保存成功')
     isUploaded.value = false
-
     // 刷新用户信息，同步到Layout
     fetchUserInfo()
-
     // 更新pinia中的用户信息
     userInfoStore.setUserInfo({
       ...userInfoStore.info,

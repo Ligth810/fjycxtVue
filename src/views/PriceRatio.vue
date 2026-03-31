@@ -23,7 +23,6 @@ let chartCleanup2 = null
 const changeRateChartData = ref([])
 const changeRateChartRef = ref(null)
 let changeRateChartInstance = null
-
 const areaSearchForm = ref({
   province: '',
   city: '',
@@ -32,55 +31,37 @@ const areaSearchForm = ref({
   startTime: '',
   endTime: ''
 })
-
 const provinceOptions = ref([])
 const cityOptions = ref([])
 const countyOptions = ref([])
 const townOptions = ref([])
 
 const fetchYears = async () => {
-  try {
-    const res = await getAllYears()
-    years.value = res.data.data || []
-  } catch (error) {
-    console.error('获取年份数据失败:', error)
-  }
+  const res = await getAllYears()
+  years.value = res.data.data || []
 }
 
 const fetchMonths = async () => {
-  try {
-    const res = await getAllMonths()
-    months.value = res.data.data || []
-  } catch (error) {
-    console.error('获取月份数据失败:', error)
-  }
+  const res = await getAllMonths()
+  months.value = res.data.data || []
 }
 
 const loadProvinces = async () => {
-  try {
-    const res = await getDropdownData('', '', '')
-    let data = null
-    data = res.data.data
-    if (data) {
-      provinceOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取省份列表失败:', error)
+  const res = await getDropdownData('', '', '')
+  let data = null
+  data = res.data.data
+  if (data) {
+    provinceOptions.value = data
   }
 }
 
 const loadCities = async () => {
   if (!areaSearchForm.value.province) return
-
-  try {
-    const res = await getDropdownData(areaSearchForm.value.province, '', '')
-    let data = null
-    data = res.data.data
-    if (data) {
-      cityOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取城市列表失败:', error)
+  const res = await getDropdownData(areaSearchForm.value.province, '', '')
+  let data = null
+  data = res.data.data
+  if (data) {
+    cityOptions.value = data
   }
 }
 
@@ -111,24 +92,20 @@ const handleSearch = async () => {
       getMostChangeRateArea(searchForm.value.year, searchForm.value.month),
       getLowChangeRateTown(searchForm.value.year, searchForm.value.month)
     ])
-
     if (mostRes.data && mostRes.data.data) {
       mostChangeRateData.value = mostRes.data.data
     } else {
       mostChangeRateData.value = []
     }
-    
     if (lowRes.data && lowRes.data.data) {
       lowChangeRateData.value = lowRes.data.data
     } else {
       lowChangeRateData.value = []
     }
-
     await nextTick()
     initCharts()
   } catch (error) {
     ElMessage.error('获取数据失败')
-    console.error('搜索接口报错：', error)
   } finally {
     loading.value = false
   }
@@ -205,35 +182,28 @@ const handleDrawChangeRateChart = async () => {
       pageNum: 1,
       pageSize: 1000
     }
-
     if (areaSearchForm.value.startTime) {
       reqData.startTime = areaSearchForm.value.startTime
     }
     if (areaSearchForm.value.endTime) {
       reqData.endTime = areaSearchForm.value.endTime
     }
-
     const res = await getFjPageList(reqData)
-
     let data = null
     data = res.data.data.records
-
     if (data.length === 0) {
       ElMessage.warning('暂无数据可绘制')
       return
     }
-
     changeRateChartData.value = data.sort((a, b) => {
       if (a.year !== b.year) {
         return a.year - b.year
       }
       return a.month - b.month
     })
-
     nextTick(() => {
       renderChangeRateChart()
     })
-
   } catch (error) {
     ElMessage.error('获取图表数据失败')
   }
@@ -245,7 +215,6 @@ const initChangeRateChart = () => {
     return
   }
   changeRateChartInstance = echarts.init(changeRateChartRef.value)
-
   window.addEventListener('resize', () => {
     changeRateChartInstance && changeRateChartInstance.resize()
   })
@@ -259,16 +228,12 @@ const renderChangeRateChart = () => {
     }
     return
   }
-
   if (changeRateChartData.value.length === 0) {
     return
   }
-
   const dates = changeRateChartData.value.map(item => `${item.year}-${String(item.month).padStart(2, '0')}`)
   const changeRates = changeRateChartData.value.map(item => item.changeRate)
-
   const locationInfo = `${areaSearchForm.value.province}-${areaSearchForm.value.city}-${areaSearchForm.value.county}-${areaSearchForm.value.town}`
-  
   const option = {
     title: {
       text: `${locationInfo} 环比涨幅走势`,
@@ -277,7 +242,7 @@ const renderChangeRateChart = () => {
     },
     tooltip: {
       trigger: 'axis',
-      formatter: function(params) {
+      formatter: function (params) {
         const param = params[0]
         return `${param.name}<br/>环比涨幅: ${param.value > 0 ? '+' : ''}${param.value}%`
       }
@@ -349,7 +314,6 @@ const renderChangeRateChart = () => {
       }
     ]
   }
-
   changeRateChartInstance.setOption(option, true)
 }
 
@@ -360,19 +324,14 @@ const initCharts = () => {
 
 const initMostChangeRateChart = () => {
   const chartDom = document.getElementById('most-change-rate-chart')
-  if (!chartDom) return
-
   if (chartInstance1.value) {
     chartInstance1.value.dispose()
   }
-
   chartInstance1.value = echarts.init(chartDom)
-
   const data = mostChangeRateData.value.map(item => ({
     name: `${item.city}-${item.county}-${item.town}`,
     value: item.changeRate
   }))
-
   const option = {
     title: {
       text: '涨幅最高的地区',
@@ -384,7 +343,7 @@ const initMostChangeRateChart = () => {
     },
     tooltip: {
       trigger: 'item',
-      formatter: function(params) {
+      formatter: function (params) {
         return `${params.name}<br/>涨幅: ${params.value}%`
       }
     },
@@ -440,12 +399,10 @@ const initMostChangeRateChart = () => {
   }
 
   chartInstance1.value.setOption(option)
-
   const resizeObserver = new ResizeObserver(() => {
     chartInstance1.value && chartInstance1.value.resize()
   })
   resizeObserver.observe(chartDom)
-
   chartCleanup1 = () => {
     resizeObserver.disconnect()
     chartInstance1.value && chartInstance1.value.dispose()
@@ -454,14 +411,11 @@ const initMostChangeRateChart = () => {
 
 const initLowChangeRateChart = () => {
   const chartDom = document.getElementById('low-change-rate-chart')
-  if (!chartDom) return
-
   if (chartInstance2.value) {
     chartInstance2.value.dispose()
   }
 
   chartInstance2.value = echarts.init(chartDom)
-
   const data = lowChangeRateData.value.map(item => ({
     name: `${item.city}-${item.county}-${item.town}`,
     value: item.changeRate
@@ -478,7 +432,7 @@ const initLowChangeRateChart = () => {
     },
     tooltip: {
       trigger: 'item',
-      formatter: function(params) {
+      formatter: function (params) {
         return `${params.name}<br/>跌幅: ${params.value}%`
       }
     },
@@ -549,12 +503,10 @@ const initLowChangeRateChart = () => {
   }
 
   chartInstance2.value.setOption(option)
-
   const resizeObserver = new ResizeObserver(() => {
     chartInstance2.value && chartInstance2.value.resize()
   })
   resizeObserver.observe(chartDom)
-
   chartCleanup2 = () => {
     resizeObserver.disconnect()
     chartInstance2.value && chartInstance2.value.dispose()
@@ -585,99 +537,101 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <el-card>
+  <el-card>
     <template #header>
       <div class="card-header">
         <span>环比可视化</span>
       </div>
     </template>
-      
-      <div class="filter-container">
-        <label for="year-select">年份</label>
-        <select id="year-select" v-model="searchForm.year" @change="handleYearChange">
-          <option v-for="year in years" :key="year" :value="year">{{ year }}</option>
-        </select>
-        <label for="month-select">月份</label>
-        <select id="month-select" v-model="searchForm.month" @change="handleMonthChange">
-          <option v-for="month in months" :key="month" :value="month">{{ month }}</option>
-        </select>
-      </div>
 
-      <div class="chart-container">
-        <div class="chart-item">
-          <div id="most-change-rate-chart" class="chart-box"></div>
-        </div>
-        <div class="chart-item">
-          <div id="low-change-rate-chart" class="chart-box"></div>
-        </div>
+    <div class="filter-container">
+      <label for="year-select">年份</label>
+      <select id="year-select" v-model="searchForm.year" @change="handleYearChange">
+        <option v-for="year in years" :key="year" :value="year">{{ year }}</option>
+      </select>
+      <label for="month-select">月份</label>
+      <select id="month-select" v-model="searchForm.month" @change="handleMonthChange">
+        <option v-for="month in months" :key="month" :value="month">{{ month }}</option>
+      </select>
+    </div>
+
+    <div class="chart-container">
+      <div class="chart-item">
+        <div id="most-change-rate-chart" class="chart-box"></div>
       </div>
-      
-      <div class="change-rate-section" style="margin-top: 30px;">
-        <el-divider content-position="left">环比涨幅走势查询</el-divider>
-        
-        <el-form :model="areaSearchForm" class="area-search-form">
-          <el-row :gutter="20">
-            <el-col :span="6">
-              <el-form-item label="省">
-                <el-select v-model="areaSearchForm.province" placeholder="请选择省" clearable @change="handleAreaProvinceChange">
-                  <el-option v-for="item in provinceOptions" :key="item" :label="item" :value="item" />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            <el-col :span="6">
-              <el-form-item label="市">
-                <el-select v-model="areaSearchForm.city" placeholder="请选择市" clearable :disabled="!areaSearchForm.province"
-                  @change="handleAreaCityChange">
-                  <el-option v-for="item in cityOptions" :key="item" :label="item" :value="item" />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            <el-col :span="6">
-              <el-form-item label="县">
-                <el-select v-model="areaSearchForm.county" placeholder="请选择县" clearable
-                  :disabled="!areaSearchForm.province || !areaSearchForm.city" @change="handleAreaCountyChange">
-                  <el-option v-for="item in countyOptions" :key="item" :label="item" :value="item" />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            <el-col :span="6">
-              <el-form-item label="区域">
-                <el-select v-model="areaSearchForm.town" placeholder="请选择区域" clearable
-                  :disabled="!areaSearchForm.province || !areaSearchForm.city || !areaSearchForm.county">
-                  <el-option v-for="item in townOptions" :key="item" :label="item" :value="item" />
-                </el-select>
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row :gutter="20">
-            <el-col :span="6">
-              <el-form-item label="开始时间">
-                <el-date-picker v-model="areaSearchForm.startTime" type="month" placeholder="选择开始时间" value-format="YYYY-MM"
-                  :clearable="true" />
-              </el-form-item>
-            </el-col>
-            <el-col :span="6">
-              <el-form-item label="结束时间">
-                <el-date-picker v-model="areaSearchForm.endTime" type="month" placeholder="选择结束时间" value-format="YYYY-MM"
-                  :clearable="true" />
-              </el-form-item>
-            </el-col>
-            <el-col :span="12">
-              <el-form-item>
-                <el-button type="primary" @click="handleDrawChangeRateChart" :disabled="!areaSearchForm.province || !areaSearchForm.city || !areaSearchForm.county || !areaSearchForm.town">
-                  绘制折线图
-                </el-button>
-                <el-button @click="handleAreaReset">重置</el-button>
-              </el-form-item>
-            </el-col>
-          </el-row>
-        </el-form>
-        
-        <div style="margin-top: 20px;">
-          <div ref="changeRateChartRef" style="width: 100%; height: 400px;"></div>
-        </div>
+      <div class="chart-item">
+        <div id="low-change-rate-chart" class="chart-box"></div>
       </div>
-    </el-card>
+    </div>
+
+    <div class="change-rate-section" style="margin-top: 30px;">
+      <el-divider content-position="left">环比涨幅走势查询</el-divider>
+
+      <el-form :model="areaSearchForm" class="area-search-form">
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="省">
+              <el-select v-model="areaSearchForm.province" placeholder="请选择省" clearable
+                @change="handleAreaProvinceChange">
+                <el-option v-for="item in provinceOptions" :key="item" :label="item" :value="item" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="市">
+              <el-select v-model="areaSearchForm.city" placeholder="请选择市" clearable :disabled="!areaSearchForm.province"
+                @change="handleAreaCityChange">
+                <el-option v-for="item in cityOptions" :key="item" :label="item" :value="item" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="县">
+              <el-select v-model="areaSearchForm.county" placeholder="请选择县" clearable
+                :disabled="!areaSearchForm.province || !areaSearchForm.city" @change="handleAreaCountyChange">
+                <el-option v-for="item in countyOptions" :key="item" :label="item" :value="item" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="区域">
+              <el-select v-model="areaSearchForm.town" placeholder="请选择区域" clearable
+                :disabled="!areaSearchForm.province || !areaSearchForm.city || !areaSearchForm.county">
+                <el-option v-for="item in townOptions" :key="item" :label="item" :value="item" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="开始时间">
+              <el-date-picker v-model="areaSearchForm.startTime" type="month" placeholder="选择开始时间"
+                value-format="YYYY-MM" :clearable="true" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="结束时间">
+              <el-date-picker v-model="areaSearchForm.endTime" type="month" placeholder="选择结束时间" value-format="YYYY-MM"
+                :clearable="true" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item>
+              <el-button type="primary" @click="handleDrawChangeRateChart"
+                :disabled="!areaSearchForm.province || !areaSearchForm.city || !areaSearchForm.county || !areaSearchForm.town">
+                绘制折线图
+              </el-button>
+              <el-button @click="handleAreaReset">重置</el-button>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+
+      <div style="margin-top: 20px;">
+        <div ref="changeRateChartRef" style="width: 100%; height: 400px;"></div>
+      </div>
+    </div>
+  </el-card>
 </template>
 
 <style scoped>
@@ -725,7 +679,8 @@ onUnmounted(() => {
   display: flex;
   gap: 20px;
   min-height: 0;
-  height: 500px; /* 给图表容器固定高度 */
+  height: 500px;
+  /* 给图表容器固定高度 */
 }
 
 .chart-item {

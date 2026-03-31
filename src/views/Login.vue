@@ -110,9 +110,6 @@ const refreshCaptcha = () => {
 
 // 密码登录
 const handlePasswordLogin = async () => {
-  console.log('验证前表单数据:', passwordFormData.value)
-  console.log('验证码值:', passwordFormData.value.captcha)
-  console.log('验证码长度:', passwordFormData.value.captcha?.length)
   try {
     // 验证整个表单
     await passwordFormRef.value.validate()
@@ -123,15 +120,11 @@ const handlePasswordLogin = async () => {
       refreshCaptcha()
       return
     }
-
     // 验证通过，继续登录
     loading.value = true
     const response = await passwordLogin(passwordFormData.value)
-
     // 正确解析响应数据
-    // response 是 axios 的响应对象，实际数据在 response.data 中
     const result = response.data
-
     // 检查后端返回的 code
     if (result.code === 0) {
       // 登录成功
@@ -159,14 +152,10 @@ const handlePasswordLogin = async () => {
 
 // 发送手机验证码
 const sendCode = async () => {
-  try {
-    // 验证手机号
-    await phoneFormRef.value.validateField('phone')
-    // 显示滑动验证码
-    slideVerifyVisible.value = true
-  } catch (error) {
-    console.error('验证手机号失败:', error)
-  }
+  // 验证手机号
+  await phoneFormRef.value.validateField('phone')
+  // 显示滑动验证码
+  slideVerifyVisible.value = true
 }
 
 // 滑动验证成功回调
@@ -217,11 +206,7 @@ const onSlideFail = () => {
 // 重置滑动验证码
 const resetSlideVerify = () => {
   if (slideVerifyRef.value) {
-    try {
-      slideVerifyRef.value.refresh()
-    } catch (error) {
-      console.error('重置滑动验证码失败:', error)
-    }
+    slideVerifyRef.value.refresh()
   }
 }
 
@@ -240,10 +225,8 @@ const handlePhoneLogin = async () => {
   try {
     await phoneFormRef.value.validate()
     loading.value = true
-
     const response = await smsLogin(phoneFormData.value)
     const result = response.data
-
     if (result.code === 0) {
       tokenStore.setToken(result.data)  // result.data 就是 token
       ElMessage.success(result.msg || "登录成功")

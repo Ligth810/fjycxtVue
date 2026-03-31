@@ -30,13 +30,10 @@ const fetchUserList = async () => {
       pageNum: pageNum.value,
       pageSize: pageSize.value
     }
-
     if (searchForm.value.sex !== null) {
       params.sex = searchForm.value.sex
     }
-
     const res = await getUserRecycleList(params)
-
     let data = null
     if (res.data && res.data.records) {
       data = res.data
@@ -45,7 +42,6 @@ const fetchUserList = async () => {
     } else if (res.records) {
       data = res
     }
-
     if (data) {
       userList.value = data.records || []
       total.value = data.total || 0
@@ -54,7 +50,6 @@ const fetchUserList = async () => {
       total.value = 0
     }
   } catch (error) {
-    console.error('获取用户回收站列表失败:', error)
     ElMessage.error('获取用户回收站列表失败')
     userList.value = []
     total.value = 0
@@ -106,9 +101,7 @@ const handleRecover = async (row) => {
         type: 'warning'
       }
     )
-
     const res = await recoverUserByAdmin(row.id)
-
     if (res.data.code === 0) {
       ElMessage.success(res.data.msg || '恢复用户成功')
       fetchUserList()
@@ -133,9 +126,7 @@ const handleDelete = async (row) => {
         type: 'danger'
       }
     )
-
     const res = await deleteUserByAdmin(row.id)
-
     if (res.data.code === 0) {
       ElMessage.success(res.data.msg || '彻底删除用户成功')
       fetchUserList()

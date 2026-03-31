@@ -379,7 +379,6 @@ const sendPhoneCodeAfterVerify = async () => {
 // 邮箱重置密码
 const handleEmailReset = async () => {
   if (!emailFormRef.value) return
-
   await emailFormRef.value.validate(async (valid) => {
     if (valid) {
       emailLoading.value = true
@@ -406,7 +405,6 @@ const handleEmailReset = async () => {
 // 手机号重置密码
 const handlePhoneReset = async () => {
   if (!phoneFormRef.value) return
-
   await phoneFormRef.value.validate(async (valid) => {
     if (valid) {
       phoneLoading.value = true

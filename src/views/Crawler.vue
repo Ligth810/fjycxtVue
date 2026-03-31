@@ -179,7 +179,6 @@ const handleCrawler = async () => {
         // 处理日期格式
         const startDate = crawlerFormData.start_year.split('-')
         const endDate = crawlerFormData.end_year.split('-')
-        
         const requestData = {
           ...crawlerFormData,
           start_year: parseInt(startDate[0]),
@@ -187,9 +186,7 @@ const handleCrawler = async () => {
           end_year: parseInt(endDate[0]),
           end_month: parseInt(endDate[1])
         }
-        
         const response = await crawler(requestData)
-
         if (response.data.code === 0) {
           crawlerResult.value = response.data.data
           ElMessage.success('爬虫成功')

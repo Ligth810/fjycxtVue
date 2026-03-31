@@ -24,60 +24,41 @@ const countyOptions = ref([])
 const townOptions = ref([])
 
 const loadProvinces = async () => {
-  try {
-    const res = await getDropdownData('', '', '')
-    let data = null
-    data = res.data.data
-    if (data) {
-      provinceOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取省份列表失败:', error)
+  const res = await getDropdownData('', '', '')
+  let data = null
+  data = res.data.data
+  if (data) {
+    provinceOptions.value = data
   }
 }
 
 const loadCities = async () => {
   if (!searchForm.value.province) return
-
-  try {
-    const res = await getDropdownData(searchForm.value.province, '', '')
-    let data = null
-    data = res.data.data
-    if (data) {
-      cityOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取城市列表失败:', error)
+  const res = await getDropdownData(searchForm.value.province, '', '')
+  let data = null
+  data = res.data.data
+  if (data) {
+    cityOptions.value = data
   }
 }
 
 const loadCounties = async () => {
   if (!searchForm.value.province || !searchForm.value.city) return
-
-  try {
-    const res = await getDropdownData(searchForm.value.province, searchForm.value.city, '')
-    let data = null
-    data = res.data.data
-    if (data) {
-      countyOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取区县列表失败:', error)
+  const res = await getDropdownData(searchForm.value.province, searchForm.value.city, '')
+  let data = null
+  data = res.data.data
+  if (data) {
+    countyOptions.value = data
   }
 }
 
 const loadTowns = async () => {
   if (!searchForm.value.province || !searchForm.value.city || !searchForm.value.county) return
-
-  try {
-    const res = await getDropdownData(searchForm.value.province, searchForm.value.city, searchForm.value.county)
-    let data = null
-    data = res.data.data
-    if (data) {
-      townOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取区域列表失败:', error)
+  const res = await getDropdownData(searchForm.value.province, searchForm.value.city, searchForm.value.county)
+  let data = null
+  data = res.data.data
+  if (data) {
+    townOptions.value = data
   }
 }
 
@@ -178,9 +159,7 @@ const handleRecover = async (row) => {
         type: 'warning'
       }
     )
-
     const res = await recoverFj(row.id)
-
     if (res.data && res.data.code === 0) {
       ElMessage.success(res.data.msg || '恢复成功')
       fetchDataList()
@@ -207,9 +186,7 @@ const handleDelete = async (row) => {
         type: 'danger'
       }
     )
-
     const res = await CdDeleteFj(row.id)
-
     if (res.data && res.data.code === 0) {
       ElMessage.success(res.data.msg || '删除成功')
       fetchDataList()
@@ -335,7 +312,6 @@ onMounted(() => {
 </template>
 
 <style scoped>
-
 .card-header {
   font-size: 18px;
   font-weight: bold;

@@ -69,23 +69,11 @@ const fetchMonths = async () => {
 
 const initChart = () => {
   const chartDom = document.getElementById('top20-chart')
-  if (!chartDom) {
-    console.error('图表容器未找到')
-    return
-  }
-
   // 确保容器有足够高度
   if (chartDom.offsetHeight === 0) {
     chartDom.style.height = '400px'
-    console.log('设置图表容器高度为400px')
   }
-
-  console.log('图表容器尺寸:', chartDom.offsetWidth, chartDom.offsetHeight)
-
   const myChart = echarts.init(chartDom)
-
-  console.log('图表数据:', chartData.value)
-
   const xAxisData = chartData.value.map(item => {
     // 处理长地区名称，显示市县镇
     let result = ''
@@ -96,10 +84,6 @@ const initChart = () => {
   })
 
   const seriesData = chartData.value.map(item => item.price)
-
-  console.log('X轴数据:', xAxisData)
-  console.log('系列数据:', seriesData)
-
   const option = {
     tooltip: {
       trigger: 'axis',
@@ -137,7 +121,6 @@ const initChart = () => {
         label: {
           show: false
         },
-        // 调整柱子宽度
         barWidth: '60%'
       }
     ]
@@ -158,17 +141,11 @@ const initChart = () => {
 
 const initPopularAreaChart = () => {
   const chartDom = document.getElementById('popular-area-chart')
-  if (!chartDom) {
-    console.error('热门区域图表容器未找到')
-    return
-  }
-
   // 确保容器有足够高度
   chartDom.style.height = '280px'
   const myChart = echarts.init(chartDom)
   // 确保数据不为空
   if (popularAreaData.value.length === 0) {
-    console.log('热门区域数据为空，显示提示')
     const option = {
       title: {
         text: '暂无热门区域数据',
@@ -183,14 +160,8 @@ const initPopularAreaChart = () => {
     myChart.setOption(option)
     return
   }
-
   const xAxisData = popularAreaData.value.map(item => item.area)
-
   const seriesData = popularAreaData.value.map(item => item.count)
-
-  console.log('热门区域X轴数据:', xAxisData)
-  console.log('热门区域系列数据:', seriesData)
-
   const option = {
     tooltip: {
       trigger: 'axis',
@@ -240,7 +211,6 @@ const initPopularAreaChart = () => {
     myChart.resize()
   })
   resizeObserver.observe(chartDom)
-
   popularAreaChartCleanup = () => {
     resizeObserver.disconnect()
     myChart.dispose()
@@ -252,29 +222,21 @@ let popularAreaChartCleanup = null
 let jgqjzbChartCleanup = null
 
 const loadJgProvinces = async () => {
-  try {
-    const res = await getDropdownData('', '', '')
-    let data = null
-    data = res.data.data
-    if (data) {
-      jgProvinceOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取省份列表失败:', error)
+  const res = await getDropdownData('', '', '')
+  let data = null
+  data = res.data.data
+  if (data) {
+    jgProvinceOptions.value = data
   }
 }
 
 const loadJgCities = async () => {
   if (!jgProvince.value) return
-  try {
-    const res = await getDropdownData(jgProvince.value, '', '')
-    let data = null
-    data = res.data.data
-    if (data) {
-      jgCityOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取城市列表失败:', error)
+  const res = await getDropdownData(jgProvince.value, '', '')
+  let data = null
+  data = res.data.data
+  if (data) {
+    jgCityOptions.value = data
   }
 }
 
@@ -313,9 +275,7 @@ const fetchJgqjzbData = async () => {
     }
     const res = await getJgqjzb(requestData)
     let data = null
-    console.log('价格区间占比响应数据:', res)
     data = res.data.data
-    console.log('处理后的价格区间占比数据:', data)
     if (data) {
       jgqjzbData.value = data
       nextTick(() => {
@@ -328,7 +288,6 @@ const fetchJgqjzbData = async () => {
       })
     }
   } catch (error) {
-    console.error('获取价格区间占比数据失败:', error)
     jgqjzbData.value = []
     nextTick(() => {
       initJgqjzbChart()
@@ -338,18 +297,11 @@ const fetchJgqjzbData = async () => {
 
 const initJgqjzbChart = () => {
   const chartDom = document.getElementById('jgqjzb-chart')
-  if (!chartDom) {
-    console.error('价格区间占比图表容器未找到')
-    return
-  }
-
   if (jgqjzbChartCleanup) {
     jgqjzbChartCleanup()
   }
-
   chartDom.style.height = '380px'
   const myChart = echarts.init(chartDom)
-
   if (jgqjzbData.value.length === 0) {
     const option = {
       title: {
@@ -365,47 +317,47 @@ const initJgqjzbChart = () => {
     myChart.setOption(option, true)
   } else {
     const option = {
-        tooltip: {
-          trigger: 'item',
-          formatter: '{b}: {c}%'
-        },
-        legend: {
-          orient: 'vertical',
-          right: 'right',
-          top: 'center',
-          itemGap: 15
-        },
-        series: [
-          {
-            name: '占比',
-            type: 'pie',
-            radius: ['35%', '65%'],
-            center: ['45%', '50%'],
-            avoidLabelOverlap: true,
-            itemStyle: {
-              borderRadius: 10,
-              borderColor: '#fff',
-              borderWidth: 2
-            },
+      tooltip: {
+        trigger: 'item',
+        formatter: '{b}: {c}%'
+      },
+      legend: {
+        orient: 'vertical',
+        right: 'right',
+        top: 'center',
+        itemGap: 15
+      },
+      series: [
+        {
+          name: '占比',
+          type: 'pie',
+          radius: ['35%', '65%'],
+          center: ['45%', '50%'],
+          avoidLabelOverlap: true,
+          itemStyle: {
+            borderRadius: 10,
+            borderColor: '#fff',
+            borderWidth: 2
+          },
+          label: {
+            show: true,
+            formatter: '{b}: {c}%',
+            distance: 20
+          },
+          emphasis: {
             label: {
               show: true,
-              formatter: '{b}: {c}%',
-              distance: 20
-            },
-            emphasis: {
-              label: {
-                show: true,
-                fontSize: 16,
-                fontWeight: 'bold'
-              }
-            },
-            data: jgqjzbData.value.map(item => ({
-              value: item.ratio,
-              name: item.priceRange
-            }))
-          }
-        ]
-      }
+              fontSize: 16,
+              fontWeight: 'bold'
+            }
+          },
+          data: jgqjzbData.value.map(item => ({
+            value: item.ratio,
+            name: item.priceRange
+          }))
+        }
+      ]
+    }
     myChart.setOption(option, true)
   }
 
@@ -433,63 +385,40 @@ const handleMonthChange = () => {
 }
 
 const fetchArticleList = async () => {
-  try {
-    const res = await getArticleTotalPageList({
-      pageNum: 1,
-      pageSize: 10
-    })
-    console.log('获取文章列表响应:', res)
-
-    articleList.value = res.data.data.records
-  } catch (error) {
-    console.error('获取文章列表失败:', error)
-  }
+  const res = await getArticleTotalPageList({
+    pageNum: 1,
+    pageSize: 10
+  })
+  articleList.value = res.data.data.records
 }
 
 const fetchPredictCount = async () => {
-  try {
-    const res = await getPredictCount()
-    console.log('获取预测次数响应:', res)
-
-    // 后端直接返回数字，没有code和data包装
-    let count = 0
-    count = res.data.data
-
-    // 确保是数字类型
-    if (typeof count === 'number') {
-      predictCount.value = count
-      console.log('预测次数处理完成:', predictCount.value)
-    } else {
-      console.error('预测次数不是数字类型:', count)
-      predictCount.value = 0
-    }
-  } catch (error) {
-    console.error('获取预测次数失败:', error)
-    console.log('错误详情:', error.response || error)
+  const res = await getPredictCount()
+  // 后端直接返回数字，没有code和data包装
+  let count = 0
+  count = res.data.data
+  // 确保是数字类型
+  if (typeof count === 'number') {
+    predictCount.value = count
+  } else {
+    predictCount.value = 0
   }
 }
 
 const fetchPopularAreaData = async () => {
-  try {
-    const res = await getMostPopularArea()
-    console.log('获取热门区域数据响应:', res)
-
-    // 后端直接返回List<MostPopularAreaVO>，没有code和data包装
-    let data = []
-    data = res.data.data
-
-    // 确保是数组类型
-    if (Array.isArray(data)) {
-      popularAreaData.value = data
-      // 确保DOM更新完成后再初始化图表
-      nextTick(() => {
-        initPopularAreaChart()
-      })
-    } else {
-      popularAreaData.value = []
-    }
-  } catch (error) {
-    console.log('错误详情:', error.response || error)
+  const res = await getMostPopularArea()
+  // 后端直接返回List<MostPopularAreaVO>，没有code和data包装
+  let data = []
+  data = res.data.data
+  // 确保是数组类型
+  if (Array.isArray(data)) {
+    popularAreaData.value = data
+    // 确保DOM更新完成后再初始化图表
+    nextTick(() => {
+      initPopularAreaChart()
+    })
+  } else {
+    popularAreaData.value = []
   }
 }
 
@@ -514,7 +443,6 @@ const handleViewArticleDetail = async (id) => {
     const res = await getArticleById(id)
     let data = null
     data = res.data.data
-
     if (data) {
       articleDetail.value = {
         title: data.title,
@@ -526,7 +454,6 @@ const handleViewArticleDetail = async (id) => {
       detailDialogVisible.value = true
     }
   } catch (error) {
-    console.error('获取文章详情失败:', error)
     ElMessage.error('获取文章详情失败')
   }
 }
@@ -577,13 +504,15 @@ onUnmounted(() => {
         <div class="jg-filter-container">
           <div class="jg-filter-item">
             <label>省</label>
-            <el-select v-model="jgProvince" placeholder="请选择省" clearable @change="handleJgProvinceChange" class="jg-select">
+            <el-select v-model="jgProvince" placeholder="请选择省" clearable @change="handleJgProvinceChange"
+              class="jg-select">
               <el-option v-for="item in jgProvinceOptions" :key="item" :label="item" :value="item" />
             </el-select>
           </div>
           <div class="jg-filter-item">
             <label>市</label>
-            <el-select v-model="jgCity" placeholder="请选择市" clearable :disabled="!jgProvince" @change="handleJgCityChange" class="jg-select">
+            <el-select v-model="jgCity" placeholder="请选择市" clearable :disabled="!jgProvince"
+              @change="handleJgCityChange" class="jg-select">
               <el-option v-for="item in jgCityOptions" :key="item" :label="item" :value="item" />
             </el-select>
           </div>

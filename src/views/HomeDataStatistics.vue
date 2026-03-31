@@ -13,7 +13,6 @@ const provinceType = ref('')
 const cityType = ref('')
 const countyType = ref('')
 const townType = ref('')
-
 const dialogVisible = ref(false)
 const currentType = ref('')
 const selectedProvince = ref('')
@@ -27,30 +26,26 @@ const townList = ref([])
 const displayDataList = ref([])
 
 const fetchData = async () => {
-  try {
-    const [dataRes, provinceRes, cityRes, countyRes, townRes, yearRes] = await Promise.all([
-      getDataTotal(),
-      getProvinceTotal(),
-      getCityTotal(),
-      getCountyTotal(),
-      getTownTotal(),
-      getYearSpan()
-    ])
+  const [dataRes, provinceRes, cityRes, countyRes, townRes, yearRes] = await Promise.all([
+    getDataTotal(),
+    getProvinceTotal(),
+    getCityTotal(),
+    getCountyTotal(),
+    getTownTotal(),
+    getYearSpan()
+  ])
 
-    // ✅ 统一取 res.data.data
-    dataTotal.value = dataRes.data.data
-    provinceTotal.value = provinceRes.data.data[0]
-    provinceType.value = provinceRes.data.data[1]
-    cityTotal.value = cityRes.data.data[0]
-    cityType.value = cityRes.data.data[1]
-    countyTotal.value = countyRes.data.data[0]
-    countyType.value = countyRes.data.data[1]
-    townTotal.value = townRes.data.data[0]
-    townType.value = townRes.data.data[1]
-    yearSpanData.value = yearRes.data.data
-  } catch (error) {
-    console.error('获取统计数据失败:', error)
-  }
+  // ✅ 统一取 res.data.data
+  dataTotal.value = dataRes.data.data
+  provinceTotal.value = provinceRes.data.data[0]
+  provinceType.value = provinceRes.data.data[1]
+  cityTotal.value = cityRes.data.data[0]
+  cityType.value = cityRes.data.data[1]
+  countyTotal.value = countyRes.data.data[0]
+  countyType.value = countyRes.data.data[1]
+  townTotal.value = townRes.data.data[0]
+  townType.value = townRes.data.data[1]
+  yearSpanData.value = yearRes.data.data
 }
 
 const openDialog = (type) => {
@@ -73,12 +68,8 @@ const resetSearch = () => {
 
 // ✅ 获取省份（修复）
 const fetchProvinces = async () => {
-  try {
-    const res = await getAllProvinces()
-    provinceList.value = res.data.data || [] // 只取data数组
-  } catch (error) {
-    console.error('获取省份列表失败:', error)
-  }
+  const res = await getAllProvinces()
+  provinceList.value = res.data.data || [] // 只取data数组
 }
 
 // ✅ 获取城市（修复）
@@ -92,18 +83,13 @@ const fetchCities = async () => {
     fetchDisplayData()
     return
   }
-
-  try {
-    const res = await getAllCities(selectedProvince.value)
-    cityList.value = res.data.data || []
-    selectedCity.value = ''
-    countyList.value = []
-    selectedCounty.value = ''
-    townList.value = []
-    fetchDisplayData()
-  } catch (error) {
-    console.error('获取城市列表失败:', error)
-  }
+  const res = await getAllCities(selectedProvince.value)
+  cityList.value = res.data.data || []
+  selectedCity.value = ''
+  countyList.value = []
+  selectedCounty.value = ''
+  townList.value = []
+  fetchDisplayData()
 }
 
 // ✅ 获取区县（修复）
@@ -115,16 +101,11 @@ const fetchCounties = async () => {
     fetchDisplayData()
     return
   }
-
-  try {
-    const res = await getAllCounties(selectedProvince.value, selectedCity.value)
-    countyList.value = res.data.data || []
-    selectedCounty.value = ''
-    townList.value = []
-    fetchDisplayData()
-  } catch (error) {
-    console.error('获取区县列表失败:', error)
-  }
+  const res = await getAllCounties(selectedProvince.value, selectedCity.value)
+  countyList.value = res.data.data || []
+  selectedCounty.value = ''
+  townList.value = []
+  fetchDisplayData()
 }
 
 // ✅ 获取乡镇（修复）
@@ -134,38 +115,29 @@ const fetchTowns = async () => {
     fetchDisplayData()
     return
   }
-
-  try {
-    const res = await getAllTowns(selectedProvince.value, selectedCity.value, selectedCounty.value)
-    townList.value = res.data.data || []
-    fetchDisplayData()
-  } catch (error) {
-    console.error('获取乡镇列表失败:', error)
-  }
+  const res = await getAllTowns(selectedProvince.value, selectedCity.value, selectedCounty.value)
+  townList.value = res.data.data || []
+  fetchDisplayData()
 }
 
 // ✅ 获取展示列表（修复）
 const fetchDisplayData = async () => {
-  try {
-    let res
-    switch (currentType.value) {
-      case 'provinces':
-        res = await getAllProvinces()
-        break
-      case 'cities':
-        res = await getAllCities(selectedProvince.value)
-        break
-      case 'counties':
-        res = await getAllCounties(selectedProvince.value, selectedCity.value)
-        break
-      case 'towns':
-        res = await getAllTowns(selectedProvince.value, selectedCity.value, selectedCounty.value)
-        break
-    }
-    displayDataList.value = res.data.data || [] // 只取data
-  } catch (error) {
-    console.error('获取显示数据失败:', error)
+  let res
+  switch (currentType.value) {
+    case 'provinces':
+      res = await getAllProvinces()
+      break
+    case 'cities':
+      res = await getAllCities(selectedProvince.value)
+      break
+    case 'counties':
+      res = await getAllCounties(selectedProvince.value, selectedCity.value)
+      break
+    case 'towns':
+      res = await getAllTowns(selectedProvince.value, selectedCity.value, selectedCounty.value)
+      break
   }
+  displayDataList.value = res.data.data || [] // 只取data
 }
 
 const isProvinceDisabled = () => {
