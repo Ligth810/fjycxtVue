@@ -317,26 +317,20 @@ const formatDate = (dateStr) => {
 
 // Handle delete
 const handleDelete = async (row) => {
-  try {
-    // 添加确认对话框
-    await ElMessageBox.confirm(`确定要删除文章《${row.title}》吗？`, '删除确认', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    });
+  // 添加确认对话框
+  await ElMessageBox.confirm(`确定要删除文章《${row.title}》吗？`, '删除确认', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  });
 
-    await deleteArticle(row.id);
-    ElMessage.success('删除成功');
-    // 如果当前页只有一条数据且不是第一页，则跳转到上一页
-    if (articleList.value.length === 1 && pagination.value.pageNum > 1) {
-      pagination.value.pageNum--;
-    }
-    fetchArticleList();
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败');
-    }
+  await deleteArticle(row.id);
+  ElMessage.success('删除成功');
+  // 如果当前页只有一条数据且不是第一页，则跳转到上一页
+  if (articleList.value.length === 1 && pagination.value.pageNum > 1) {
+    pagination.value.pageNum--;
   }
+  fetchArticleList();
 };
 
 // Handle publish
@@ -379,7 +373,6 @@ const handleCurrentChange = (val) => {
 </script>
 
 <style scoped>
-
 .card-header {
   font-size: 18px;
   font-weight: bold;

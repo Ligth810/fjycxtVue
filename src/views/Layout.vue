@@ -163,7 +163,7 @@ const handleCommand = (command) => {
                         </el-icon>房价数据管理
                     </el-menu-item>
 
-                    <el-sub-menu index="recycle" v-if="userInfo.info.userTypeDm == 3">
+                    <el-sub-menu index="recycle">
                         <template #title>
                             <el-icon>
                                 <Delete />
@@ -171,13 +171,19 @@ const handleCommand = (command) => {
                             <span style="font-size: larger;font-family: '宋体', 'SimSun', serif;">回收站</span>
                         </template>
                         <div class="sub-menu-div">
-                            <el-menu-item index="/userRecycle">
+                            <el-menu-item index="/articleRecycle">
+                                <el-icon>
+                                    <Document />
+                                </el-icon>
+                                文章回收
+                            </el-menu-item>
+                            <el-menu-item index="/userRecycle" v-if="userInfo.info.userTypeDm == 3">
                                 <el-icon>
                                     <UserFilled />
                                 </el-icon>
                                 用户数据回收
                             </el-menu-item>
-                            <el-menu-item index="/housePriceRecycle">
+                            <el-menu-item index="/housePriceRecycle" v-if="userInfo.info.userTypeDm == 3">
                                 <el-icon>
                                     <DataLine />
                                 </el-icon>

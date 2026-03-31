@@ -55,3 +55,26 @@ export const cancelUploadArticle = (id) => {
     }
   })
 }
+
+// 获取回收站个人文章列表
+export const getRecycleArticleUserPageList = (data) => {
+  return instance.post('/article/getRecycleArticleUserPageList', data)
+}
+
+// 恢复文章
+export const recoverArticle = (id) => {
+  return instance.post('/article/recoverArticle', null, {
+    params: {
+      id
+    }
+  })
+}
+
+// 彻底删除文章
+export const cdDeleteArticle = (id) => {
+  return instance.post('/article/cdDeleteArticle', null, {
+    params: {
+      id
+    }
+  })
+}
