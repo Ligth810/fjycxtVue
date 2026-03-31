@@ -338,138 +338,138 @@ const initChart = () => {
   })
 }
 // 定位功能
-const loadMap = () => {
-  const key = 'JXXBZ-AGOC3-4OK3J-RMWNP-3ZSPH-26BS4'
-  const url = `https://apis.map.qq.com/tools/geolocation/min?key=${key}&referer=location&callback=initMap`
-  const jsapi = document.createElement('script')
-  jsapi.charset = 'utf-8'
-  jsapi.src = url
-  document.head.appendChild(jsapi)
-}
+// const loadMap = () => {
+//   const key = 'JXXBZ-AGOC3-4OK3J-RMWNP-3ZSPH-26BS4'
+//   const url = `https://apis.map.qq.com/tools/geolocation/min?key=${key}&referer=location&callback=initMap`
+//   const jsapi = document.createElement('script')
+//   jsapi.charset = 'utf-8'
+//   jsapi.src = url
+//   document.head.appendChild(jsapi)
+// }
 
-window.initMap = () => {
-  const key = 'JXXBZ-AGOC3-4OK3J-RMWNP-3ZSPH-26BS4'
-  const geolocation = new window.qq.maps.Geolocation(key)
-  geolocation.getLocation(
-    (position) => {
-      // 定位成功，显示位置信息
-      const locationInfo = `
-        经度: ${position.lng}
-        纬度: ${position.lat}
-        国家: ${position.nation}
-        省: ${position.province}
-        城市: ${position.city}
-        区县: ${position.district}
-        行政区划代码: ${position.adcode}
-      `
-      ElMessage.success(`定位成功！\n${locationInfo}`)
-      // 自动填入搜索表单
-      // 处理省份
-      let province = position.province
-      if (province.includes('广西壮族自治区')) {
-        province = '广西'
-      } else if (province.includes('广东省')) {
-        province = '广东'
-      }
-      searchForm.value.province = province
+// window.initMap = () => {
+//   const key = 'JXXBZ-AGOC3-4OK3J-RMWNP-3ZSPH-26BS4'
+//   const geolocation = new window.qq.maps.Geolocation(key)
+//   geolocation.getLocation(
+//     (position) => {
+//       // 定位成功，显示位置信息
+//       const locationInfo = `
+//         经度: ${position.lng}
+//         纬度: ${position.lat}
+//         国家: ${position.nation}
+//         省: ${position.province}
+//         城市: ${position.city}
+//         区县: ${position.district}
+//         行政区划代码: ${position.adcode}
+//       `
+//       ElMessage.success(`定位成功！\n${locationInfo}`)
+//       // 自动填入搜索表单
+//       // 处理省份
+//       let province = position.province
+//       if (province.includes('广西壮族自治区')) {
+//         province = '广西'
+//       } else if (province.includes('广东省')) {
+//         province = '广东'
+//       }
+//       searchForm.value.province = province
 
-      // 处理城市：去掉末尾的"市"字
-      let city = position.city
-      if (city && city.length > 1) {
-        city = city.slice(0, -1)
-      }
-      searchForm.value.city = city
+//       // 处理城市：去掉末尾的"市"字
+//       let city = position.city
+//       if (city && city.length > 1) {
+//         city = city.slice(0, -1)
+//       }
+//       searchForm.value.city = city
 
-      // 处理区县：去掉末尾的"区"或"县"字
-      let district = position.district
-      if (district && district.length > 1) {
-        district = district.slice(0, -1)
-      }
-      searchForm.value.county = district
-      // 区域默认选全部（这里需要根据实际情况处理）
-      searchForm.value.town = '全部'
-      // 自动执行搜索
-      handleSearch()
-    },
-    (result) => {
-      // 定位失败
-      console.error('获取定位失败', JSON.stringify(result))
-      ElMessage.error('定位失败，请检查网络或位置权限')
-    },
-    {
-      timeout: 15000,
-      failTipFlag: true
-    }
-  )
-}
+//       // 处理区县：去掉末尾的"区"或"县"字
+//       let district = position.district
+//       if (district && district.length > 1) {
+//         district = district.slice(0, -1)
+//       }
+//       searchForm.value.county = district
+//       // 区域默认选全部（这里需要根据实际情况处理）
+//       searchForm.value.town = '全部'
+//       // 自动执行搜索
+//       handleSearch()
+//     },
+//     (result) => {
+//       // 定位失败
+//       console.error('获取定位失败', JSON.stringify(result))
+//       ElMessage.error('定位失败，请检查网络或位置权限')
+//     },
+//     {
+//       timeout: 15000,
+//       failTipFlag: true
+//     }
+//   )
+// }
 
 
 // 工具函数：JSONP请求（解决跨域）
-// const jsonp = (url) => {
-//   return new Promise((resolve, reject) => {
-//     // 生成唯一回调名，避免冲突
-//     const cbName = `jsonp_${Date.now()}_${Math.random().toString(36).slice(2)}`
-//     window[cbName] = (data) => {
-//       resolve(data)
-//       delete window[cbName]
-//       document.body.removeChild(script)
-//     }
-//     const script = document.createElement('script')
-//     script.src = `${url}&callback=${cbName}`
-//     script.onerror = () => {
-//       reject(new Error('JSONP请求失败'))
-//       delete window[cbName]
-//       document.body.removeChild(script)
-//     }
-//     document.body.appendChild(script)
-//   })
-// }
+const jsonp = (url) => {
+  return new Promise((resolve, reject) => {
+    // 生成唯一回调名，避免冲突
+    const cbName = `jsonp_${Date.now()}_${Math.random().toString(36).slice(2)}`
+    window[cbName] = (data) => {
+      resolve(data)
+      delete window[cbName]
+      document.body.removeChild(script)
+    }
+    const script = document.createElement('script')
+    script.src = `${url}&callback=${cbName}`
+    script.onerror = () => {
+      reject(new Error('JSONP请求失败'))
+      delete window[cbName]
+      document.body.removeChild(script)
+    }
+    document.body.appendChild(script)
+  })
+}
 
-// // 定位功能（纯IP接口）
-// const loadMap = async () => {
-//   const key = 'JXXBZ-AGOC3-4OK3J-RMWNP-3ZSPH-26BS4'
-//   // 官方IP定位接口，必须加output=jsonp
-//   const url = `https://apis.map.qq.com/ws/location/v1/ip?key=${key}&output=jsonp`
-//   try {
-//     const res = await jsonp(url)
-//     if (res.status !== 0) {
-//       ElMessage.error(`IP定位失败：${res.message}`)
-//       return
-//     }
-//     // 适配IP接口返回结构
-//     const { location, ad_info } = res.result
-//     const locationInfo = `
-//       经度: ${location.lng}
-//       纬度: ${location.lat}
-//       国家: ${ad_info.nation}
-//       省: ${ad_info.province}
-//       城市: ${ad_info.city}
-//       区县: ${ad_info.district}
-//       行政区划代码: ${ad_info.adcode}
-//     `
-//     ElMessage.success(`IP定位成功！\n${locationInfo}`)
-//     // 填充表单（和你原来逻辑一致，适配ad_info）
-//     let province = ad_info.province
-//     if (province.includes('广西壮族自治区')) province = '广西'
-//     else if (province.includes('广东省')) province = '广东'
-//     searchForm.value.province = province
+// 定位功能（纯IP接口）
+const loadMap = async () => {
+  const key = 'JXXBZ-AGOC3-4OK3J-RMWNP-3ZSPH-26BS4'
+  // 官方IP定位接口，必须加output=jsonp
+  const url = `https://apis.map.qq.com/ws/location/v1/ip?key=${key}&output=jsonp`
+  try {
+    const res = await jsonp(url)
+    if (res.status !== 0) {
+      ElMessage.error(`IP定位失败：${res.message}`)
+      return
+    }
+    // 适配IP接口返回结构
+    const { location, ad_info } = res.result
+    const locationInfo = `
+      经度: ${location.lng}
+      纬度: ${location.lat}
+      国家: ${ad_info.nation}
+      省: ${ad_info.province}
+      城市: ${ad_info.city}
+      区县: ${ad_info.district}
+      行政区划代码: ${ad_info.adcode}
+    `
+    ElMessage.success(`IP定位成功！\n${locationInfo}`)
+    // 填充表单（和你原来逻辑一致，适配ad_info）
+    let province = ad_info.province
+    if (province.includes('广西壮族自治区')) province = '广西'
+    else if (province.includes('广东省')) province = '广东'
+    searchForm.value.province = province
 
-//     let city = ad_info.city
-//     if (city && city.endsWith('市')) city = city.slice(0, -1)
-//     searchForm.value.city = city
+    let city = ad_info.city
+    if (city && city.endsWith('市')) city = city.slice(0, -1)
+    searchForm.value.city = city
 
-//     let district = ad_info.district
-//     if (district && (district.endsWith('区') || district.endsWith('县'))) {
-//       district = district.slice(0, -1)
-//     }
-//     searchForm.value.county = district
-//     searchForm.value.town = '全部'
-//     handleSearch()
-//   } catch (err) {
-//     console.error('IP定位请求失败', err)
-//     ElMessage.error('IP定位失败，请检查网络')
-//   }
-// }
+    let district = ad_info.district
+    if (district && (district.endsWith('区') || district.endsWith('县'))) {
+      district = district.slice(0, -1)
+    }
+    searchForm.value.county = district
+    searchForm.value.town = '全部'
+    handleSearch()
+  } catch (err) {
+    console.error('IP定位请求失败', err)
+    ElMessage.error('IP定位失败，请检查网络')
+  }
+}
 
 onMounted(() => {
   loadProvinces()

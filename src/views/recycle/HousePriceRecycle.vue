@@ -130,12 +130,8 @@ const fetchDataList = async () => {
       pageNum: pageNum.value,
       pageSize: pageSize.value
     })
-
-    console.log('获取房价回收站数据响应:', res)
-
     let data = null
     data = res.data.data
-
     if (data && data.records) {
       dataList.value = data.records
       total.value = data.total
@@ -144,7 +140,6 @@ const fetchDataList = async () => {
       total.value = 0
     }
   } catch (error) {
-    console.error('获取房价回收站数据错误:', error)
     ElMessage.error('获取房价回收站数据失败')
   } finally {
     loading.value = false
@@ -152,7 +147,6 @@ const fetchDataList = async () => {
 }
 
 const handleSearch = () => {
-  console.log('搜索条件:', searchForm.value)
   pageNum.value = 1
   fetchDataList()
 }
@@ -329,7 +323,7 @@ onMounted(() => {
       <el-table-column label="操作" width="200" fixed="right">
         <template #default="{ row }">
           <el-button type="primary" size="small" @click="handleRecover(row)">恢复</el-button>
-          <el-button type="danger" size="small" @click="handleDelete(row)" style="margin-left: 10px">彻底删除</el-button>
+          <el-button type="danger" size="small" @click="handleDelete(row)" style="margin-left: 10px">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
