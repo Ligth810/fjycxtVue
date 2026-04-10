@@ -10,100 +10,60 @@
         <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="省" prop="province">
-              <el-select
-                v-model="crawlerFormData.province"
-                placeholder="请选择省"
-                clearable
-                @change="handleProvinceChange"
-              >
+              <el-select v-model="crawlerFormData.province" placeholder="请选择省" clearable @change="handleProvinceChange">
                 <el-option v-for="item in provinceOptions" :key="item" :label="item" :value="item" />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="市" prop="city">
-              <el-select
-                v-model="crawlerFormData.city"
-                placeholder="请选择市"
-                clearable
-                :disabled="!crawlerFormData.province"
-                @change="handleCityChange"
-              >
+              <el-select v-model="crawlerFormData.city" placeholder="请选择市" clearable
+                :disabled="!crawlerFormData.province" @change="handleCityChange">
                 <el-option v-for="item in cityOptions" :key="item" :label="item" :value="item" />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="县" prop="county">
-              <el-select
-                v-model="crawlerFormData.county"
-                placeholder="请选择县"
-                clearable
-                :disabled="!crawlerFormData.province || !crawlerFormData.city"
-                @change="handleCountyChange"
-              >
+              <el-select v-model="crawlerFormData.county" placeholder="请选择县" clearable
+                :disabled="!crawlerFormData.province || !crawlerFormData.city" @change="handleCountyChange">
                 <el-option v-for="item in countyOptions" :key="item" :label="item" :value="item" />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="区域" prop="town">
-              <el-select
-                v-model="crawlerFormData.town"
-                placeholder="请选择区域"
-                clearable
+              <el-select v-model="crawlerFormData.town" placeholder="请选择区域" clearable
                 :disabled="!crawlerFormData.province || !crawlerFormData.city || !crawlerFormData.county"
-                @change="handleTownChange"
-              >
+                @change="handleTownChange">
                 <el-option v-for="item in townOptions" :key="item" :label="item" :value="item" />
               </el-select>
             </el-form-item>
           </el-col>
         </el-row>
-      <el-row :gutter="20">
-        <el-col :span="12">
-          <el-form-item label="URL" prop="url">
-            <el-input
-              v-model="crawlerFormData.url"
-              placeholder="请选择地区后自动获取URL"
-              disabled
-              clearable
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="6">
-          <el-form-item label="开始年月" prop="start_year">
-            <el-date-picker
-              v-model="crawlerFormData.start_year"
-              type="month"
-              placeholder="选择开始年月"
-              format="YYYY-MM"
-              value-format="YYYY-MM"
-              clearable
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="6">
-          <el-form-item label="结束年月" prop="end_year">
-            <el-date-picker
-              v-model="crawlerFormData.end_year"
-              type="month"
-              placeholder="选择结束年月"
-              format="YYYY-MM"
-              value-format="YYYY-MM"
-              clearable
-            />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="20">
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="URL" prop="url">
+              <el-input v-model="crawlerFormData.url" placeholder="请选择地区后自动获取URL" disabled clearable />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="开始年月" prop="start_year">
+              <el-date-picker v-model="crawlerFormData.start_year" type="month" placeholder="选择开始年月" format="YYYY-MM"
+                value-format="YYYY-MM" clearable />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="结束年月" prop="end_year">
+              <el-date-picker v-model="crawlerFormData.end_year" type="month" placeholder="选择结束年月" format="YYYY-MM"
+                value-format="YYYY-MM" clearable />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
           <el-col :span="24">
             <el-form-item>
-              <el-button
-                type="primary"
-                @click="handleCrawler"
-                :loading="loading"
-              >
+              <el-button type="primary" @click="handleCrawler" :loading="loading">
                 开始爬虫
               </el-button>
             </el-form-item>
@@ -169,60 +129,41 @@ const countyOptions = ref([])
 const townOptions = ref([])
 
 const loadProvinces = async () => {
-  try {
-    const res = await getDropdownData('', '', '')
-    let data = null
-    data = res.data.data
-    if (data) {
-      provinceOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取省份列表失败:', error)
+  const res = await getDropdownData('', '', '')
+  let data = null
+  data = res.data.data
+  if (data) {
+    provinceOptions.value = data
   }
 }
 
 const loadCities = async () => {
   if (!crawlerFormData.province) return
-
-  try {
-    const res = await getDropdownData(crawlerFormData.province, '', '')
-    let data = null
-    data = res.data.data
-    if (data) {
-      cityOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取城市列表失败:', error)
+  const res = await getDropdownData(crawlerFormData.province, '', '')
+  let data = null
+  data = res.data.data
+  if (data) {
+    cityOptions.value = data
   }
 }
 
 const loadCounties = async () => {
   if (!crawlerFormData.province || !crawlerFormData.city) return
-
-  try {
-    const res = await getDropdownData(crawlerFormData.province, crawlerFormData.city, '')
-    let data = null
-    data = res.data.data
-    if (data) {
-      countyOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取区县列表失败:', error)
+  const res = await getDropdownData(crawlerFormData.province, crawlerFormData.city, '')
+  let data = null
+  data = res.data.data
+  if (data) {
+    countyOptions.value = data
   }
 }
 
 const loadTowns = async () => {
   if (!crawlerFormData.province || !crawlerFormData.city || !crawlerFormData.county) return
-
-  try {
-    const res = await getDropdownData(crawlerFormData.province, crawlerFormData.city, crawlerFormData.county)
-    let data = null
-    data = res.data.data
-    if (data) {
-      townOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取区域列表失败:', error)
+  const res = await getDropdownData(crawlerFormData.province, crawlerFormData.city, crawlerFormData.county)
+  let data = null
+  data = res.data.data
+  if (data) {
+    townOptions.value = data
   }
 }
 
@@ -261,22 +202,17 @@ const handleCountyChange = () => {
 
 const handleTownChange = async () => {
   if (crawlerFormData.province && crawlerFormData.city && crawlerFormData.county && crawlerFormData.town) {
-    try {
-      const res = await getUrl({
-        province: crawlerFormData.province,
-        city: crawlerFormData.city,
-        county: crawlerFormData.county,
-        town: crawlerFormData.town
-      })
-      if (res.data && res.data.code === 0) {
-        crawlerFormData.url = res.data.data.url
-        ElMessage.success('获取URL成功')
-      } else {
-        ElMessage.error(res.data?.msg || '获取URL失败')
-      }
-    } catch (error) {
-      console.error('获取URL失败:', error)
-      ElMessage.error('获取URL失败')
+    const res = await getUrl({
+      province: crawlerFormData.province,
+      city: crawlerFormData.city,
+      county: crawlerFormData.county,
+      town: crawlerFormData.town
+    })
+    if (res.data && res.data.code === 0) {
+      crawlerFormData.url = res.data.data.url
+      ElMessage.success('获取URL成功')
+    } else {
+      ElMessage.error(res.data?.msg || '获取URL失败')
     }
   }
 }
@@ -333,8 +269,6 @@ const handleCrawler = async () => {
         } else {
           ElMessage.error(response.data.message)
         }
-      } catch (error) {
-        ElMessage.error('爬虫失败，请稍后重试')
       } finally {
         loading.value = false
       }
