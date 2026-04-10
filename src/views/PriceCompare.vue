@@ -41,71 +41,47 @@ const price1 = ref(null)
 const price2 = ref(null)
 
 const loadYears = async () => {
-  try {
-    const res = await getAllYears()
-    if (res.data && res.data.data) {
-      years.value = res.data.data
-    }
-  } catch (error) {
-    console.error('获取年份数据失败:', error)
+  const res = await getAllYears()
+  if (res.data && res.data.data) {
+    years.value = res.data.data
   }
 }
 
 const loadMonths = async () => {
-  try {
-    const res = await getAllMonths()
-    if (res.data && res.data.data) {
-      months.value = res.data.data
-    }
-  } catch (error) {
-    console.error('获取月份数据失败:', error)
+  const res = await getAllMonths()
+  if (res.data && res.data.data) {
+    months.value = res.data.data
   }
 }
 
 const loadProvinces = async () => {
-  try {
-    const res = await getDropdownData('', '', '')
-    if (res.data && res.data.data) {
-      provinceOptions.value = res.data.data
-    }
-  } catch (error) {
-    console.error('获取省份列表失败:', error)
+  const res = await getDropdownData('', '', '')
+  if (res.data && res.data.data) {
+    provinceOptions.value = res.data.data
   }
 }
 
 const loadCities = async (province, cityOptions) => {
   if (!province) return
-  try {
-    const res = await getDropdownData(province, '', '')
-    if (res.data && res.data.data) {
-      cityOptions.value = res.data.data
-    }
-  } catch (error) {
-    console.error('获取城市列表失败:', error)
+  const res = await getDropdownData(province, '', '')
+  if (res.data && res.data.data) {
+    cityOptions.value = res.data.data
   }
 }
 
 const loadCounties = async (province, city, countyOptions) => {
   if (!province || !city) return
-  try {
-    const res = await getDropdownData(province, city, '')
-    if (res.data && res.data.data) {
-      countyOptions.value = res.data.data
-    }
-  } catch (error) {
-    console.error('获取区县列表失败:', error)
+  const res = await getDropdownData(province, city, '')
+  if (res.data && res.data.data) {
+    countyOptions.value = res.data.data
   }
 }
 
 const loadTowns = async (province, city, county, townOptions) => {
   if (!province || !city || !county) return
-  try {
-    const res = await getDropdownData(province, city, county)
-    if (res.data && res.data.data) {
-      townOptions.value = res.data.data
-    }
-  } catch (error) {
-    console.error('获取区域列表失败:', error)
+  const res = await getDropdownData(province, city, county)
+  if (res.data && res.data.data) {
+    townOptions.value = res.data.data
   }
 }
 
@@ -244,7 +220,6 @@ const fetchAreaData = async (areaNum) => {
       ElMessage.warning(`地区${areaNum}暂无数据`)
     }
   } catch (error) {
-    console.error(`获取地区${areaNum}数据失败:`, error)
     ElMessage.error(`获取地区${areaNum}数据失败`)
   }
 }
@@ -260,12 +235,7 @@ const getAreaName = (area) => {
 }
 
 const initChart = () => {
-  if (!chartRef.value) {
-    console.log('图表容器未找到')
-    return
-  }
   chartInstance = echarts.init(chartRef.value)
-
   window.addEventListener('resize', () => {
     chartInstance && chartInstance.resize()
   })
@@ -304,7 +274,7 @@ const renderChart = () => {
       axisPointer: {
         type: 'shadow'
       },
-      formatter: function(params) {
+      formatter: function (params) {
         const param = params[0]
         return `${param.name}<br/>房价: ${param.value}元/㎡`
       }
@@ -350,7 +320,7 @@ const renderChart = () => {
         data: seriesData,
         barWidth: '40%',
         itemStyle: {
-          color: function(params) {
+          color: function (params) {
             const colors = ['#409eff', '#f56c6c']
             return colors[params.dataIndex % colors.length]
           },
@@ -424,21 +394,24 @@ onMounted(() => {
             </el-col>
             <el-col :span="6">
               <el-form-item>
-                <el-select v-model="area1.city" placeholder="请选择市" clearable :disabled="!area1.province" @change="handleCityChange(1)">
+                <el-select v-model="area1.city" placeholder="请选择市" clearable :disabled="!area1.province"
+                  @change="handleCityChange(1)">
                   <el-option v-for="item in cityOptions1" :key="item" :label="item" :value="item" />
                 </el-select>
               </el-form-item>
             </el-col>
             <el-col :span="6">
               <el-form-item>
-                <el-select v-model="area1.county" placeholder="请选择县" clearable :disabled="!area1.province || !area1.city" @change="handleCountyChange(1)">
+                <el-select v-model="area1.county" placeholder="请选择县" clearable
+                  :disabled="!area1.province || !area1.city" @change="handleCountyChange(1)">
                   <el-option v-for="item in countyOptions1" :key="item" :label="item" :value="item" />
                 </el-select>
               </el-form-item>
             </el-col>
             <el-col :span="6">
               <el-form-item>
-                <el-select v-model="area1.town" placeholder="请选择区域" clearable :disabled="!area1.province || !area1.city || !area1.county" @change="handleTownChange(1)">
+                <el-select v-model="area1.town" placeholder="请选择区域" clearable
+                  :disabled="!area1.province || !area1.city || !area1.county" @change="handleTownChange(1)">
                   <el-option v-for="item in townOptions1" :key="item" :label="item" :value="item" />
                 </el-select>
               </el-form-item>
@@ -482,21 +455,24 @@ onMounted(() => {
             </el-col>
             <el-col :span="6">
               <el-form-item>
-                <el-select v-model="area2.city" placeholder="请选择市" clearable :disabled="!area2.province" @change="handleCityChange(2)">
+                <el-select v-model="area2.city" placeholder="请选择市" clearable :disabled="!area2.province"
+                  @change="handleCityChange(2)">
                   <el-option v-for="item in cityOptions2" :key="item" :label="item" :value="item" />
                 </el-select>
               </el-form-item>
             </el-col>
             <el-col :span="6">
               <el-form-item>
-                <el-select v-model="area2.county" placeholder="请选择县" clearable :disabled="!area2.province || !area2.city" @change="handleCountyChange(2)">
+                <el-select v-model="area2.county" placeholder="请选择县" clearable
+                  :disabled="!area2.province || !area2.city" @change="handleCountyChange(2)">
                   <el-option v-for="item in countyOptions2" :key="item" :label="item" :value="item" />
                 </el-select>
               </el-form-item>
             </el-col>
             <el-col :span="6">
               <el-form-item>
-                <el-select v-model="area2.town" placeholder="请选择区域" clearable :disabled="!area2.province || !area2.city || !area2.county" @change="handleTownChange(2)">
+                <el-select v-model="area2.town" placeholder="请选择区域" clearable
+                  :disabled="!area2.province || !area2.city || !area2.county" @change="handleTownChange(2)">
                   <el-option v-for="item in townOptions2" :key="item" :label="item" :value="item" />
                 </el-select>
               </el-form-item>
