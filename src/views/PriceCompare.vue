@@ -1,12 +1,15 @@
 <script setup>
 import { ref, onMounted, nextTick, watch } from 'vue'
 import { ElMessage } from 'element-plus'
-import { getFjdb, getDropdownData } from '@/api/admin/fj.js'
+import { getFjdb, getDropdownData, getFjPageList } from '@/api/admin/fj.js'
 import { getAllYears, getAllMonths } from '@/api/home/home.js'
 import * as echarts from 'echarts'
 
 const chartRef = ref(null)
 let chartInstance = null
+
+const lineChartRef = ref(null)
+let lineChartInstance = null
 
 const years = ref([])
 const months = ref([])
@@ -39,6 +42,9 @@ const townOptions2 = ref([])
 
 const price1 = ref(null)
 const price2 = ref(null)
+
+const lineData1 = ref([])
+const lineData2 = ref([])
 
 const loadYears = async () => {
   const res = await getAllYears()
@@ -89,6 +95,10 @@ const isAreaComplete = (area) => {
   return area.province && area.city && area.county && area.town && area.year && area.month
 }
 
+const isAreaFourLevelComplete = (area) => {
+  return area.province && area.city && area.county && area.town
+}
+
 const handleProvinceChange = (areaNum) => {
   if (areaNum === 1) {
     area1.value.city = ''
@@ -98,6 +108,7 @@ const handleProvinceChange = (areaNum) => {
     countyOptions1.value = []
     townOptions1.value = []
     price1.value = null
+    lineData1.value = []
     if (area1.value.province) {
       loadCities(area1.value.province, cityOptions1)
     }
@@ -109,11 +120,13 @@ const handleProvinceChange = (areaNum) => {
     countyOptions2.value = []
     townOptions2.value = []
     price2.value = null
+    lineData2.value = []
     if (area2.value.province) {
       loadCities(area2.value.province, cityOptions2)
     }
   }
   checkAndFetchData()
+  renderLineChart()
 }
 
 const handleCityChange = (areaNum) => {
@@ -123,6 +136,7 @@ const handleCityChange = (areaNum) => {
     countyOptions1.value = []
     townOptions1.value = []
     price1.value = null
+    lineData1.value = []
     if (area1.value.city) {
       loadCounties(area1.value.province, area1.value.city, countyOptions1)
     }
@@ -132,11 +146,13 @@ const handleCityChange = (areaNum) => {
     countyOptions2.value = []
     townOptions2.value = []
     price2.value = null
+    lineData2.value = []
     if (area2.value.city) {
       loadCounties(area2.value.province, area2.value.city, countyOptions2)
     }
   }
   checkAndFetchData()
+  renderLineChart()
 }
 
 const handleCountyChange = (areaNum) => {
@@ -144,6 +160,7 @@ const handleCountyChange = (areaNum) => {
     area1.value.town = ''
     townOptions1.value = []
     price1.value = null
+    lineData1.value = []
     if (area1.value.county) {
       loadTowns(area1.value.province, area1.value.city, area1.value.county, townOptions1)
     }
@@ -151,20 +168,31 @@ const handleCountyChange = (areaNum) => {
     area2.value.town = ''
     townOptions2.value = []
     price2.value = null
+    lineData2.value = []
     if (area2.value.county) {
       loadTowns(area2.value.province, area2.value.city, area2.value.county, townOptions2)
     }
   }
   checkAndFetchData()
+  renderLineChart()
 }
 
 const handleTownChange = (areaNum) => {
   if (areaNum === 1) {
     price1.value = null
+    lineData1.value = []
+    if (isAreaFourLevelComplete(area1.value)) {
+      fetchLineData(1)
+    }
   } else if (areaNum === 2) {
     price2.value = null
+    lineData2.value = []
+    if (isAreaFourLevelComplete(area2.value)) {
+      fetchLineData(2)
+    }
   }
   checkAndFetchData()
+  renderLineChart()
 }
 
 const handleYearChange = (areaNum) => {
@@ -221,6 +249,43 @@ const fetchAreaData = async (areaNum) => {
     }
   } catch (error) {
     ElMessage.error(`获取地区${areaNum}数据失败`)
+  }
+}
+
+const fetchLineData = async (areaNum) => {
+  const area = areaNum === 1 ? area1.value : area2.value
+  try {
+    const res = await getFjPageList({
+      province: area.province,
+      city: area.city,
+      county: area.county,
+      town: area.town,
+      pageNum: 1,
+      pageSize: 9999
+    })
+    if (res.data && res.data.data && res.data.data.records) {
+      const records = res.data.data.records
+      const sorted = [...records].sort((a, b) => {
+        if (a.year !== b.year) return a.year - b.year
+        return a.month - b.month
+      })
+      if (areaNum === 1) {
+        lineData1.value = sorted
+      } else {
+        lineData2.value = sorted
+      }
+      nextTick(() => {
+        renderLineChart()
+      })
+    } else {
+      if (areaNum === 1) {
+        lineData1.value = []
+      } else {
+        lineData2.value = []
+      }
+    }
+  } catch (error) {
+    ElMessage.error(`获取地区${areaNum}历史数据失败`)
   }
 }
 
@@ -332,6 +397,169 @@ const renderChart = () => {
   chartInstance.setOption(option, true)
 }
 
+const getAreaShortName = (area) => {
+  if (!area.province) return ''
+  let name = area.province
+  if (area.city) name += `-${area.city}`
+  if (area.county) name += `-${area.county}`
+  if (area.town) name += `-${area.town}`
+  return name
+}
+
+const initLineChart = () => {
+  lineChartInstance = echarts.init(lineChartRef.value)
+  window.addEventListener('resize', () => {
+    lineChartInstance && lineChartInstance.resize()
+  })
+}
+
+const renderLineChart = () => {
+  if (!lineChartInstance) {
+    initLineChart()
+    if (!lineChartInstance) {
+      setTimeout(() => renderLineChart(), 100)
+      return
+    }
+  }
+
+  const allTimeSet = new Set()
+  lineData1.value.forEach(item => {
+    allTimeSet.add(`${item.year}-${String(item.month).padStart(2, '0')}`)
+  })
+  lineData2.value.forEach(item => {
+    allTimeSet.add(`${item.year}-${String(item.month).padStart(2, '0')}`)
+  })
+  const xAxisData = [...allTimeSet].sort()
+
+  const series = []
+
+  if (lineData1.value.length > 0) {
+    const dataMap = {}
+    lineData1.value.forEach(item => {
+      dataMap[`${item.year}-${String(item.month).padStart(2, '0')}`] = item.price
+    })
+    const seriesData = xAxisData.map(time => dataMap[time] ?? null)
+    series.push({
+      name: getAreaShortName(area1.value),
+      type: 'line',
+      data: seriesData,
+      smooth: true,
+      symbol: 'circle',
+      symbolSize: 6,
+      lineStyle: {
+        width: 2,
+        color: '#409eff'
+      },
+      itemStyle: {
+        color: '#409eff'
+      }
+    })
+  }
+
+  if (lineData2.value.length > 0) {
+    const dataMap = {}
+    lineData2.value.forEach(item => {
+      dataMap[`${item.year}-${String(item.month).padStart(2, '0')}`] = item.price
+    })
+    const seriesData = xAxisData.map(time => dataMap[time] ?? null)
+    series.push({
+      name: getAreaShortName(area2.value),
+      type: 'line',
+      data: seriesData,
+      smooth: true,
+      symbol: 'circle',
+      symbolSize: 6,
+      lineStyle: {
+        width: 2,
+        color: '#f56c6c'
+      },
+      itemStyle: {
+        color: '#f56c6c'
+      }
+    })
+  }
+
+  if (series.length === 0) {
+    lineChartInstance.clear()
+    return
+  }
+
+  const option = {
+    title: {
+      text: '房价走势对比',
+      left: 'center',
+      top: 5
+    },
+    tooltip: {
+      trigger: 'axis',
+      formatter: function (params) {
+        let html = params[0].axisValue + '<br/>'
+        params.forEach(param => {
+          if (param.value !== null && param.value !== undefined) {
+            html += `${param.marker} ${param.seriesName}: ${param.value}元/㎡<br/>`
+          }
+        })
+        return html
+      }
+    },
+    legend: {
+      top: 45,
+      left: 'center',
+      textStyle: {
+        fontSize: 12
+      }
+    },
+    toolbox: {
+      feature: {
+        saveAsImage: {
+          title: '下载图片',
+          type: 'png',
+          name: '房价走势对比'
+        }
+      },
+      right: 10,
+      top: 10
+    },
+    grid: {
+      left: '5%',
+      right: '5%',
+      bottom: '12%',
+      top: '80px',
+      containLabel: true
+    },
+    xAxis: {
+      type: 'category',
+      boundaryGap: false,
+      data: xAxisData,
+      axisLabel: {
+        rotate: 45,
+        fontSize: 11
+      }
+    },
+    yAxis: {
+      type: 'value',
+      name: '价格(元/㎡)',
+      axisLabel: {
+        formatter: '{value}'
+      }
+    },
+    dataZoom: [
+      {
+        type: 'slider',
+        start: 0,
+        end: 100
+      },
+      {
+        type: 'inside',
+        start: 0,
+        end: 100
+      }
+    ],
+    series
+  }
+  lineChartInstance.setOption(option, true)
+}
+
 const handleReset = () => {
   area1.value = {
     province: '',
@@ -357,8 +585,13 @@ const handleReset = () => {
   townOptions2.value = []
   price1.value = null
   price2.value = null
+  lineData1.value = []
+  lineData2.value = []
   if (chartInstance) {
     chartInstance.clear()
+  }
+  if (lineChartInstance) {
+    lineChartInstance.clear()
   }
 }
 
@@ -368,6 +601,7 @@ onMounted(() => {
   loadMonths()
   nextTick(() => {
     initChart()
+    initLineChart()
   })
 })
 </script>
@@ -436,10 +670,6 @@ onMounted(() => {
             </el-col>
           </el-row>
         </el-form>
-        <div v-if="price1 !== null" class="price-display">
-          <span class="price-label">房价：</span>
-          <span class="price-value">{{ price1 }} 元/㎡</span>
-        </div>
       </div>
 
       <div class="area-item">
@@ -497,10 +727,6 @@ onMounted(() => {
             </el-col>
           </el-row>
         </el-form>
-        <div v-if="price2 !== null" class="price-display">
-          <span class="price-label">房价：</span>
-          <span class="price-value">{{ price2 }} 元/㎡</span>
-        </div>
       </div>
     </div>
 
@@ -510,6 +736,10 @@ onMounted(() => {
 
     <div style="margin-top: 20px;">
       <div ref="chartRef" style="width: 100%; height: 500px;"></div>
+    </div>
+
+    <div style="margin-top: 20px;">
+      <div ref="lineChartRef" style="width: 100%; height: 500px;"></div>
     </div>
   </el-card>
 </template>
