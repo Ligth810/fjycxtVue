@@ -166,3 +166,62 @@ export const analyzeWithDeepSeek = async (messages, onChunk) => {
   }
 }
 
+//Nodapi - 流式请求（使用 Fetch API）
+// export const analyzeWithDeepSeek = async (messages, onChunk) => {
+//   const apiKey = 'sk-dRPeFfE7yQqBT8pUPBio64hKPQOj5YfwcJwrAwntqjRLE5kY'
+//   const baseURL = 'https://www.nodapi.com/v1'
+  
+//   try {
+//     const response = await fetch(`${baseURL}/chat/completions`, {
+//       method: 'POST',
+//       headers: {
+//         'Content-Type': 'application/json',
+//         'Authorization': `Bearer ${apiKey}`
+//       },
+//       body: JSON.stringify({
+//         model: 'gemini-3.1-flash-lite-preview',
+//         messages: messages,
+//         temperature: 0.7,
+//         max_tokens: 2000,
+//         stream: true
+//       })
+//     })
+    
+//     if (!response.ok) {
+//       throw new Error(`HTTP error! status: ${response.status}`)
+//     }
+    
+//     const reader = response.body.getReader()
+//     const decoder = new TextDecoder()
+    
+//     while (true) {
+//       const { done, value } = await reader.read()
+//       if (done) break
+      
+//       const chunk = decoder.decode(value, { stream: true })
+//       const lines = chunk.split('\n').filter(line => line.trim())
+      
+//       for (const line of lines) {
+//         if (line.startsWith('data: ')) {
+//           const dataStr = line.slice(6)
+//           if (dataStr === '[DONE]') continue
+          
+//           try {
+//             const data = JSON.parse(dataStr)
+//             if (data.choices && data.choices.length > 0 && data.choices[0].delta) {
+//               const content = data.choices[0].delta.content
+//               if (content) {
+//                 onChunk(content)
+//               }
+//             }
+//           } catch (e) {
+//             // 忽略解析错误
+//           }
+//         }
+//       }
+//     }
+//   } catch (error) {
+//     console.error('魔塔社区 API调用失败:', error)
+//     throw error
+//   }
+// }
