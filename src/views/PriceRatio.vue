@@ -236,7 +236,7 @@ const renderChangeRateChart = () => {
   const locationInfo = `${areaSearchForm.value.province}-${areaSearchForm.value.city}-${areaSearchForm.value.county}-${areaSearchForm.value.town}`
   const option = {
     title: {
-      text: `${locationInfo} 环比涨幅走势`,
+      text: `${locationInfo} 环比走势`,
       left: 'center',
       top: 5
     },

@@ -108,7 +108,7 @@ onMounted(() => {
   <el-card>
     <template #header>
       <div class="card-header">
-        <span>交流</span>
+        <span>用户交流</span>
       </div>
     </template>
 
