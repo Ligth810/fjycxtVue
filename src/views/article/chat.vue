@@ -1,7 +1,8 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { getArticleTotalPageList, getArticleById } from '@/api/user/article.js'
+import { getArticleTotalPageList, getArticleAndComment } from '@/api/user/article.js'
+import { addComment, deleteComment } from '@/api/user/comment.js'
 import { useUserInfoStore } from '@/stores/userinfo.js'
 
 const userInfo = useUserInfoStore()
@@ -17,8 +18,12 @@ const articleDetail = ref({
   content: '',
   coverImg: '',
   name: '',
-  uploadTime: ''
+  uploadTime: '',
+  userId: ''
 })
+const commentList = ref([])
+const newComment = ref('')
+const currentArticleId = ref('')
 
 const searchForm = ref({
   keyword: ''
@@ -83,19 +88,56 @@ const getAuthorName = (name) => {
   return name || '未知'
 }
 
+const isOwnComment = (commentUserId, articleUserId) => {
+  return userInfo.info.id === commentUserId || userInfo.info.id === articleUserId
+}
+
 const handleViewDetail = async (id) => {
-  const res = await getArticleById(id)
+  currentArticleId.value = id
+  const res = await getArticleAndComment(id)
   let data = null
   data = res.data.data
   if (data) {
     articleDetail.value = {
-      title: data.title,
-      content: data.content,
-      coverImg: data.coverImg,
-      name: data.name,
-      uploadTime: data.uploadTime
+      title: data.article.title,
+      content: data.article.content,
+      coverImg: data.article.coverImg,
+      name: data.article.name,
+      uploadTime: data.article.uploadTime,
+      userId: data.article.userId
     }
+    commentList.value = data.commentList || []
     detailDialogVisible.value = true
+    newComment.value = ''
+  }
+}
+
+const handleAddComment = async () => {
+  if (!newComment.value.trim()) {
+    ElMessage.warning('请输入评论内容')
+    return
+  }
+  try {
+    await addComment({
+      content: newComment.value,
+      articleId: currentArticleId.value
+    })
+    ElMessage.success('评论成功')
+    // 刷新评论列表
+    await handleViewDetail(currentArticleId.value)
+  } catch (error) {
+    ElMessage.error('评论失败')
+  }
+}
+
+const handleDeleteComment = async (id) => {
+  try {
+    await deleteComment(id)
+    ElMessage.success('删除成功')
+    // 刷新评论列表
+    await handleViewDetail(currentArticleId.value)
+  } catch (error) {
+    ElMessage.error('删除失败')
   }
 }
 
@@ -153,6 +195,25 @@ onMounted(() => {
       </div>
       <div class="detail-content">
         <pre>{{ articleDetail.content }}</pre>
+      </div>
+      
+      <el-divider content-position="left">评论</el-divider>
+      
+      <div class="comment-list">
+        <div v-for="comment in commentList" :key="comment.id" class="comment-item">
+        <div class="comment-header">
+          <span class="comment-author">{{ getAuthorName(comment.name) }}</span>
+          <span class="comment-time">{{ formatDate(comment.uploadTime) }}</span>
+          <el-button v-if="isOwnComment(comment.userId, articleDetail.userId)" type="danger" size="small" @click="handleDeleteComment(comment.id)">删除</el-button>
+        </div>
+        <div class="comment-content">{{ comment.content }}</div>
+      </div>
+      <div v-if="commentList.length === 0" class="no-comment">暂无评论</div>
+    </div>
+      
+      <div class="comment-input-area">
+        <el-input v-model="newComment" type="textarea" :rows="3" placeholder="请输入评论内容..." />
+        <el-button type="primary" @click="handleAddComment" style="margin-top: 10px;">发送</el-button>
       </div>
     </div>
   </el-dialog>
@@ -284,5 +345,54 @@ onMounted(() => {
   word-wrap: break-word;
   margin: 0;
   font-family: inherit;
+}
+
+.comment-list {
+  margin-top: 10px;
+}
+
+.comment-item {
+  padding: 15px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.comment-item:last-child {
+  border-bottom: none;
+}
+
+.comment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.comment-author {
+  font-size: 14px;
+  font-weight: bold;
+  color: #409eff;
+}
+
+.comment-time {
+  font-size: 12px;
+  color: #909399;
+}
+
+.comment-content {
+  font-size: 14px;
+  color: #606266;
+  line-height: 1.6;
+}
+
+.no-comment {
+  text-align: center;
+  color: #909399;
+  padding: 20px;
+}
+
+.comment-input-area {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #ebeef5;
 }
 </style>

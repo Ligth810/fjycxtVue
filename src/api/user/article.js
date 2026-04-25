@@ -38,6 +38,15 @@ export const getArticleById = (id) => {
   })
 }
 
+// 获取文章详情及评论列表
+export const getArticleAndComment = (id) => {
+  return instance.post('/article/getArticleAndComment', null, {
+    params: {
+      id
+    }
+  })
+}
+
 // 发布文章
 export const uploadArticle = (id) => {
   return instance.post('/article/uploadArticle', null, {
