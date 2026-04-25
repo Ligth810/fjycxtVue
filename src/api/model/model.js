@@ -106,7 +106,7 @@ export const crawler = (data) => {
 // }
 
 
-//魔塔社区 - 流式请求（使用 Fetch API）
+// 魔塔社区 - 流式请求（使用 Fetch API）
 export const analyzeWithDeepSeek = async (messages, onChunk) => {
   const apiKey = 'ms-e9ff31bc-53c0-4ded-9643-dc6eedf50a4b'
   const baseURL = 'https://api-inference.modelscope.cn/v1'
@@ -119,7 +119,7 @@ export const analyzeWithDeepSeek = async (messages, onChunk) => {
         'Authorization': `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: 'deepseek-ai/DeepSeek-V3.2',
+        model: 'deepseek-ai/DeepSeek-V4-Pro',
         messages: messages,
         temperature: 0.7,
         max_tokens: 2000,
