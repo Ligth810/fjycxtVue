@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { getArticleTotalPageList, getArticleAndComment } from '@/api/user/article.js'
 import { addComment, deleteComment } from '@/api/user/comment.js'
 import { useUserInfoStore } from '@/stores/userinfo.js'
@@ -132,12 +132,23 @@ const handleAddComment = async () => {
 
 const handleDeleteComment = async (id) => {
   try {
+    await ElMessageBox.confirm(
+      '您确定要删除这条评论吗？',
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
     await deleteComment(id)
     ElMessage.success('删除成功')
     // 刷新评论列表
     await handleViewDetail(currentArticleId.value)
   } catch (error) {
-    ElMessage.error('删除失败')
+    if (error !== 'cancel') {
+      ElMessage.error('删除失败')
+    }
   }
 }
 
