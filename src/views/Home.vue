@@ -14,7 +14,6 @@ const selectedYear = ref(2025)
 const selectedMonth = ref(12)
 const predictCount = ref(0)
 const popularAreaData = ref([])
-
 const jgqjzbData = ref([])
 const jgProvince = ref('')
 const jgCity = ref('')
@@ -22,8 +21,9 @@ const jgProvinceOptions = ref([])
 const jgCityOptions = ref([])
 const jgSelectedYear = ref(2025)
 const jgSelectedMonth = ref(12)
-
 const articleList = ref([])
+const detailDialogVisible = ref(false)
+
 const articleDetail = ref({
   title: '',
   content: '',
@@ -31,8 +31,8 @@ const articleDetail = ref({
   name: '',
   uploadTime: ''
 })
-const detailDialogVisible = ref(false)
 
+// 获取房价最高地区数据
 const fetchData = async () => {
   try {
     const res = await getMostHeightFjArea(selectedYear.value, selectedMonth.value)
@@ -64,6 +64,7 @@ const fetchMonths = async () => {
   months.value = await fetchOptions(getAllMonths)
 }
 
+// 绘制房价最高地区柱状图
 const initChart = () => {
   const chartDom = document.getElementById('top20-chart')
   // 确保容器有足够高度
@@ -79,7 +80,6 @@ const initChart = () => {
     if (item.town) result += '-' + item.town
     return result
   })
-
   const seriesData = chartData.value.map(item => item.price)
   const option = {
     tooltip: {
@@ -137,6 +137,7 @@ const initChart = () => {
   }
 }
 
+// 绘制热门区域柱状图
 const initPopularAreaChart = () => {
   const chartDom = document.getElementById('popular-area-chart')
   // 确保容器有足够高度
@@ -220,7 +221,6 @@ const initPopularAreaChart = () => {
 let chartCleanup = null
 let popularAreaChartCleanup = null
 let jgqjzbChartCleanup = null
-
 const loadJgProvinces = async () => {
   const res = await getDropdownData('', '', '')
   let data = null
@@ -295,6 +295,7 @@ const fetchJgqjzbData = async () => {
   }
 }
 
+// 绘制房价预测占比饼图
 const initJgqjzbChart = () => {
   const chartDom = document.getElementById('jgqjzb-chart')
   if (jgqjzbChartCleanup) {
@@ -360,12 +361,10 @@ const initJgqjzbChart = () => {
     }
     myChart.setOption(option, true)
   }
-
   const resizeObserver = new ResizeObserver(() => {
     myChart.resize()
   })
   resizeObserver.observe(chartDom)
-
   jgqjzbChartCleanup = () => {
     resizeObserver.disconnect()
     myChart.dispose()
@@ -394,10 +393,8 @@ const fetchArticleList = async () => {
 
 const fetchPredictCount = async () => {
   const res = await getPredictCount()
-  // 后端直接返回数字，没有code和data包装
   let count = 0
   count = res.data.data
-  // 确保是数字类型
   if (typeof count === 'number') {
     predictCount.value = count
   } else {
@@ -407,10 +404,8 @@ const fetchPredictCount = async () => {
 
 const fetchPopularAreaData = async () => {
   const res = await getMostPopularArea()
-  // 后端直接返回List<MostPopularAreaVO>，没有code和data包装
   let data = []
   data = res.data.data
-  // 确保是数组类型
   if (Array.isArray(data)) {
     popularAreaData.value = data
     // 确保DOM更新完成后再初始化图表
