@@ -37,7 +37,6 @@ const fetchData = async () => {
   try {
     const res = await getMostHeightFjArea(selectedYear.value, selectedMonth.value)
     chartData.value = res.data.data
-    // 确保DOM更新完成后再初始化图表
     nextTick(() => {
       initChart()
     })
@@ -53,6 +52,25 @@ const fetchOptions = async (apiCall, defaultOptions = []) => {
     return res.data.data
   } catch (error) {
     return defaultOptions
+  }
+}
+
+const loadJgProvinces = async () => {
+  const res = await getDropdownData('', '', '')
+  let data = null
+  data = res.data.data
+  if (data) {
+    jgProvinceOptions.value = data
+  }
+}
+
+const loadJgCities = async () => {
+  if (!jgProvince.value) return
+  const res = await getDropdownData(jgProvince.value, '', '')
+  let data = null
+  data = res.data.data
+  if (data) {
+    jgCityOptions.value = data
   }
 }
 
@@ -134,6 +152,22 @@ const initChart = () => {
   chartCleanup = () => {
     resizeObserver.disconnect()
     myChart.dispose()
+  }
+}
+
+// 获取热门区域数据
+const fetchPopularAreaData = async () => {
+  const res = await getMostPopularArea()
+  let data = []
+  data = res.data.data
+  if (Array.isArray(data)) {
+    popularAreaData.value = data
+    // 确保DOM更新完成后再初始化图表
+    nextTick(() => {
+      initPopularAreaChart()
+    })
+  } else {
+    popularAreaData.value = []
   }
 }
 
@@ -221,46 +255,8 @@ const initPopularAreaChart = () => {
 let chartCleanup = null
 let popularAreaChartCleanup = null
 let jgqjzbChartCleanup = null
-const loadJgProvinces = async () => {
-  const res = await getDropdownData('', '', '')
-  let data = null
-  data = res.data.data
-  if (data) {
-    jgProvinceOptions.value = data
-  }
-}
 
-const loadJgCities = async () => {
-  if (!jgProvince.value) return
-  const res = await getDropdownData(jgProvince.value, '', '')
-  let data = null
-  data = res.data.data
-  if (data) {
-    jgCityOptions.value = data
-  }
-}
-
-const handleJgProvinceChange = () => {
-  jgCity.value = ''
-  jgCityOptions.value = []
-  if (jgProvince.value) {
-    loadJgCities()
-  }
-  fetchJgqjzbData()
-}
-
-const handleJgCityChange = () => {
-  fetchJgqjzbData()
-}
-
-const handleJgYearChange = () => {
-  fetchJgqjzbData()
-}
-
-const handleJgMonthChange = () => {
-  fetchJgqjzbData()
-}
-
+// 获取房价预测占比数据
 const fetchJgqjzbData = async () => {
   try {
     const requestData = {
@@ -371,6 +367,27 @@ const initJgqjzbChart = () => {
   }
 }
 
+const handleJgProvinceChange = () => {
+  jgCity.value = ''
+  jgCityOptions.value = []
+  if (jgProvince.value) {
+    loadJgCities()
+  }
+  fetchJgqjzbData()
+}
+
+const handleJgCityChange = () => {
+  fetchJgqjzbData()
+}
+
+const handleJgYearChange = () => {
+  fetchJgqjzbData()
+}
+
+const handleJgMonthChange = () => {
+  fetchJgqjzbData()
+}
+
 const handleYearChange = () => {
   if (selectedYear.value && selectedMonth.value) {
     fetchData()
@@ -399,21 +416,6 @@ const fetchPredictCount = async () => {
     predictCount.value = count
   } else {
     predictCount.value = 0
-  }
-}
-
-const fetchPopularAreaData = async () => {
-  const res = await getMostPopularArea()
-  let data = []
-  data = res.data.data
-  if (Array.isArray(data)) {
-    popularAreaData.value = data
-    // 确保DOM更新完成后再初始化图表
-    nextTick(() => {
-      initPopularAreaChart()
-    })
-  } else {
-    popularAreaData.value = []
   }
 }
 

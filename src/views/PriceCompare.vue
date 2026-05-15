@@ -7,10 +7,8 @@ import * as echarts from 'echarts'
 
 const chartRef = ref(null)
 let chartInstance = null
-
 const lineChartRef = ref(null)
 let lineChartInstance = null
-
 const years = ref([])
 const months = ref([])
 

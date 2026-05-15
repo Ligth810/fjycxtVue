@@ -116,6 +116,7 @@ const handleTownChange = () => {
   fetchDataList()
 }
 
+// 获取历史房价数据
 const fetchDataList = async () => {
   loading.value = true
   try {
@@ -392,7 +393,6 @@ const initChart = () => {
 //     }
 //   )
 // }
-
 
 // 工具函数：JSONP请求（解决跨域）
 const jsonp = (url) => {

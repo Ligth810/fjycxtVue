@@ -19,7 +19,6 @@ const chartInstance1 = ref(null)
 const chartInstance2 = ref(null)
 let chartCleanup1 = null
 let chartCleanup2 = null
-
 const changeRateChartData = ref([])
 const changeRateChartRef = ref(null)
 let changeRateChartInstance = null
@@ -35,7 +34,6 @@ const provinceOptions = ref([])
 const cityOptions = ref([])
 const countyOptions = ref([])
 const townOptions = ref([])
-
 const fetchYears = async () => {
   const res = await getAllYears()
   years.value = res.data.data || []
@@ -167,46 +165,200 @@ const handleAreaReset = () => {
   }
 }
 
-const handleDrawChangeRateChart = async () => {
-  if (!areaSearchForm.value.province || !areaSearchForm.value.city || !areaSearchForm.value.county || !areaSearchForm.value.town) {
-    ElMessage.warning('请先选择省、市、县、区域')
-    return
+// 绘制涨幅最高的地区柱状图
+const initMostChangeRateChart = () => {
+  const chartDom = document.getElementById('most-change-rate-chart')
+  if (chartInstance1.value) {
+    chartInstance1.value.dispose()
+  }
+  chartInstance1.value = echarts.init(chartDom)
+  const data = mostChangeRateData.value.map(item => ({
+    name: `${item.city}-${item.county}-${item.town}`,
+    value: item.changeRate
+  }))
+  const option = {
+    title: {
+      text: '涨幅最高的地区',
+      left: 'center',
+      textStyle: {
+        fontSize: 16,
+        fontWeight: 'bold'
+      }
+    },
+    tooltip: {
+      trigger: 'item',
+      formatter: function (params) {
+        return `${params.name}<br/>涨幅: ${params.value}%`
+      }
+    },
+    toolbox: {
+      feature: {
+        saveAsImage: {
+          title: '下载图片',
+          type: 'png',
+          name: '涨幅最高的地区'
+        }
+      },
+      right: 10,
+    },
+    grid: {
+      left: '5%',
+      right: '5%',
+      bottom: '15%',
+      top: '15%',
+      containLabel: true
+    },
+    xAxis: {
+      type: 'category',
+      data: data.map(item => item.name),
+      axisLabel: {
+        interval: 0,
+        rotate: 45,
+        fontSize: 13
+      }
+    },
+    yAxis: {
+      type: 'value',
+      name: '涨幅(%)',
+      axisLabel: {
+        formatter: '{value}%'
+      }
+    },
+    series: [
+      {
+        name: '涨幅',
+        type: 'bar',
+        data: data.map(item => item.value),
+        barWidth: '60%',
+        itemStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: '#ff7875' },
+            { offset: 1, color: '#f56c6c' }
+          ]),
+          borderRadius: [4, 4, 0, 0]
+        },
+
+      }
+    ]
+  }
+  chartInstance1.value.setOption(option)
+  const resizeObserver = new ResizeObserver(() => {
+    chartInstance1.value && chartInstance1.value.resize()
+  })
+  resizeObserver.observe(chartDom)
+  chartCleanup1 = () => {
+    resizeObserver.disconnect()
+    chartInstance1.value && chartInstance1.value.dispose()
+  }
+}
+
+// 绘制跌幅最高的地区柱状图
+const initLowChangeRateChart = () => {
+  const chartDom = document.getElementById('low-change-rate-chart')
+  if (chartInstance2.value) {
+    chartInstance2.value.dispose()
   }
 
-  try {
-    const reqData = {
-      province: areaSearchForm.value.province,
-      city: areaSearchForm.value.city,
-      county: areaSearchForm.value.county,
-      town: areaSearchForm.value.town,
-      pageNum: 1,
-      pageSize: 1000
-    }
-    if (areaSearchForm.value.startTime) {
-      reqData.startTime = areaSearchForm.value.startTime
-    }
-    if (areaSearchForm.value.endTime) {
-      reqData.endTime = areaSearchForm.value.endTime
-    }
-    const res = await getFjPageList(reqData)
-    let data = null
-    data = res.data.data.records
-    if (data.length === 0) {
-      ElMessage.warning('暂无数据可绘制')
-      return
-    }
-    changeRateChartData.value = data.sort((a, b) => {
-      if (a.year !== b.year) {
-        return a.year - b.year
+  chartInstance2.value = echarts.init(chartDom)
+  const data = lowChangeRateData.value.map(item => ({
+    name: `${item.city}-${item.county}-${item.town}`,
+    value: item.changeRate
+  }))
+
+  const option = {
+    title: {
+      text: '跌幅最高的地区',
+      left: 'center',
+      textStyle: {
+        fontSize: 16,
+        fontWeight: 'bold'
       }
-      return a.month - b.month
-    })
-    nextTick(() => {
-      renderChangeRateChart()
-    })
-  } catch (error) {
-    ElMessage.error('获取图表数据失败')
+    },
+    tooltip: {
+      trigger: 'item',
+      formatter: function (params) {
+        return `${params.name}<br/>跌幅: ${params.value}%`
+      }
+    },
+    toolbox: {
+      feature: {
+        saveAsImage: {
+          title: '下载图片',
+          type: 'png',
+          name: '跌幅最高的地区'
+        }
+      },
+      right: 10,
+    },
+    grid: {
+      left: '5%',
+      right: '5%',
+      bottom: '15%',
+      top: '15%',
+      containLabel: true
+    },
+    xAxis: {
+      type: 'category',
+      data: data.map(item => item.name),
+      axisLabel: {
+        interval: 0,
+        rotate: 45,
+        fontSize: 13
+      }
+    },
+    yAxis: {
+      type: 'value',
+      name: '跌幅(%)',
+      axisLabel: {
+        formatter: '{value}%'
+      },
+      axisTick: {
+        show: true,
+        inside: true
+      },
+      axisLine: {
+        show: true,
+        lineStyle: {
+          color: '#ccc'
+        }
+      },
+      splitLine: {
+        show: true,
+        lineStyle: {
+          color: '#f0f0f0'
+        }
+      }
+    },
+    series: [
+      {
+        name: '跌幅',
+        type: 'bar',
+        data: data.map(item => item.value),
+        barWidth: '60%',
+        itemStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: '#95de64' },
+            { offset: 1, color: '#67c23a' }
+          ]),
+          borderRadius: [0, 0, 4, 4]
+        },
+      }
+    ]
   }
+  chartInstance2.value.setOption(option)
+  const resizeObserver = new ResizeObserver(() => {
+    chartInstance2.value && chartInstance2.value.resize()
+  })
+  resizeObserver.observe(chartDom)
+  chartCleanup2 = () => {
+    resizeObserver.disconnect()
+    chartInstance2.value && chartInstance2.value.dispose()
+  }
+}
+
+const initCharts = () => {
+  initMostChangeRateChart()
+  initLowChangeRateChart()
 }
 
 const initChangeRateChart = () => {
@@ -220,6 +372,7 @@ const initChangeRateChart = () => {
   })
 }
 
+// 绘制环比涨幅走势图表
 const renderChangeRateChart = () => {
   if (!changeRateChartInstance) {
     initChangeRateChart()
@@ -317,199 +470,44 @@ const renderChangeRateChart = () => {
   changeRateChartInstance.setOption(option, true)
 }
 
-const initCharts = () => {
-  initMostChangeRateChart()
-  initLowChangeRateChart()
-}
-
-const initMostChangeRateChart = () => {
-  const chartDom = document.getElementById('most-change-rate-chart')
-  if (chartInstance1.value) {
-    chartInstance1.value.dispose()
+const handleDrawChangeRateChart = async () => {
+  if (!areaSearchForm.value.province || !areaSearchForm.value.city || !areaSearchForm.value.county || !areaSearchForm.value.town) {
+    ElMessage.warning('请先选择省、市、县、区域')
+    return
   }
-  chartInstance1.value = echarts.init(chartDom)
-  const data = mostChangeRateData.value.map(item => ({
-    name: `${item.city}-${item.county}-${item.town}`,
-    value: item.changeRate
-  }))
-  const option = {
-    title: {
-      text: '涨幅最高的地区',
-      left: 'center',
-      textStyle: {
-        fontSize: 16,
-        fontWeight: 'bold'
+  try {
+    const reqData = {
+      province: areaSearchForm.value.province,
+      city: areaSearchForm.value.city,
+      county: areaSearchForm.value.county,
+      town: areaSearchForm.value.town,
+      pageNum: 1,
+      pageSize: 1000
+    }
+    if (areaSearchForm.value.startTime) {
+      reqData.startTime = areaSearchForm.value.startTime
+    }
+    if (areaSearchForm.value.endTime) {
+      reqData.endTime = areaSearchForm.value.endTime
+    }
+    const res = await getFjPageList(reqData)
+    let data = null
+    data = res.data.data.records
+    if (data.length === 0) {
+      ElMessage.warning('暂无数据可绘制')
+      return
+    }
+    changeRateChartData.value = data.sort((a, b) => {
+      if (a.year !== b.year) {
+        return a.year - b.year
       }
-    },
-    tooltip: {
-      trigger: 'item',
-      formatter: function (params) {
-        return `${params.name}<br/>涨幅: ${params.value}%`
-      }
-    },
-    toolbox: {
-      feature: {
-        saveAsImage: {
-          title: '下载图片',
-          type: 'png',
-          name: '涨幅最高的地区'
-        }
-      },
-      right: 10,
-    },
-    grid: {
-      left: '5%',
-      right: '5%',
-      bottom: '15%',
-      top: '15%',
-      containLabel: true
-    },
-    xAxis: {
-      type: 'category',
-      data: data.map(item => item.name),
-      axisLabel: {
-        interval: 0,
-        rotate: 45,
-        fontSize: 13
-      }
-    },
-    yAxis: {
-      type: 'value',
-      name: '涨幅(%)',
-      axisLabel: {
-        formatter: '{value}%'
-      }
-    },
-    series: [
-      {
-        name: '涨幅',
-        type: 'bar',
-        data: data.map(item => item.value),
-        barWidth: '60%',
-        itemStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: '#ff7875' },
-            { offset: 1, color: '#f56c6c' }
-          ]),
-          borderRadius: [4, 4, 0, 0]
-        },
-
-      }
-    ]
-  }
-
-  chartInstance1.value.setOption(option)
-  const resizeObserver = new ResizeObserver(() => {
-    chartInstance1.value && chartInstance1.value.resize()
-  })
-  resizeObserver.observe(chartDom)
-  chartCleanup1 = () => {
-    resizeObserver.disconnect()
-    chartInstance1.value && chartInstance1.value.dispose()
-  }
-}
-
-const initLowChangeRateChart = () => {
-  const chartDom = document.getElementById('low-change-rate-chart')
-  if (chartInstance2.value) {
-    chartInstance2.value.dispose()
-  }
-
-  chartInstance2.value = echarts.init(chartDom)
-  const data = lowChangeRateData.value.map(item => ({
-    name: `${item.city}-${item.county}-${item.town}`,
-    value: item.changeRate
-  }))
-
-  const option = {
-    title: {
-      text: '跌幅最高的地区',
-      left: 'center',
-      textStyle: {
-        fontSize: 16,
-        fontWeight: 'bold'
-      }
-    },
-    tooltip: {
-      trigger: 'item',
-      formatter: function (params) {
-        return `${params.name}<br/>跌幅: ${params.value}%`
-      }
-    },
-    toolbox: {
-      feature: {
-        saveAsImage: {
-          title: '下载图片',
-          type: 'png',
-          name: '跌幅最高的地区'
-        }
-      },
-      right: 10,
-    },
-    grid: {
-      left: '5%',
-      right: '5%',
-      bottom: '15%',
-      top: '15%',
-      containLabel: true
-    },
-    xAxis: {
-      type: 'category',
-      data: data.map(item => item.name),
-      axisLabel: {
-        interval: 0,
-        rotate: 45,
-        fontSize: 13
-      }
-    },
-    yAxis: {
-      type: 'value',
-      name: '跌幅(%)',
-      axisLabel: {
-        formatter: '{value}%'
-      },
-      axisTick: {
-        show: true,
-        inside: true
-      },
-      axisLine: {
-        show: true,
-        lineStyle: {
-          color: '#ccc'
-        }
-      },
-      splitLine: {
-        show: true,
-        lineStyle: {
-          color: '#f0f0f0'
-        }
-      }
-    },
-    series: [
-      {
-        name: '跌幅',
-        type: 'bar',
-        data: data.map(item => item.value),
-        barWidth: '60%',
-        itemStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: '#95de64' },
-            { offset: 1, color: '#67c23a' }
-          ]),
-          borderRadius: [0, 0, 4, 4]
-        },
-      }
-    ]
-  }
-
-  chartInstance2.value.setOption(option)
-  const resizeObserver = new ResizeObserver(() => {
-    chartInstance2.value && chartInstance2.value.resize()
-  })
-  resizeObserver.observe(chartDom)
-  chartCleanup2 = () => {
-    resizeObserver.disconnect()
-    chartInstance2.value && chartInstance2.value.dispose()
+      return a.month - b.month
+    })
+    nextTick(() => {
+      renderChangeRateChart()
+    })
+  } catch (error) {
+    ElMessage.error('获取图表数据失败')
   }
 }
 
