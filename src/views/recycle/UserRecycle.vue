@@ -35,13 +35,7 @@ const fetchUserList = async () => {
     }
     const res = await getUserRecycleList(params)
     let data = null
-    if (res.data && res.data.records) {
-      data = res.data
-    } else if (res.data && res.data.data && res.data.data.records) {
-      data = res.data.data
-    } else if (res.records) {
-      data = res
-    }
+    data = res.data.data
     if (data) {
       userList.value = data.records || []
       total.value = data.total || 0

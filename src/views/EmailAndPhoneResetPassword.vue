@@ -1,170 +1,3 @@
-<template>
-  <div class="background-div">
-    <div class="reset-password-container">
-      <div class="reset-password-card">
-        <el-form class="reset-password-form">
-          <h2 class="title">重置密码</h2>
-          
-          <!-- 登录方式切换 -->
-          <div class="login-tabs">
-            <div class="tab-item" :class="{ active: resetType === 'email' }" @click="resetType = 'email'">
-              邮箱重置
-            </div>
-            <div class="tab-item" :class="{ active: resetType === 'phone' }" @click="resetType = 'phone'">
-              手机号重置
-            </div>
-          </div>
-
-          <!-- 邮箱重置表单 -->
-          <div v-if="resetType === 'email'" class="form-container">
-            <el-form ref="emailFormRef" :rules="emailRules" :model="emailFormData" @submit.prevent>
-              <el-form-item prop="email">
-                <el-input
-                  v-model="emailFormData.email"
-                  type="email"
-                  placeholder="请输入邮箱"
-                  :prefix-icon="Message"
-                  size="large"
-                  clearable
-                />
-              </el-form-item>
-              <el-form-item prop="code" class="code-item">
-                <div class="code-container">
-                  <el-input
-                    v-model="emailFormData.code"
-                    placeholder="请输入验证码"
-                    :prefix-icon="Check"
-                    size="large"
-                    class="code-input"
-                  />
-                  <el-button
-                    :disabled="emailCountdown > 0 || emailCodeSending"
-                    @click="sendEmailCode"
-                    type="primary"
-                    size="large"
-                    class="code-button"
-                  >
-                    {{ emailCountdown > 0 ? `${emailCountdown}s后重试` : '获取验证码' }}
-                  </el-button>
-                </div>
-              </el-form-item>
-              <el-form-item prop="newPassword">
-                <el-input
-                  v-model="emailFormData.newPassword"
-                  type="password"
-                  placeholder="请输入新密码"
-                  :prefix-icon="Lock"
-                  size="large"
-                  show-password
-                  clearable
-                />
-              </el-form-item>
-              <el-form-item prop="confirmPassword">
-                <el-input
-                  v-model="emailFormData.confirmPassword"
-                  type="password"
-                  placeholder="请确认新密码"
-                  :prefix-icon="Lock"
-                  size="large"
-                  show-password
-                  clearable
-                />
-              </el-form-item>
-              <el-form-item>
-                <el-button
-                  type="primary"
-                  @click="handleEmailReset"
-                  :loading="emailLoading"
-                  size="large"
-                  class="reset-password-button"
-                >
-                  重置密码
-                </el-button>
-              </el-form-item>
-            </el-form>
-          </div>
-
-          <!-- 手机号重置表单 -->
-          <div v-if="resetType === 'phone'" class="form-container">
-            <el-form ref="phoneFormRef" :rules="phoneRules" :model="phoneFormData" @submit.prevent>
-              <el-form-item prop="phone">
-                <el-input
-                  v-model="phoneFormData.phone"
-                  placeholder="请输入手机号"
-                  :prefix-icon="Phone"
-                  size="large"
-                  clearable
-                />
-              </el-form-item>
-              <el-form-item prop="code" class="code-item">
-                <div class="code-container">
-                  <el-input
-                    v-model="phoneFormData.code"
-                    placeholder="请输入验证码"
-                    :prefix-icon="Check"
-                    size="large"
-                    class="code-input"
-                  />
-                  <el-button
-                    :disabled="phoneCountdown > 0 || phoneCodeSending"
-                    @click="sendPhoneCode"
-                    type="primary"
-                    size="large"
-                    class="code-button"
-                  >
-                    {{ phoneCountdown > 0 ? `${phoneCountdown}s后重试` : '获取验证码' }}
-                  </el-button>
-                </div>
-              </el-form-item>
-              <el-form-item prop="newPassword">
-                <el-input
-                  v-model="phoneFormData.newPassword"
-                  type="password"
-                  placeholder="请输入新密码"
-                  :prefix-icon="Lock"
-                  size="large"
-                  show-password
-                  clearable
-                />
-              </el-form-item>
-              <el-form-item prop="confirmPassword">
-                <el-input
-                  v-model="phoneFormData.confirmPassword"
-                  type="password"
-                  placeholder="请确认新密码"
-                  :prefix-icon="Lock"
-                  size="large"
-                  show-password
-                  clearable
-                />
-              </el-form-item>
-              <el-form-item>
-                <el-button
-                  type="primary"
-                  @click="handlePhoneReset"
-                  :loading="phoneLoading"
-                  size="large"
-                  class="reset-password-button"
-                >
-                  重置密码
-                </el-button>
-              </el-form-item>
-            </el-form>
-          </div>
-        </el-form>
-      </div>
-    </div>
-
-    <!-- 滑动验证码对话框 -->
-    <el-dialog v-model="slideVerifyVisible" title="滑动验证" width="400px" :close-on-click-modal="false"
-      :close-on-press-escape="false">
-      <div style="display: flex; justify-content: center;">
-        <Vue3SlideVerify ref="slideVerifyRef" @success="onSlideSuccess" @fail="onSlideFail" @refresh="onSlideRefresh" />
-      </div>
-    </el-dialog>
-  </div>
-</template>
-
 <script setup>
 import { ref, reactive, watch, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
@@ -459,6 +292,173 @@ watch(slideVerifyVisible, (newVal) => {
   }
 })
 </script>
+
+<template>
+  <div class="background-div">
+    <div class="reset-password-container">
+      <div class="reset-password-card">
+        <el-form class="reset-password-form">
+          <h2 class="title">重置密码</h2>
+          
+          <!-- 登录方式切换 -->
+          <div class="login-tabs">
+            <div class="tab-item" :class="{ active: resetType === 'email' }" @click="resetType = 'email'">
+              邮箱重置
+            </div>
+            <div class="tab-item" :class="{ active: resetType === 'phone' }" @click="resetType = 'phone'">
+              手机号重置
+            </div>
+          </div>
+
+          <!-- 邮箱重置表单 -->
+          <div v-if="resetType === 'email'" class="form-container">
+            <el-form ref="emailFormRef" :rules="emailRules" :model="emailFormData" @submit.prevent>
+              <el-form-item prop="email">
+                <el-input
+                  v-model="emailFormData.email"
+                  type="email"
+                  placeholder="请输入邮箱"
+                  :prefix-icon="Message"
+                  size="large"
+                  clearable
+                />
+              </el-form-item>
+              <el-form-item prop="code" class="code-item">
+                <div class="code-container">
+                  <el-input
+                    v-model="emailFormData.code"
+                    placeholder="请输入验证码"
+                    :prefix-icon="Check"
+                    size="large"
+                    class="code-input"
+                  />
+                  <el-button
+                    :disabled="emailCountdown > 0 || emailCodeSending"
+                    @click="sendEmailCode"
+                    type="primary"
+                    size="large"
+                    class="code-button"
+                  >
+                    {{ emailCountdown > 0 ? `${emailCountdown}s后重试` : '获取验证码' }}
+                  </el-button>
+                </div>
+              </el-form-item>
+              <el-form-item prop="newPassword">
+                <el-input
+                  v-model="emailFormData.newPassword"
+                  type="password"
+                  placeholder="请输入新密码"
+                  :prefix-icon="Lock"
+                  size="large"
+                  show-password
+                  clearable
+                />
+              </el-form-item>
+              <el-form-item prop="confirmPassword">
+                <el-input
+                  v-model="emailFormData.confirmPassword"
+                  type="password"
+                  placeholder="请确认新密码"
+                  :prefix-icon="Lock"
+                  size="large"
+                  show-password
+                  clearable
+                />
+              </el-form-item>
+              <el-form-item>
+                <el-button
+                  type="primary"
+                  @click="handleEmailReset"
+                  :loading="emailLoading"
+                  size="large"
+                  class="reset-password-button"
+                >
+                  重置密码
+                </el-button>
+              </el-form-item>
+            </el-form>
+          </div>
+
+          <!-- 手机号重置表单 -->
+          <div v-if="resetType === 'phone'" class="form-container">
+            <el-form ref="phoneFormRef" :rules="phoneRules" :model="phoneFormData" @submit.prevent>
+              <el-form-item prop="phone">
+                <el-input
+                  v-model="phoneFormData.phone"
+                  placeholder="请输入手机号"
+                  :prefix-icon="Phone"
+                  size="large"
+                  clearable
+                />
+              </el-form-item>
+              <el-form-item prop="code" class="code-item">
+                <div class="code-container">
+                  <el-input
+                    v-model="phoneFormData.code"
+                    placeholder="请输入验证码"
+                    :prefix-icon="Check"
+                    size="large"
+                    class="code-input"
+                  />
+                  <el-button
+                    :disabled="phoneCountdown > 0 || phoneCodeSending"
+                    @click="sendPhoneCode"
+                    type="primary"
+                    size="large"
+                    class="code-button"
+                  >
+                    {{ phoneCountdown > 0 ? `${phoneCountdown}s后重试` : '获取验证码' }}
+                  </el-button>
+                </div>
+              </el-form-item>
+              <el-form-item prop="newPassword">
+                <el-input
+                  v-model="phoneFormData.newPassword"
+                  type="password"
+                  placeholder="请输入新密码"
+                  :prefix-icon="Lock"
+                  size="large"
+                  show-password
+                  clearable
+                />
+              </el-form-item>
+              <el-form-item prop="confirmPassword">
+                <el-input
+                  v-model="phoneFormData.confirmPassword"
+                  type="password"
+                  placeholder="请确认新密码"
+                  :prefix-icon="Lock"
+                  size="large"
+                  show-password
+                  clearable
+                />
+              </el-form-item>
+              <el-form-item>
+                <el-button
+                  type="primary"
+                  @click="handlePhoneReset"
+                  :loading="phoneLoading"
+                  size="large"
+                  class="reset-password-button"
+                >
+                  重置密码
+                </el-button>
+              </el-form-item>
+            </el-form>
+          </div>
+        </el-form>
+      </div>
+    </div>
+
+    <!-- 滑动验证码对话框 -->
+    <el-dialog v-model="slideVerifyVisible" title="滑动验证" width="400px" :close-on-click-modal="false"
+      :close-on-press-escape="false">
+      <div style="display: flex; justify-content: center;">
+        <Vue3SlideVerify ref="slideVerifyRef" @success="onSlideSuccess" @fail="onSlideFail" @refresh="onSlideRefresh" />
+      </div>
+    </el-dialog>
+  </div>
+</template>
 
 <style scoped>
 .background-div {

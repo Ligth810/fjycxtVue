@@ -23,56 +23,8 @@ const predictResult = ref([])
 const historyData = ref([])
 const chartRef = ref(null)
 let chartInstance = null
-
 const aiAnalysisLoading = ref(false)
 const aiAnalysisResult = ref('')
-
-// 下载 AI 分析结果为 Markdown 文件
-const downloadAiAnalysis = () => {
-  if (!aiAnalysisResult.value) {
-    ElMessage.warning('没有可下载的分析内容')
-    return
-  }
-
-  const locationInfo = `${predictForm.value.province} ${predictForm.value.city} ${predictForm.value.county} ${predictForm.value.town}`.replace(/\s+/g, '_')
-  const date = new Date().toISOString().split('T')[0]
-  const filename = `房价分析报告_${locationInfo || '未知地区'}_${date}.md`
-
-  // 创建 Markdown 内容
-  const markdownContent = `# 房价分析报告
-
-## 分析地点
-${predictForm.value.province} ${predictForm.value.city} ${predictForm.value.county} ${predictForm.value.town}
-
-## 分析时间
-${new Date().toLocaleString('zh-CN')}
-
-## 分析内容
-
-${aiAnalysisResult.value}
-`
-
-  // 创建 Blob 对象
-  const blob = new Blob([markdownContent], { type: 'text/markdown' })
-  const url = URL.createObjectURL(blob)
-
-  // 创建下载链接
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  document.body.appendChild(a)
-
-  // 触发下载
-  a.click()
-
-  // 清理资源
-  setTimeout(() => {
-    document.body.removeChild(a)
-    URL.revokeObjectURL(url)
-  }, 100)
-
-  ElMessage.success('分析报告已下载')
-}
 
 const loadProvinces = async () => {
   try {
@@ -186,113 +138,21 @@ const handleCountyChange = () => {
   }
 }
 
+onMounted(() => {
+  loadProvinces()
+  loadMonths()
+  nextTick(() => {
+    initChart()
+  })
+})
+
 const handleTownChange = () => {
   // 清除预测结果和分析结果
   predictResult.value = []
   aiAnalysisResult.value = ''
 }
 
-const handleAiAnalysis = async () => {
-  if (predictResult.value.length === 0) {
-    ElMessage.warning('请先完成房价预测')
-    return
-  }
-  if (historyData.value.length === 0) {
-    ElMessage.warning('缺少历史数据，无法进行分析')
-    return
-  }
-  aiAnalysisLoading.value = true
-  aiAnalysisResult.value = ''
-  try {
-    const locationInfo = `${predictForm.value.province} ${predictForm.value.city} ${predictForm.value.county} ${predictForm.value.town}`
-
-    const historyDataText = historyData.value.map(item =>
-      `${item.year}年${item.month}月: ${item.price}元/㎡`
-    ).join('\n')
-
-    const predictDataText = predictResult.value.map(item =>
-      `${item.year || ''}年${item.month}月: ${item.price}元/㎡ (涨幅: ${item.changeRate || 0}%)`
-    ).join('\n')
-
-    const messages = [
-      {
-        role: 'system',
-        content: '你是一位专业的房地产市场分析师。请基于用户提供的历史房价数据和预测数据，结合当前中国房地产政策、市场规律和经济形势，对预测结果进行分析评估。'
-      },
-      {
-        role: 'user',
-        content: `请分析以下房价预测的合理性：
-
-【分析地点】
-${locationInfo}
-
-【历史数据】（按时间顺序）
-${historyDataText}
-
-【预测数据】
-${predictDataText}
-
-【分析要求】
-1. 请结合当前（2026年）中国房地产政策和经济形势
-2. 参考历史价格波动规律，评估预测趋势是否合理
-3. 判断预测涨幅是否符合市场预期
-4. 给出风险提示和投资建议
-5. 请根据分析结果，给出本次房价预测的准确率（单位：%）
-6. 请用自然语言，分点清晰地阐述你的分析观点`
-      }
-    ]
-
-    const onChunk = (content) => {
-      aiAnalysisResult.value += content
-    }
-
-    await analyzeWithDeepSeek(messages, onChunk)
-    ElMessage.success('AI分析完成')
-  } catch (error) {
-    let errorMsg = 'AI分析失败，请稍后重试'
-    if (error.response) {
-      switch (error.response.status) {
-        case 401:
-          errorMsg = 'API认证失败，请检查API Key'
-          break
-        case 402:
-          errorMsg = 'API余额不足，请充值'
-          break
-        case 429:
-          errorMsg = '请求过于频繁，请稍后再试'
-          break
-        case 500:
-        case 503:
-          errorMsg = 'AI服务暂时不可用，请稍后重试'
-          break
-      }
-    }
-    ElMessage.error(errorMsg)
-  } finally {
-    aiAnalysisLoading.value = false
-  }
-}
-
-const handlePredict = async () => {
-  if (!predictForm.value.province || !predictForm.value.city || !predictForm.value.county || !predictForm.value.town || !predictForm.value.months) {
-    ElMessage.warning('请填写完整信息')
-    return
-  }
-  try {
-    const res = await predictFastApi(predictForm.value)
-    let data = null
-    data = res.data.data
-    if (data) {
-      predictResult.value = data
-      nextTick(() => {
-        renderChart()
-      })
-    }
-  } catch (error) {
-    ElMessage.error('预测失败')
-  }
-}
-
+// 获取历史数据
 const loadHistoryData = async () => {
   if (!predictForm.value.province || !predictForm.value.city || !predictForm.value.county || !predictForm.value.town) {
     return
@@ -325,6 +185,28 @@ const loadHistoryData = async () => {
   }
 }
 
+// 预测房价
+const handlePredict = async () => {
+  if (!predictForm.value.province || !predictForm.value.city || !predictForm.value.county || !predictForm.value.town || !predictForm.value.months) {
+    ElMessage.warning('请填写完整信息')
+    return
+  }
+  try {
+    const res = await predictFastApi(predictForm.value)
+    let data = null
+    data = res.data.data
+    if (data) {
+      predictResult.value = data
+      nextTick(() => {
+        renderChart()
+      })
+    }
+  } catch (error) {
+    ElMessage.error('预测失败')
+  }
+}
+
+// 初始化图表
 const initChart = () => {
   chartInstance = echarts.init(chartRef.value)
   window.addEventListener('resize', () => {
@@ -332,6 +214,7 @@ const initChart = () => {
   })
 }
 
+// 渲染图表
 const renderChart = () => {
   if (!chartInstance) {
     initChart()
@@ -467,13 +350,121 @@ watch(() => predictResult.value, () => {
   }
 }, { deep: true })
 
-onMounted(() => {
-  loadProvinces()
-  loadMonths()
-  nextTick(() => {
-    initChart()
-  })
-})
+// AI 分析房价预测结果
+const handleAiAnalysis = async () => {
+  if (predictResult.value.length === 0) {
+    ElMessage.warning('请先完成房价预测')
+    return
+  }
+  if (historyData.value.length === 0) {
+    ElMessage.warning('缺少历史数据，无法进行分析')
+    return
+  }
+  aiAnalysisLoading.value = true
+  aiAnalysisResult.value = ''
+  try {
+    const locationInfo = `${predictForm.value.province} ${predictForm.value.city} ${predictForm.value.county} ${predictForm.value.town}`
+    const historyDataText = historyData.value.map(item =>
+      `${item.year}年${item.month}月: ${item.price}元/㎡`
+    ).join('\n')
+    const predictDataText = predictResult.value.map(item =>
+      `${item.year || ''}年${item.month}月: ${item.price}元/㎡ (涨幅: ${item.changeRate || 0}%)`
+    ).join('\n')
+    const messages = [
+      {
+        role: 'system',
+        content: '你是一位专业的房地产市场分析师。请基于用户提供的历史房价数据和预测数据，结合当前中国房地产政策、市场规律和经济形势，对预测结果进行分析评估。'
+      },
+      {
+        role: 'user',
+        content: `请分析以下房价预测的合理性：
+
+【分析地点】
+${locationInfo}
+
+【历史数据】（按时间顺序）
+${historyDataText}
+
+【预测数据】
+${predictDataText}
+
+【分析要求】
+1. 请结合当前（2026年）中国房地产政策和经济形势
+2. 参考历史价格波动规律，评估预测趋势是否合理
+3. 判断预测涨幅是否符合市场预期
+4. 给出风险提示和投资建议
+5. 请根据分析结果，给出本次房价预测的准确率（单位：%）
+6. 请用自然语言，分点清晰地阐述你的分析观点`
+      }
+    ]
+    const onChunk = (content) => {
+      aiAnalysisResult.value += content
+    }
+    await analyzeWithDeepSeek(messages, onChunk)
+    ElMessage.success('AI分析完成')
+  } catch (error) {
+    let errorMsg = 'AI分析失败，请稍后重试'
+    if (error.response) {
+      switch (error.response.status) {
+        case 401:
+          errorMsg = 'API认证失败，请检查API Key'
+          break
+        case 402:
+          errorMsg = 'API余额不足，请充值'
+          break
+        case 429:
+          errorMsg = '请求过于频繁，请稍后再试'
+          break
+        case 500:
+        case 503:
+          errorMsg = 'AI服务暂时不可用，请稍后重试'
+          break
+      }
+    }
+    ElMessage.error(errorMsg)
+  } finally {
+    aiAnalysisLoading.value = false
+  }
+}
+
+// 下载 AI 分析结果为 Markdown 文件
+const downloadAiAnalysis = () => {
+  if (!aiAnalysisResult.value) {
+    ElMessage.warning('没有可下载的分析内容')
+    return
+  }
+  const locationInfo = `${predictForm.value.province} ${predictForm.value.city} ${predictForm.value.county} ${predictForm.value.town}`.replace(/\s+/g, '_')
+  const date = new Date().toISOString().split('T')[0]
+  const filename = `房价分析报告_${locationInfo || '未知地区'}_${date}.md`
+  // 创建 Markdown 内容
+  const markdownContent = `# 房价分析报告
+
+## 分析地点
+${predictForm.value.province} ${predictForm.value.city} ${predictForm.value.county} ${predictForm.value.town}
+
+## 分析时间
+${new Date().toLocaleString('zh-CN')}
+
+## 分析内容
+${aiAnalysisResult.value}
+`
+  // 创建 Blob 对象
+  const blob = new Blob([markdownContent], { type: 'text/markdown' })
+  const url = URL.createObjectURL(blob)
+  // 创建下载链接
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  // 触发下载
+  a.click()
+  // 清理资源
+  setTimeout(() => {
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  }, 100)
+  ElMessage.success('分析报告已下载')
+}
 </script>
 
 <template>

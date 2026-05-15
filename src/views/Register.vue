@@ -4,7 +4,6 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { User, Lock, Refresh, EditPen } from '@element-plus/icons-vue'
 import { register } from '@/api/user/user'
-
 const router = useRouter()
 
 // 注册loading状态
@@ -52,16 +51,13 @@ const submitForm = async () => {
   try {
     await registerFormRef.value.validate()
     loading.value = true
-
     // 准备提交数据
     const submitData = {
       username: registerFormData.value.username,
       password: registerFormData.value.password,
       confirmPassword: registerFormData.value.confirmPassword
     }
-
     await register(submitData)
-
     ElMessage.success("注册成功，请登录")
     router.push('/login')
   } catch (error) {
@@ -189,11 +185,9 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-
   .el-form-item {
     width: 100%;
     margin-bottom: 20px;
-
     :deep(.el-form-item__content) {
       width: 100%;
     }
@@ -220,7 +214,6 @@ onUnmounted(() => {
   display: flex;
   width: 100%;
   gap: 15px;
-
   .reset-button,
   .submit-button {
     flex: 1;
@@ -236,12 +229,10 @@ onUnmounted(() => {
   margin-top: 20px;
   font-size: 14px;
   color: #606266;
-
   .link {
     color: #409EFF;
     text-decoration: none;
     margin-left: 5px;
-
     &:hover {
       text-decoration: underline;
     }

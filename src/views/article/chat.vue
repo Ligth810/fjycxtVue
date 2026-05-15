@@ -4,9 +4,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { getArticleTotalPageList, getArticleAndComment } from '@/api/user/article.js'
 import { addComment, deleteComment } from '@/api/user/comment.js'
 import { useUserInfoStore } from '@/stores/userinfo.js'
-
 const userInfo = useUserInfoStore()
-
 const dataList = ref([])
 const loading = ref(false)
 const total = ref(0)

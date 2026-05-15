@@ -39,13 +39,10 @@ const countyOptions1 = ref([])
 const countyOptions2 = ref([])
 const townOptions1 = ref([])
 const townOptions2 = ref([])
-
 const price1 = ref(null)
 const price2 = ref(null)
-
 const lineData1 = ref([])
 const lineData2 = ref([])
-
 const loadYears = async () => {
   const res = await getAllYears()
   if (res.data && res.data.data) {
@@ -99,6 +96,7 @@ const isAreaFourLevelComplete = (area) => {
   return area.province && area.city && area.county && area.town
 }
 
+// 省份选择器改变时触发
 const handleProvinceChange = (areaNum) => {
   if (areaNum === 1) {
     area1.value.city = ''
@@ -129,6 +127,7 @@ const handleProvinceChange = (areaNum) => {
   renderLineChart()
 }
 
+// 城市选择器改变时触发
 const handleCityChange = (areaNum) => {
   if (areaNum === 1) {
     area1.value.county = ''
@@ -155,6 +154,7 @@ const handleCityChange = (areaNum) => {
   renderLineChart()
 }
 
+// 区县选择器改变时触发
 const handleCountyChange = (areaNum) => {
   if (areaNum === 1) {
     area1.value.town = ''
@@ -177,6 +177,7 @@ const handleCountyChange = (areaNum) => {
   renderLineChart()
 }
 
+// 乡镇选择器改变时触发
 const handleTownChange = (areaNum) => {
   if (areaNum === 1) {
     price1.value = null
@@ -195,6 +196,7 @@ const handleTownChange = (areaNum) => {
   renderLineChart()
 }
 
+// 年份选择器改变时触发
 const handleYearChange = (areaNum) => {
   if (areaNum === 1) {
     price1.value = null
@@ -204,6 +206,7 @@ const handleYearChange = (areaNum) => {
   checkAndFetchData()
 }
 
+// 月份选择器改变时触发
 const handleMonthChange = (areaNum) => {
   if (areaNum === 1) {
     price1.value = null
@@ -252,6 +255,7 @@ const fetchAreaData = async (areaNum) => {
   }
 }
 
+// 获取历史数据
 const fetchLineData = async (areaNum) => {
   const area = areaNum === 1 ? area1.value : area2.value
   try {
@@ -306,6 +310,7 @@ const initChart = () => {
   })
 }
 
+// 绘制对比柱状图
 const renderChart = () => {
   if (!chartInstance) {
     initChart()
@@ -314,20 +319,16 @@ const renderChart = () => {
     }
     return
   }
-
   const seriesData = []
   const xAxisData = []
-
   if (price1.value !== null) {
     xAxisData.push(getAreaName(area1.value))
     seriesData.push(price1.value)
   }
-
   if (price2.value !== null) {
     xAxisData.push(getAreaName(area2.value))
     seriesData.push(price2.value)
   }
-
   const option = {
     title: {
       text: '房价对比',
@@ -413,6 +414,7 @@ const initLineChart = () => {
   })
 }
 
+// 绘制对比折线图
 const renderLineChart = () => {
   if (!lineChartInstance) {
     initLineChart()
@@ -421,7 +423,6 @@ const renderLineChart = () => {
       return
     }
   }
-
   const allTimeSet = new Set()
   lineData1.value.forEach(item => {
     allTimeSet.add(`${item.year}-${String(item.month).padStart(2, '0')}`)
@@ -430,9 +431,7 @@ const renderLineChart = () => {
     allTimeSet.add(`${item.year}-${String(item.month).padStart(2, '0')}`)
   })
   const xAxisData = [...allTimeSet].sort()
-
   const series = []
-
   if (lineData1.value.length > 0) {
     const dataMap = {}
     lineData1.value.forEach(item => {
@@ -455,7 +454,6 @@ const renderLineChart = () => {
       }
     })
   }
-
   if (lineData2.value.length > 0) {
     const dataMap = {}
     lineData2.value.forEach(item => {
@@ -478,12 +476,10 @@ const renderLineChart = () => {
       }
     })
   }
-
   if (series.length === 0) {
     lineChartInstance.clear()
     return
   }
-
   const option = {
     title: {
       text: '房价走势对比',
@@ -560,6 +556,7 @@ const renderLineChart = () => {
   lineChartInstance.setOption(option, true)
 }
 
+// 重置对比
 const handleReset = () => {
   area1.value = {
     province: '',

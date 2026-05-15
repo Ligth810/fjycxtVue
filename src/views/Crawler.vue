@@ -1,105 +1,3 @@
-<template>
-  <div class="full-screen-container">
-    <el-card class="full-card">
-      <template #header>
-        <div class="card-header">
-          <span>房价数据爬虫</span>
-        </div>
-      </template>
-      <el-form ref="crawlerFormRef" :rules="crawlerRules" :model="crawlerFormData">
-        <el-row :gutter="20">
-          <el-col :span="6">
-            <el-form-item label="省" prop="province">
-              <el-select v-model="crawlerFormData.province" placeholder="请选择省" clearable @change="handleProvinceChange">
-                <el-option v-for="item in provinceOptions" :key="item" :label="item" :value="item" />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="市" prop="city">
-              <el-select v-model="crawlerFormData.city" placeholder="请选择市" clearable
-                :disabled="!crawlerFormData.province" @change="handleCityChange">
-                <el-option v-for="item in cityOptions" :key="item" :label="item" :value="item" />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="县" prop="county">
-              <el-select v-model="crawlerFormData.county" placeholder="请选择县" clearable
-                :disabled="!crawlerFormData.province || !crawlerFormData.city" @change="handleCountyChange">
-                <el-option v-for="item in countyOptions" :key="item" :label="item" :value="item" />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="区域" prop="town">
-              <el-select v-model="crawlerFormData.town" placeholder="请选择区域" clearable
-                :disabled="!crawlerFormData.province || !crawlerFormData.city || !crawlerFormData.county"
-                @change="handleTownChange">
-                <el-option v-for="item in townOptions" :key="item" :label="item" :value="item" />
-              </el-select>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="URL" prop="url">
-              <el-input v-model="crawlerFormData.url" placeholder="请选择地区后自动获取URL" disabled clearable />
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="开始年月" prop="start_year">
-              <el-date-picker v-model="crawlerFormData.start_year" type="month" placeholder="选择开始年月" format="YYYY-MM"
-                value-format="YYYY-MM" clearable />
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="结束年月" prop="end_year">
-              <el-date-picker v-model="crawlerFormData.end_year" type="month" placeholder="选择结束年月" format="YYYY-MM"
-                value-format="YYYY-MM" clearable />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="24">
-            <el-form-item>
-              <el-button type="primary" @click="handleCrawler" :loading="loading">
-                开始爬虫
-              </el-button>
-            </el-form-item>
-          </el-col>
-        </el-row>
-      </el-form>
-
-      <!-- 爬虫结果展示 -->
-      <div v-if="crawlerResult.length > 0" style="margin-top: 20px;">
-        <div style="display: flex; align-items: center; margin-bottom: 15px;">
-          <h3 style="margin-right: 20px;">爬虫结果</h3>
-          <el-button type="success" @click="handleSaveToDatabase" :loading="saving">
-            保存至数据库
-          </el-button>
-        </div>
-        <el-table :data="crawlerResult" border style="width: 100%;" max-height="500">
-          <el-table-column prop="province" label="省" width="120" />
-          <el-table-column prop="city" label="市" width="120" />
-          <el-table-column prop="county" label="县" width="120" />
-          <el-table-column prop="town" label="区域" width="120" />
-          <el-table-column prop="year" label="年份" width="100" />
-          <el-table-column prop="month" label="月份" width="100" />
-          <el-table-column prop="price" label="价格" width="120" />
-          <el-table-column prop="change" label="涨幅" width="120">
-            <template #default="{ row }">
-              <span :style="{ color: row.change > 0 ? '#f56c6c' : row.change < 0 ? '#67c23a' : '#909399' }">
-                {{ row.change ? (row.change > 0 ? '+' : '') + row.change + '%' : '-' }}
-              </span>
-            </template>
-          </el-table-column>
-        </el-table>
-      </div>
-    </el-card>
-  </div>
-</template>
-
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -245,9 +143,9 @@ onMounted(() => {
   loadProvinces()
 })
 
+// 爬虫
 const handleCrawler = async () => {
   if (!crawlerFormRef.value) return
-
   await crawlerFormRef.value.validate(async (valid) => {
     if (valid) {
       loading.value = true
@@ -276,6 +174,7 @@ const handleCrawler = async () => {
   })
 }
 
+// 保存爬虫数据到数据库
 const handleSaveToDatabase = async () => {
   if (crawlerResult.value.length === 0) {
     ElMessage.warning('没有可保存的数据')
@@ -305,6 +204,108 @@ const handleSaveToDatabase = async () => {
   })
 }
 </script>
+
+<template>
+  <div class="full-screen-container">
+    <el-card class="full-card">
+      <template #header>
+        <div class="card-header">
+          <span>房价数据爬虫</span>
+        </div>
+      </template>
+      <el-form ref="crawlerFormRef" :rules="crawlerRules" :model="crawlerFormData">
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="省" prop="province">
+              <el-select v-model="crawlerFormData.province" placeholder="请选择省" clearable @change="handleProvinceChange">
+                <el-option v-for="item in provinceOptions" :key="item" :label="item" :value="item" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="市" prop="city">
+              <el-select v-model="crawlerFormData.city" placeholder="请选择市" clearable
+                :disabled="!crawlerFormData.province" @change="handleCityChange">
+                <el-option v-for="item in cityOptions" :key="item" :label="item" :value="item" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="县" prop="county">
+              <el-select v-model="crawlerFormData.county" placeholder="请选择县" clearable
+                :disabled="!crawlerFormData.province || !crawlerFormData.city" @change="handleCountyChange">
+                <el-option v-for="item in countyOptions" :key="item" :label="item" :value="item" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="区域" prop="town">
+              <el-select v-model="crawlerFormData.town" placeholder="请选择区域" clearable
+                :disabled="!crawlerFormData.province || !crawlerFormData.city || !crawlerFormData.county"
+                @change="handleTownChange">
+                <el-option v-for="item in townOptions" :key="item" :label="item" :value="item" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="URL" prop="url">
+              <el-input v-model="crawlerFormData.url" placeholder="请选择地区后自动获取URL" disabled clearable />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="开始年月" prop="start_year">
+              <el-date-picker v-model="crawlerFormData.start_year" type="month" placeholder="选择开始年月" format="YYYY-MM"
+                value-format="YYYY-MM" clearable />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="结束年月" prop="end_year">
+              <el-date-picker v-model="crawlerFormData.end_year" type="month" placeholder="选择结束年月" format="YYYY-MM"
+                value-format="YYYY-MM" clearable />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="24">
+            <el-form-item>
+              <el-button type="primary" @click="handleCrawler" :loading="loading">
+                开始爬虫
+              </el-button>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+
+      <!-- 爬虫结果展示 -->
+      <div v-if="crawlerResult.length > 0" style="margin-top: 20px;">
+        <div style="display: flex; align-items: center; margin-bottom: 15px;">
+          <h3 style="margin-right: 20px;">爬虫结果</h3>
+          <el-button type="success" @click="handleSaveToDatabase" :loading="saving">
+            保存至数据库
+          </el-button>
+        </div>
+        <el-table :data="crawlerResult" border style="width: 100%;" max-height="500">
+          <el-table-column prop="province" label="省" width="120" />
+          <el-table-column prop="city" label="市" width="120" />
+          <el-table-column prop="county" label="县" width="120" />
+          <el-table-column prop="town" label="区域" width="120" />
+          <el-table-column prop="year" label="年份" width="100" />
+          <el-table-column prop="month" label="月份" width="100" />
+          <el-table-column prop="price" label="价格" width="120" />
+          <el-table-column prop="change" label="涨幅" width="120">
+            <template #default="{ row }">
+              <span :style="{ color: row.change > 0 ? '#f56c6c' : row.change < 0 ? '#67c23a' : '#909399' }">
+                {{ row.change ? (row.change > 0 ? '+' : '') + row.change + '%' : '-' }}
+              </span>
+            </template>
+          </el-table-column>
+        </el-table>
+      </div>
+    </el-card>
+  </div>
+</template>
 
 <style scoped>
 .full-screen-container {

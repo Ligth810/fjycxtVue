@@ -191,6 +191,7 @@ const handleSizeChange = (val) => {
   fetchDataList()
 }
 
+// 获取图表数据
 const handleDrawChart = async () => {
   if (!searchForm.value.province || !searchForm.value.city || !searchForm.value.county || !searchForm.value.town) {
     ElMessage.warning('请先选择省、市、县、区域')
@@ -232,6 +233,7 @@ const handleDrawChart = async () => {
   }
 }
 
+// 导出数据
 const handleExportData = async () => {
   try {
     const reqData = {
@@ -269,6 +271,7 @@ const handleExportData = async () => {
   }
 }
 
+// 绘制折线图
 const initChart = () => {
   const chartDom = document.getElementById('chart-container')
   if (!chartDom) return
@@ -276,7 +279,7 @@ const initChart = () => {
     chartInstance.value.dispose()
   }
   chartInstance.value = echarts.init(chartDom)
-  const dates = chartData.value.map(item => `${item.year}年${item.month}月`)
+  const dates = chartData.value.map(item => `${item.year}-${item.month}`)
   const prices = chartData.value.map(item => item.price)
   const option = {
     title: {
@@ -468,7 +471,7 @@ onMounted(() => {
   <el-card>
     <template #header>
       <div class="card-header">
-        <span>历史房价数据</span>
+        <span>历史数据</span>
       </div>
     </template>
 

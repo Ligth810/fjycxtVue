@@ -4,16 +4,13 @@ import { ElMessage, ElLoading } from 'element-plus'
 import { getUserInfo, updateAvatar } from '@/api/user/user.js'
 import { uploadFile } from '@/api/user/upload.js'
 import { useUserInfoStore } from '@/stores/userinfo.js'
-
 const userInfoStore = useUserInfoStore()
-
-const userInfo = ref({
-  userPic: ''
-})
-
 const avatarUrl = ref('')
 const uploadedAvatarUrl = ref('')
 const isUploaded = ref(false)
+const userInfo = ref({
+  userPic: ''
+})
 
 const fetchUserInfo = async () => {
   try {
@@ -31,7 +28,6 @@ const handleAvatarUpload = async (event) => {
     ElMessage.warning('请选择文件')
     return
   }
-
   const loading = ElLoading.service({
     lock: true,
     text: '上传中...',
@@ -42,14 +38,11 @@ const handleAvatarUpload = async (event) => {
     // 上传文件到阿里云OSS
     const formData = new FormData()
     formData.append('file', file)
-
     const uploadRes = await uploadFile(formData)
     uploadedAvatarUrl.value = uploadRes.data.msg
-
     // 显示上传后的头像预览
     avatarUrl.value = uploadedAvatarUrl.value
     isUploaded.value = true
-
     ElMessage.success('头像上传成功，请点击保存')
   } catch (error) {
     ElMessage.error('头像上传失败')

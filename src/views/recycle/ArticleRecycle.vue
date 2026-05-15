@@ -1,3 +1,144 @@
+<script setup>
+import { ref, onMounted } from 'vue';
+import { ElMessage, ElMessageBox } from 'element-plus';
+import { getRecycleArticleUserPageList, recoverArticle, cdDeleteArticle, getArticleById } from '@/api/user/article.js';
+
+const searchForm = ref({
+  title: ''
+});
+
+const pagination = ref({
+  pageNum: 1,
+  pageSize: 10,
+  total: 0
+});
+
+const articleList = ref([]);
+const loading = ref(false);
+const detailDialogVisible = ref(false);
+const articleDetail = ref({
+  title: '',
+  content: '',
+  coverImg: '',
+  name: '',
+  uploadTime: ''
+});
+
+const fetchArticleList = async () => {
+  loading.value = true;
+  try {
+    const params = {
+      title: searchForm.value.title,
+      pageNum: pagination.value.pageNum,
+      pageSize: pagination.value.pageSize
+    };
+    const response = await getRecycleArticleUserPageList(params);
+    articleList.value = response.data.data.records || [];
+    pagination.value.total = response.data.data.total || 0;
+  } catch (error) {
+    ElMessage.error('获取文章回收站列表失败');
+    articleList.value = [];
+  } finally {
+    loading.value = false;
+  }
+};
+
+onMounted(() => {
+  fetchArticleList();
+});
+
+const handleSearch = () => {
+  pagination.value.pageNum = 1;
+  fetchArticleList();
+};
+
+const handleReset = () => {
+  searchForm.value.title = '';
+  pagination.value.pageNum = 1;
+  fetchArticleList();
+};
+
+const handleRecover = async (row) => {
+  try {
+    await ElMessageBox.confirm(`确定要恢复文章《${row.title}》吗？`, '恢复确认', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    });
+    await recoverArticle(row.id);
+    ElMessage.success('恢复成功');
+    fetchArticleList();
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error('恢复失败');
+    }
+  }
+};
+
+const handleDelete = async (row) => {
+  try {
+    await ElMessageBox.confirm(`确定要彻底删除文章《${row.title}》吗？删除后无法恢复！`, '删除确认', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'danger'
+    });
+    await cdDeleteArticle(row.id);
+    ElMessage.success('删除成功');
+    if (articleList.value.length === 1 && pagination.value.pageNum > 1) {
+      pagination.value.pageNum--;
+    }
+    fetchArticleList();
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error('删除失败');
+    }
+  }
+};
+
+const handleViewDetail = async (id) => {
+  try {
+    const res = await getArticleById(id);
+    let data = null;
+    data = res.data.data;
+    if (data) {
+      articleDetail.value = {
+        title: data.title,
+        content: data.content,
+        coverImg: data.coverImg,
+        name: data.name,
+        uploadTime: data.uploadTime
+      };
+      detailDialogVisible.value = true;
+    }
+  } catch (error) {
+    ElMessage.error('获取文章详情失败');
+  }
+};
+
+const formatDate = (dateStr) => {
+  if (!dateStr) return '-';
+  const date = new Date(dateStr);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  const hour = String(date.getHours()).padStart(2, '0');
+  const minute = String(date.getMinutes()).padStart(2, '0');
+  const second = String(date.getSeconds()).padStart(2, '0');
+  return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
+};
+
+const handleSizeChange = (val) => {
+  pagination.value.pageSize = val;
+  pagination.value.pageNum = 1;
+  fetchArticleList();
+};
+
+const handleCurrentChange = (val) => {
+  pagination.value.pageNum = val;
+  fetchArticleList();
+};
+</script>
+
 <template>
   <el-card>
     <template #header>
@@ -64,150 +205,6 @@
     </div>
   </el-dialog>
 </template>
-
-<script setup>
-import { ref, onMounted } from 'vue';
-import { ElMessage, ElMessageBox } from 'element-plus';
-import { getRecycleArticleUserPageList, recoverArticle, cdDeleteArticle, getArticleById } from '@/api/user/article.js';
-
-const searchForm = ref({
-  title: ''
-});
-
-const pagination = ref({
-  pageNum: 1,
-  pageSize: 10,
-  total: 0
-});
-
-const articleList = ref([]);
-const loading = ref(false);
-
-const detailDialogVisible = ref(false);
-const articleDetail = ref({
-  title: '',
-  content: '',
-  coverImg: '',
-  name: '',
-  uploadTime: ''
-});
-
-const fetchArticleList = async () => {
-  loading.value = true;
-  try {
-    const params = {
-      title: searchForm.value.title,
-      pageNum: pagination.value.pageNum,
-      pageSize: pagination.value.pageSize
-    };
-    const response = await getRecycleArticleUserPageList(params);
-    articleList.value = response.data.data.records || [];
-    pagination.value.total = response.data.data.total || 0;
-  } catch (error) {
-    ElMessage.error('获取文章回收站列表失败');
-    articleList.value = [];
-  } finally {
-    loading.value = false;
-  }
-};
-
-onMounted(() => {
-  fetchArticleList();
-});
-
-const handleSearch = () => {
-  pagination.value.pageNum = 1;
-  fetchArticleList();
-};
-
-const handleReset = () => {
-  searchForm.value.title = '';
-  pagination.value.pageNum = 1;
-  fetchArticleList();
-};
-
-const handleRecover = async (row) => {
-  try {
-    await ElMessageBox.confirm(`确定要恢复文章《${row.title}》吗？`, '恢复确认', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    });
-
-    await recoverArticle(row.id);
-    ElMessage.success('恢复成功');
-    fetchArticleList();
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('恢复失败');
-    }
-  }
-};
-
-const handleDelete = async (row) => {
-  try {
-    await ElMessageBox.confirm(`确定要彻底删除文章《${row.title}》吗？删除后无法恢复！`, '删除确认', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'danger'
-    });
-
-    await cdDeleteArticle(row.id);
-    ElMessage.success('删除成功');
-    if (articleList.value.length === 1 && pagination.value.pageNum > 1) {
-      pagination.value.pageNum--;
-    }
-    fetchArticleList();
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败');
-    }
-  }
-};
-
-const handleViewDetail = async (id) => {
-  try {
-    const res = await getArticleById(id);
-    let data = null;
-    data = res.data.data;
-    if (data) {
-      articleDetail.value = {
-        title: data.title,
-        content: data.content,
-        coverImg: data.coverImg,
-        name: data.name,
-        uploadTime: data.uploadTime
-      };
-      detailDialogVisible.value = true;
-    }
-  } catch (error) {
-    ElMessage.error('获取文章详情失败');
-  }
-};
-
-const formatDate = (dateStr) => {
-  if (!dateStr) return '-';
-  const date = new Date(dateStr);
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  const hour = String(date.getHours()).padStart(2, '0');
-  const minute = String(date.getMinutes()).padStart(2, '0');
-  const second = String(date.getSeconds()).padStart(2, '0');
-  return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
-};
-
-const handleSizeChange = (val) => {
-  pagination.value.pageSize = val;
-  pagination.value.pageNum = 1;
-  fetchArticleList();
-};
-
-const handleCurrentChange = (val) => {
-  pagination.value.pageNum = val;
-  fetchArticleList();
-};
-</script>
 
 <style scoped>
 

@@ -370,7 +370,7 @@ const initMostChangeRateChart = () => {
       axisLabel: {
         interval: 0,
         rotate: 45,
-        fontSize: 10
+        fontSize: 13
       }
     },
     yAxis: {
@@ -459,7 +459,7 @@ const initLowChangeRateChart = () => {
       axisLabel: {
         interval: 0,
         rotate: 45,
-        fontSize: 10
+        fontSize: 13
       }
     },
     yAxis: {

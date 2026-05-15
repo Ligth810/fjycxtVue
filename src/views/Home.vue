@@ -52,19 +52,16 @@ const fetchOptions = async (apiCall, defaultOptions = []) => {
     const res = await apiCall()
     return res.data.data
   } catch (error) {
-    console.error('获取数据失败:', error)
     return defaultOptions
   }
 }
 
 const fetchYears = async () => {
   years.value = await fetchOptions(getAllYears)
-  console.log('处理后的年份数据:', years.value)
 }
 
 const fetchMonths = async () => {
   months.value = await fetchOptions(getAllMonths)
-  console.log('处理后的月份数据:', months.value)
 }
 
 const initChart = () => {
@@ -104,7 +101,7 @@ const initChart = () => {
       axisLabel: {
         interval: 0,
         rotate: 45,
-        fontSize: 10,
+        fontSize: 13,
       }
     },
     yAxis: {
@@ -183,7 +180,7 @@ const initPopularAreaChart = () => {
       axisLabel: {
         interval: 0,
         rotate: 45,
-        fontSize: 10,
+        fontSize: 13,
       }
     },
     yAxis: {
@@ -489,7 +486,7 @@ onUnmounted(() => {
   <div class="home-container">
     <div class="top-half">
       <div class="section top20-chart">
-        <div class="section-title">房价最高地区top20</div>
+        <div class="section-title">房价最高地区top10</div>
         <div class="filter-container">
           <label for="year-select">年份</label>
           <select id="year-select" v-model="selectedYear" @change="handleYearChange">

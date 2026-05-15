@@ -34,8 +34,6 @@ const fetchData = async () => {
     getTownTotal(),
     getYearSpan()
   ])
-
-  // ✅ 统一取 res.data.data
   dataTotal.value = dataRes.data.data
   provinceTotal.value = provinceRes.data.data[0]
   provinceType.value = provinceRes.data.data[1]
@@ -66,13 +64,13 @@ const resetSearch = () => {
   townList.value = []
 }
 
-// ✅ 获取省份（修复）
+// 获取省份
 const fetchProvinces = async () => {
   const res = await getAllProvinces()
   provinceList.value = res.data.data || [] // 只取data数组
 }
 
-// ✅ 获取城市（修复）
+// 获取城市
 const fetchCities = async () => {
   if (!selectedProvince.value) {
     cityList.value = []
@@ -92,7 +90,7 @@ const fetchCities = async () => {
   fetchDisplayData()
 }
 
-// ✅ 获取区县（修复）
+// 获取区县
 const fetchCounties = async () => {
   if (!selectedCity.value) {
     countyList.value = []
@@ -108,7 +106,7 @@ const fetchCounties = async () => {
   fetchDisplayData()
 }
 
-// ✅ 获取乡镇（修复）
+// 获取乡镇
 const fetchTowns = async () => {
   if (!selectedCounty.value) {
     townList.value = []
@@ -120,7 +118,7 @@ const fetchTowns = async () => {
   fetchDisplayData()
 }
 
-// ✅ 获取展示列表（修复）
+// 获取展示列表
 const fetchDisplayData = async () => {
   let res
   switch (currentType.value) {

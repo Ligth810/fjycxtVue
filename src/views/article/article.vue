@@ -1,3 +1,261 @@
+<script setup>
+import { ref, onMounted, nextTick } from 'vue';
+import { ElMessage, ElMessageBox } from 'element-plus';
+import { getArticleUserPageList, deleteArticle, uploadArticle, cancelUploadArticle, getArticleById, addArticle, updateArticle } from '@/api/user/article.js';
+import { uploadFile } from '@/api/user/upload.js';
+
+// 所有表单
+const searchForm = ref({
+  title: '',
+  state: 'all'
+});
+
+// 分页
+const pagination = ref({
+  pageNum: 1,
+  pageSize: 10,
+  total: 0
+});
+
+const articleList = ref([]);
+const loading = ref(false);
+const detailDialogVisible = ref(false);
+const articleDetail = ref({
+  title: '',
+  content: '',
+  coverImg: '',
+  name: '',
+  uploadTime: ''
+});
+
+// 获取文章列表
+const fetchArticleList = async () => {
+  loading.value = true;
+  try {
+    // 构建请求参数
+    const params = {
+      title: searchForm.value.title,
+      pageNum: pagination.value.pageNum,
+      pageSize: pagination.value.pageSize
+    };
+    // 只有当 state 不是 'all' 且不为空时才传递 state 参数
+    if (searchForm.value.state && searchForm.value.state !== 'all') {
+      params.state = searchForm.value.state;
+    }
+    const response = await getArticleUserPageList(params);
+    articleList.value = response.data.data.records || [];
+    pagination.value.total = response.data.data.total || 0;
+  } catch (error) {
+    ElMessage.error('获取文章列表失败');
+    articleList.value = [];
+  } finally {
+    loading.value = false;
+  }
+};
+
+// 初始化文章列表
+onMounted(() => {
+  fetchArticleList();
+});
+
+// 搜索所有文章
+const handleSearch = () => {
+  pagination.value.pageNum = 1;
+  fetchArticleList();
+};
+
+// 重置搜索条件
+const handleReset = () => {
+  searchForm.value.title = '';
+  searchForm.value.state = 'all';
+  pagination.value.pageNum = 1;
+  fetchArticleList();
+};
+
+// 新增/编辑文章对话框
+const addDialogVisible = ref(false);
+const addArticleForm = ref({
+  id: '',
+  title: '',
+  content: '',
+  coverImg: ''
+});
+const isEdit = ref(false);
+const handleAdd = () => {
+  isEdit.value = false;
+  // 先清空表单再打开对话框
+  addArticleForm.value = { id: '', title: '', content: '', coverImg: '' };
+  // 使用 nextTick 确保表单清空后再打开对话框，避免 QuillEditor 显示旧内容
+  nextTick(() => {
+    addDialogVisible.value = true;
+  });
+};
+
+// 关闭对话框
+const handleDialogClosed = () => {
+  isEdit.value = false;
+  // 清空表单数据
+  addArticleForm.value = {
+    id: '',
+    title: '',
+    content: '',
+    coverImg: ''
+  };
+};
+
+// 上传封面
+const handleFileUpload = async (file) => {
+  try {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await uploadFile(formData);
+    addArticleForm.value.coverImg = response.data.msg;
+    ElMessage.success('封面上传成功');
+  } catch (error) {
+    ElMessage.error('封面上传失败');
+  }
+};
+
+// 提交新增/编辑文章
+const submitAddArticle = async () => {
+  if (!addArticleForm.value.title.trim()) {
+    ElMessage.warning('请输入文章标题');
+    return;
+  }
+  if (!addArticleForm.value.content.trim()) {
+    ElMessage.warning('请输入文章内容');
+    return;
+  }
+  try {
+    if (isEdit.value) {
+      await updateArticle(addArticleForm.value);
+      ElMessage.success('文章修改成功');
+    } else {
+      await addArticle(addArticleForm.value);
+      ElMessage.success('文章新增成功');
+    }
+    addDialogVisible.value = false;
+    fetchArticleList();
+  } catch (error) {
+    ElMessage.error(isEdit.value ? '文章修改失败' : '文章新增失败');
+  }
+};
+
+// 编辑文章
+const handleEdit = async (row) => {
+  try {
+    if (row.state === '已发布') {
+      ElMessage.warning('该文章已发布，无法进行修改');
+      return;
+    }
+    const res = await getArticleById(row.id);
+    let data = null;
+    data = res.data.data;
+    if (data) {
+      addArticleForm.value = {
+        id: row.id,
+        title: data.title,
+        content: data.content,
+        coverImg: data.coverImg
+      };
+      isEdit.value = true;
+      addDialogVisible.value = true;
+    }
+  } catch (error) {
+    ElMessage.error('获取文章详情失败');
+  }
+};
+
+// 查看文章详情
+const handleViewDetail = async (id) => {
+  try {
+    const res = await getArticleById(id);
+    let data = null;
+    data = res.data.data;
+    if (data) {
+      articleDetail.value = {
+        title: data.title,
+        content: data.content,
+        coverImg: data.coverImg,
+        name: data.name,
+        uploadTime: data.uploadTime
+      };
+      detailDialogVisible.value = true;
+    }
+  } catch (error) {
+    ElMessage.error('获取文章详情失败');
+  }
+};
+
+// 格式化日期
+const formatDate = (dateStr) => {
+  if (!dateStr) return '-';
+  const date = new Date(dateStr);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  const hour = String(date.getHours()).padStart(2, '0');
+  const minute = String(date.getMinutes()).padStart(2, '0');
+  const second = String(date.getSeconds()).padStart(2, '0');
+  return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
+};
+
+// 删除文章
+const handleDelete = async (row) => {
+  // 添加确认对话框
+  await ElMessageBox.confirm(`确定要删除文章《${row.title}》吗？`, '删除确认', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  });
+  await deleteArticle(row.id);
+  ElMessage.success('删除成功');
+  // 如果当前页只有一条数据且不是第一页，则跳转到上一页
+  if (articleList.value.length === 1 && pagination.value.pageNum > 1) {
+    pagination.value.pageNum--;
+  }
+  fetchArticleList();
+};
+
+// 发布文章
+const handlePublish = async (row) => {
+  try {
+    const action = row.state === '草稿' ? '发布' : '取消发布';
+    // 添加确认对话框
+    await ElMessageBox.confirm(`确定要${action}文章《${row.title}》吗？`, `${action}确认`, {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'info'
+    });
+    if (row.state === '草稿') {
+      await uploadArticle(row.id);
+      ElMessage.success('发布成功');
+    } else {
+      await cancelUploadArticle(row.id);
+      ElMessage.success('取消发布成功');
+    }
+    fetchArticleList();
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error('操作失败');
+    }
+  }
+};
+
+// 分页大小改变
+const handleSizeChange = (val) => {
+  pagination.value.pageSize = val;
+  pagination.value.pageNum = 1;
+  fetchArticleList();
+};
+
+// 当前页改变
+const handleCurrentChange = (val) => {
+  pagination.value.pageNum = val;
+  fetchArticleList();
+};
+</script>
+
 <template>
   <el-card>
     <template #header>
@@ -107,264 +365,6 @@
     </template>
   </el-dialog>
 </template>
-
-<script setup>
-import { ref, onMounted, nextTick } from 'vue';
-import { ElMessage, ElMessageBox } from 'element-plus';
-import { getArticleUserPageList, deleteArticle, uploadArticle, cancelUploadArticle, getArticleById, addArticle, updateArticle } from '@/api/user/article.js';
-import { uploadFile } from '@/api/user/upload.js';
-
-// Search form
-const searchForm = ref({
-  title: '',
-  state: 'all'
-});
-
-// Pagination
-const pagination = ref({
-  pageNum: 1,
-  pageSize: 10,
-  total: 0
-});
-
-const articleList = ref([]);
-const loading = ref(false);
-const detailDialogVisible = ref(false);
-const articleDetail = ref({
-  title: '',
-  content: '',
-  coverImg: '',
-  name: '',
-  uploadTime: ''
-});
-
-// Fetch article list
-const fetchArticleList = async () => {
-  loading.value = true;
-  try {
-    // 构建请求参数
-    const params = {
-      title: searchForm.value.title,
-      pageNum: pagination.value.pageNum,
-      pageSize: pagination.value.pageSize
-    };
-    // 只有当 state 不是 'all' 且不为空时才传递 state 参数
-    if (searchForm.value.state && searchForm.value.state !== 'all') {
-      params.state = searchForm.value.state;
-    }
-    const response = await getArticleUserPageList(params);
-    articleList.value = response.data.data.records || [];
-    pagination.value.total = response.data.data.total || 0;
-  } catch (error) {
-    ElMessage.error('获取文章列表失败');
-    articleList.value = [];
-  } finally {
-    loading.value = false;
-  }
-};
-
-// Initialize
-onMounted(() => {
-  fetchArticleList();
-});
-
-// Handle search
-const handleSearch = () => {
-  pagination.value.pageNum = 1;
-  fetchArticleList();
-};
-
-// Handle reset
-const handleReset = () => {
-  searchForm.value.title = '';
-  searchForm.value.state = 'all';
-  pagination.value.pageNum = 1;
-  fetchArticleList();
-};
-
-// Add/edit article dialog
-const addDialogVisible = ref(false);
-const addArticleForm = ref({
-  id: '',
-  title: '',
-  content: '',
-  coverImg: ''
-});
-const isEdit = ref(false);
-const handleAdd = () => {
-  isEdit.value = false;
-  // 先清空表单再打开对话框
-  addArticleForm.value = { id: '', title: '', content: '', coverImg: '' };
-  // 使用 nextTick 确保表单清空后再打开对话框，避免 QuillEditor 显示旧内容
-  nextTick(() => {
-    addDialogVisible.value = true;
-  });
-};
-
-// Handle dialog closed
-const handleDialogClosed = () => {
-  isEdit.value = false;
-  // 清空表单数据
-  addArticleForm.value = {
-    id: '',
-    title: '',
-    content: '',
-    coverImg: ''
-  };
-};
-
-// Handle file upload
-const handleFileUpload = async (file) => {
-  try {
-    const formData = new FormData();
-    formData.append('file', file);
-    const response = await uploadFile(formData);
-    addArticleForm.value.coverImg = response.data.msg;
-    ElMessage.success('封面上传成功');
-  } catch (error) {
-    ElMessage.error('封面上传失败');
-  }
-};
-
-// Submit add/edit article
-const submitAddArticle = async () => {
-  if (!addArticleForm.value.title.trim()) {
-    ElMessage.warning('请输入文章标题');
-    return;
-  }
-  if (!addArticleForm.value.content.trim()) {
-    ElMessage.warning('请输入文章内容');
-    return;
-  }
-  try {
-    if (isEdit.value) {
-      await updateArticle(addArticleForm.value);
-      ElMessage.success('文章修改成功');
-    } else {
-      await addArticle(addArticleForm.value);
-      ElMessage.success('文章新增成功');
-    }
-    addDialogVisible.value = false;
-    fetchArticleList();
-  } catch (error) {
-    ElMessage.error(isEdit.value ? '文章修改失败' : '文章新增失败');
-  }
-};
-
-// Handle edit
-const handleEdit = async (row) => {
-  try {
-    if (row.state === '已发布') {
-      ElMessage.warning('该文章已发布，无法进行修改');
-      return;
-    }
-    const res = await getArticleById(row.id);
-    let data = null;
-    data = res.data.data;
-    if (data) {
-      addArticleForm.value = {
-        id: row.id,
-        title: data.title,
-        content: data.content,
-        coverImg: data.coverImg
-      };
-      isEdit.value = true;
-      addDialogVisible.value = true;
-    }
-  } catch (error) {
-    ElMessage.error('获取文章详情失败');
-  }
-};
-
-// Handle view detail
-const handleViewDetail = async (id) => {
-  try {
-    const res = await getArticleById(id);
-    let data = null;
-    data = res.data.data;
-    if (data) {
-      articleDetail.value = {
-        title: data.title,
-        content: data.content,
-        coverImg: data.coverImg,
-        name: data.name,
-        uploadTime: data.uploadTime
-      };
-      detailDialogVisible.value = true;
-    }
-  } catch (error) {
-    ElMessage.error('获取文章详情失败');
-  }
-};
-
-// Format date
-const formatDate = (dateStr) => {
-  if (!dateStr) return '-';
-  const date = new Date(dateStr);
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  const hour = String(date.getHours()).padStart(2, '0');
-  const minute = String(date.getMinutes()).padStart(2, '0');
-  const second = String(date.getSeconds()).padStart(2, '0');
-  return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
-};
-
-// Handle delete
-const handleDelete = async (row) => {
-  // 添加确认对话框
-  await ElMessageBox.confirm(`确定要删除文章《${row.title}》吗？`, '删除确认', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  });
-  await deleteArticle(row.id);
-  ElMessage.success('删除成功');
-  // 如果当前页只有一条数据且不是第一页，则跳转到上一页
-  if (articleList.value.length === 1 && pagination.value.pageNum > 1) {
-    pagination.value.pageNum--;
-  }
-  fetchArticleList();
-};
-
-// Handle publish
-const handlePublish = async (row) => {
-  try {
-    const action = row.state === '草稿' ? '发布' : '取消发布';
-    // 添加确认对话框
-    await ElMessageBox.confirm(`确定要${action}文章《${row.title}》吗？`, `${action}确认`, {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'info'
-    });
-    if (row.state === '草稿') {
-      await uploadArticle(row.id);
-      ElMessage.success('发布成功');
-    } else {
-      await cancelUploadArticle(row.id);
-      ElMessage.success('取消发布成功');
-    }
-    fetchArticleList();
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('操作失败');
-    }
-  }
-};
-
-// Handle page size change
-const handleSizeChange = (val) => {
-  pagination.value.pageSize = val;
-  pagination.value.pageNum = 1;
-  fetchArticleList();
-};
-
-// Handle current page change
-const handleCurrentChange = (val) => {
-  pagination.value.pageNum = val;
-  fetchArticleList();
-};
-</script>
 
 <style scoped>
 .card-header {
