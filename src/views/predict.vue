@@ -275,7 +275,7 @@ const renderChart = () => {
     },
     yAxis: {
       type: 'value',
-      name: '价格'
+      name: '价格(元/㎡)'
     },
     dataZoom: [
       {

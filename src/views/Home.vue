@@ -124,9 +124,7 @@ const initChart = () => {
     },
     yAxis: {
       type: 'value',
-      axisLabel: {
-        formatter: '{value} 元'
-      }
+      name: '价格(元/㎡)'
     },
     series: [
       {
