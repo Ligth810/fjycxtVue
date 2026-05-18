@@ -615,7 +615,6 @@ onUnmounted(() => {
   text-align: center;
   font-size: 14px;
   color: #666;
-  margin-bottom: 20px;
 }
 
 .stat-number {
@@ -678,8 +677,8 @@ onUnmounted(() => {
 
 #popular-area-chart {
   flex: 1;
-  min-height: 0;
-  min-height: 230px;
+  height: 260px;
+  min-height: 260px;
   top: -20px;
 }
 

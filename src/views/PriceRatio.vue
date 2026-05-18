@@ -316,12 +316,6 @@ const initLowChangeRateChart = () => {
         show: true,
         inside: true
       },
-      axisLine: {
-        show: true,
-        lineStyle: {
-          color: '#ccc'
-        }
-      },
       splitLine: {
         show: true,
         lineStyle: {
@@ -673,30 +667,18 @@ onUnmounted(() => {
 }
 
 .chart-container {
-  flex: 1;
   display: flex;
   gap: 20px;
-  min-height: 0;
   height: 500px;
-  /* 给图表容器固定高度 */
 }
-
 .chart-item {
   flex: 1;
-  border: 1px solid #e4e7ed;
-  border-radius: 4px;
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
+  height: 100%
 }
 
-/* 关键修复：给图表设置固定高度 */
 .chart-box {
-  flex: 1;
   width: 100%;
   height: 100%;
-  min-height: 300px;
 }
 
 .area-search-form {

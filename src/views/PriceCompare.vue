@@ -367,7 +367,7 @@ const renderChart = () => {
       axisLabel: {
         interval: 0,
         rotate: 0,
-        fontSize: 12
+        fontSize: 15
       }
     },
     yAxis: {
