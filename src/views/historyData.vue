@@ -153,8 +153,6 @@ const fetchDataList = async () => {
       dataList.value = []
       total.value = 0
     }
-  } catch (error) {
-    ElMessage.error('获取历史房价数据失败')
   } finally {
     loading.value = false
   }
