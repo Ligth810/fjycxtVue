@@ -108,3 +108,8 @@ export const recoverFj = (id) => {
     }
   })
 }
+
+// 获取用户IP地址定位
+export const getIpLocation = () => {
+  return instance.get('/fj/ipdw')
+}

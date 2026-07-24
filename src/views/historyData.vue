@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
-import { getFjPageList, getDropdownData, exportFjList } from '@/api/admin/fj.js'
+import { getFjPageList, getDropdownData, exportFjList, getIpLocation } from '@/api/admin/fj.js'
 import * as echarts from 'echarts'
 
 const dataList = ref([])
@@ -327,61 +327,33 @@ const initChart = () => {
   })
 }
 
-// 工具函数：JSONP请求（解决跨域）
-const jsonp = (url) => {
-  return new Promise((resolve, reject) => {
-    // 生成唯一回调名，避免冲突
-    const cbName = `jsonp_${Date.now()}_${Math.random().toString(36).slice(2)}`
-    window[cbName] = (data) => {
-      resolve(data)
-      delete window[cbName]
-      document.body.removeChild(script)
-    }
-    const script = document.createElement('script')
-    script.src = `${url}&callback=${cbName}`
-    script.onerror = () => {
-      reject(new Error('JSONP请求失败'))
-      delete window[cbName]
-      document.body.removeChild(script)
-    }
-    document.body.appendChild(script)
-  })
-}
-
-// 定位功能（纯IP接口）
+// 定位功能
 const loadMap = async () => {
-  const key = 'JXXBZ-AGOC3-4OK3J-RMWNP-3ZSPH-26BS4'
-  // 官方IP定位接口，必须加output=jsonp
-  const url = `https://apis.map.qq.com/ws/location/v1/ip?key=${key}&output=jsonp`
   try {
-    const res = await jsonp(url)
-    if (res.status !== 0) {
-      ElMessage.error(`IP定位失败：${res.message}`)
+    const res = await getIpLocation()
+    if (res.data.code !== 0) {
+      ElMessage.error(`IP定位失败：${res.data.msg}`)
       return
     }
-    // 适配IP接口返回结构
-    const { location, ad_info } = res.result
+    const data = res.data.data
     const locationInfo = `
-      经度: ${location.lng}
-      纬度: ${location.lat}
-      国家: ${ad_info.nation}
-      省: ${ad_info.province}
-      城市: ${ad_info.city}
-      区县: ${ad_info.district}
-      行政区划代码: ${ad_info.adcode}
+      国家: ${data.nation}
+      省: ${data.province}
+      城市: ${data.city}
+      区县: ${data.district}
     `
     ElMessage.success(`IP定位成功！\n${locationInfo}`)
     // 填充表单（和你原来逻辑一致，适配ad_info）
-    let province = ad_info.province
+    let province = data.province
     if (province.includes('广西壮族自治区')) province = '广西'
     else if (province.includes('广东省')) province = '广东'
     searchForm.value.province = province
 
-    let city = ad_info.city
+    let city = data.city
     if (city && city.endsWith('市')) city = city.slice(0, -1)
     searchForm.value.city = city
 
-    let district = ad_info.district
+    let district = data.district
     if (district && (district.endsWith('区') || district.endsWith('县'))) {
       district = district.slice(0, -1)
     }
