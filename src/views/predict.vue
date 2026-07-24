@@ -3,7 +3,8 @@ import { ref, onMounted, watch, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import { InfoFilled, MagicStick } from '@element-plus/icons-vue'
 import { getDropdownData, getFjPageList } from '@/api/admin/fj.js'
-import { predictFastApi, getMonthsXl, analyzeWithDeepSeek } from '@/api/model/model.js'
+import { predictFastApi, getMonthsXl } from '@/api/model/model.js'
+import { chatStream } from '@/api/model/deepseek.js'
 import * as echarts from 'echarts'
 
 const predictForm = ref({
@@ -370,14 +371,7 @@ const handleAiAnalysis = async () => {
     const predictDataText = predictResult.value.map(item =>
       `${item.year || ''}年${item.month}月: ${item.price}元/㎡ (涨幅: ${item.changeRate || 0}%)`
     ).join('\n')
-    const messages = [
-      {
-        role: 'system',
-        content: '你是一位专业的房地产市场分析师。请基于用户提供的历史房价数据和预测数据，结合当前中国房地产政策、市场规律和经济形势，对预测结果进行分析评估。'
-      },
-      {
-        role: 'user',
-        content: `请分析以下房价预测的合理性：
+    const prompt = `请分析以下房价预测的合理性：
 
 【分析地点】
 ${locationInfo}
@@ -386,42 +380,15 @@ ${locationInfo}
 ${historyDataText}
 
 【预测数据】
-${predictDataText}
+${predictDataText}`
 
-【分析要求】
-1. 请结合当前（2026年）中国房地产政策和经济形势
-2. 参考历史价格波动规律，评估预测趋势是否合理
-3. 判断预测涨幅是否符合市场预期
-4. 给出风险提示和投资建议
-5. 请根据分析结果，给出本次房价预测的准确率（单位：%）
-6. 请用自然语言，分点清晰地阐述你的分析观点`
-      }
-    ]
     const onChunk = (content) => {
       aiAnalysisResult.value += content
     }
-    await analyzeWithDeepSeek(messages, onChunk)
+    await chatStream(prompt, onChunk)
     ElMessage.success('AI分析完成')
   } catch (error) {
-    let errorMsg = 'AI分析失败，请稍后重试'
-    if (error.response) {
-      switch (error.response.status) {
-        case 401:
-          errorMsg = 'API认证失败，请检查API Key'
-          break
-        case 402:
-          errorMsg = 'API余额不足，请充值'
-          break
-        case 429:
-          errorMsg = '请求过于频繁，请稍后再试'
-          break
-        case 500:
-        case 503:
-          errorMsg = 'AI服务暂时不可用，请稍后重试'
-          break
-      }
-    }
-    ElMessage.error(errorMsg)
+    ElMessage.error('AI分析失败，请稍后重试')
   } finally {
     aiAnalysisLoading.value = false
   }
