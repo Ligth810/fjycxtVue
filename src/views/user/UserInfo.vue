@@ -500,14 +500,14 @@ onMounted(() => {
   display: flex;
   gap: 10px;
   align-items: center;
-  width: 50%;
+  width: 54.3%;
 }
 
 .phone-container :deep(.el-input__wrapper),
 .email-container :deep(.el-input__wrapper) {
   flex: 1;
   max-width: 400px;
-  width: 50%;
+  width: 54.3%;
 }
 
 .code-input {
