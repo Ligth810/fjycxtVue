@@ -48,15 +48,11 @@ const emailUnbindCountdown = ref(0)
 const phoneUnbindCountdown = ref(0)
 
 const fetchUserInfo = async () => {
-  try {
-    const res = await getUserInfo()
-    // 检查响应结构
-    userInfo.value = res.data.data
-    // 保存原始信息用于取消编辑
-    originalUserInfo.value = JSON.parse(JSON.stringify(userInfo.value))
-  } catch (error) {
-    ElMessage.error('获取用户信息失败')
-  }
+  const res = await getUserInfo()
+  // 检查响应结构
+  userInfo.value = res.data.data
+  // 保存原始信息用于取消编辑
+  originalUserInfo.value = JSON.parse(JSON.stringify(userInfo.value))
 }
 
 const handleEdit = () => {
@@ -64,24 +60,20 @@ const handleEdit = () => {
 }
 
 const handleSave = async () => {
-  try {
-    // 准备要更新的字段
-    const updateData = {
-      name: userInfo.value.name,
-      sex: userInfo.value.sex,
-      address: userInfo.value.address,
-      birthday: userInfo.value.birthday,
-      presentation: userInfo.value.presentation
-    }
-    // 调用更新接口
-    await updateInfo(updateData)
-    ElMessage.success('基本资料更新成功')
-    isEditing.value = false
-    // 保存更新后的原始信息
-    originalUserInfo.value = JSON.parse(JSON.stringify(userInfo.value))
-  } catch (error) {
-    ElMessage.error('基本资料更新失败')
+  // 准备要更新的字段
+  const updateData = {
+    name: userInfo.value.name,
+    sex: userInfo.value.sex,
+    address: userInfo.value.address,
+    birthday: userInfo.value.birthday,
+    presentation: userInfo.value.presentation
   }
+  // 调用更新接口
+  await updateInfo(updateData)
+  ElMessage.success('基本资料更新成功')
+  isEditing.value = false
+  // 保存更新后的原始信息
+  originalUserInfo.value = JSON.parse(JSON.stringify(userInfo.value))
 }
 
 const handleCancel = () => {
@@ -143,13 +135,9 @@ const sendEmailCode = async () => {
     ElMessage.warning('请输入邮箱')
     return
   }
-  try {
-    await sendVerificationCode({ email: emailForm.value.email })
-    ElMessage.success('验证码发送成功')
-    startCountdown('email')
-  } catch (error) {
-    ElMessage.error('发送验证码失败')
-  }
+  await sendVerificationCode({ email: emailForm.value.email })
+  ElMessage.success('验证码发送成功')
+  startCountdown('email')
 }
 
 const sendPhoneCode = async () => {
@@ -157,13 +145,9 @@ const sendPhoneCode = async () => {
     ElMessage.warning('请输入手机号')
     return
   }
-  try {
-    await sendSmsCode({ phone: phoneForm.value.phone })
-    ElMessage.success('验证码发送成功')
-    startCountdown('phone')
-  } catch (error) {
-    ElMessage.error('发送验证码失败')
-  }
+  await sendSmsCode({ phone: phoneForm.value.phone })
+  ElMessage.success('验证码发送成功')
+  startCountdown('phone')
 }
 
 const sendEmailUnbindCode = async () => {
@@ -171,13 +155,9 @@ const sendEmailUnbindCode = async () => {
     ElMessage.warning('请先绑定邮箱')
     return
   }
-  try {
-    await sendVerificationCode({ email: userInfo.value.email })
-    ElMessage.success('验证码发送成功')
-    startCountdown('emailUnbind')
-  } catch (error) {
-    ElMessage.error('发送验证码失败')
-  }
+  await sendVerificationCode({ email: userInfo.value.email })
+  ElMessage.success('验证码发送成功')
+  startCountdown('emailUnbind')
 }
 
 const sendPhoneUnbindCode = async () => {
@@ -185,13 +165,9 @@ const sendPhoneUnbindCode = async () => {
     ElMessage.warning('请先绑定手机号')
     return
   }
-  try {
-    await sendSmsCode({ phone: userInfo.value.phone })
-    ElMessage.success('验证码发送成功')
-    startCountdown('phoneUnbind')
-  } catch (error) {
-    ElMessage.error('发送验证码失败')
-  }
+  await sendSmsCode({ phone: userInfo.value.phone })
+  ElMessage.success('验证码发送成功')
+  startCountdown('phoneUnbind')
 }
 
 const bindEmail = async () => {
@@ -199,14 +175,10 @@ const bindEmail = async () => {
     ElMessage.warning('请填写完整信息')
     return
   }
-  try {
-    await changeEmail(emailForm.value.email, emailForm.value.code)
-    ElMessage.success('邮箱绑定成功')
-    emailDialogVisible.value = false
-    fetchUserInfo()
-  } catch (error) {
-    ElMessage.error('邮箱绑定失败')
-  }
+  await changeEmail(emailForm.value.email, emailForm.value.code)
+  ElMessage.success('邮箱绑定成功')
+  emailDialogVisible.value = false
+  fetchUserInfo()
 }
 
 const bindPhoneNum = async () => {
@@ -214,14 +186,10 @@ const bindPhoneNum = async () => {
     ElMessage.warning('请填写完整信息')
     return
   }
-  try {
-    await bindPhone(phoneForm.value)
-    ElMessage.success('手机号绑定成功')
-    phoneDialogVisible.value = false
-    fetchUserInfo()
-  } catch (error) {
-    ElMessage.error('手机号绑定失败')
-  }
+  await bindPhone(phoneForm.value)
+  ElMessage.success('手机号绑定成功')
+  phoneDialogVisible.value = false
+  fetchUserInfo()
 }
 
 const confirmUnbindEmail = async () => {
@@ -229,21 +197,15 @@ const confirmUnbindEmail = async () => {
     ElMessage.warning('请输入验证码')
     return
   }
-  try {
-    await ElMessageBox.confirm('您确定要解绑邮箱吗？', '提示', {
-      confirmButtonText: '确认',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    await deleteEmail(userInfo.value.email, unbindCodeForm.value.code)
-    ElMessage.success('邮箱解绑成功')
-    emailUnbindDialogVisible.value = false
-    fetchUserInfo()
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('邮箱解绑失败')
-    }
-  }
+  await ElMessageBox.confirm('您确定要解绑邮箱吗？', '提示', {
+    confirmButtonText: '确认',
+    cancelButtonText: '取消',
+    type: 'warning'
+  })
+  await deleteEmail(userInfo.value.email, unbindCodeForm.value.code)
+  ElMessage.success('邮箱解绑成功')
+  emailUnbindDialogVisible.value = false
+  fetchUserInfo()
 }
 
 const confirmUnbindPhone = async () => {
@@ -251,21 +213,15 @@ const confirmUnbindPhone = async () => {
     ElMessage.warning('请输入验证码')
     return
   }
-  try {
-    await ElMessageBox.confirm('您确定要解绑手机号吗？', '提示', {
-      confirmButtonText: '确认',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    await unbindPhone({ phone: userInfo.value.phone, code: unbindCodeForm.value.code })
-    ElMessage.success('手机号解绑成功')
-    phoneUnbindDialogVisible.value = false
-    fetchUserInfo()
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('手机号解绑失败')
-    }
-  }
+  await ElMessageBox.confirm('您确定要解绑手机号吗？', '提示', {
+    confirmButtonText: '确认',
+    cancelButtonText: '取消',
+    type: 'warning'
+  })
+  await unbindPhone({ phone: userInfo.value.phone, code: unbindCodeForm.value.code })
+  ElMessage.success('手机号解绑成功')
+  phoneUnbindDialogVisible.value = false
+  fetchUserInfo()
 }
 
 onMounted(() => {

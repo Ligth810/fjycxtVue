@@ -3,7 +3,6 @@ import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 import { getMostHeightFjArea, getAllYears, getAllMonths, getPredictCount, getMostPopularArea } from '@/api/home/home.js'
 import { getArticleTotalPageList, getArticleById } from '@/api/user/article.js'
 import { getJgqjzb, getDropdownData } from '@/api/admin/fj.js'
-import { ElMessage } from 'element-plus'
 import * as echarts from 'echarts'
 import HomeDataStatistics from './HomeDataStatistics.vue'
 
@@ -34,15 +33,11 @@ const articleDetail = ref({
 
 // 获取房价最高地区数据
 const fetchData = async () => {
-  try {
-    const res = await getMostHeightFjArea(selectedYear.value, selectedMonth.value)
-    chartData.value = res.data.data
-    nextTick(() => {
-      initChart()
-    })
-  } catch (error) {
-    console.error('获取房价最高地区数据失败:', error)
-  }
+  const res = await getMostHeightFjArea(selectedYear.value, selectedMonth.value)
+  chartData.value = res.data.data
+  nextTick(() => {
+    initChart()
+  })
 }
 
 // 通用选项获取函数，减少代码重复
@@ -434,22 +429,18 @@ const getAuthorName = (name) => {
 }
 
 const handleViewArticleDetail = async (id) => {
-  try {
-    const res = await getArticleById(id)
-    let data = null
-    data = res.data.data
-    if (data) {
-      articleDetail.value = {
-        title: data.title,
-        content: data.content,
-        coverImg: data.coverImg,
-        name: data.name,
-        uploadTime: data.uploadTime
-      }
-      detailDialogVisible.value = true
+  const res = await getArticleById(id)
+  let data = null
+  data = res.data.data
+  if (data) {
+    articleDetail.value = {
+      title: data.title,
+      content: data.content,
+      coverImg: data.coverImg,
+      name: data.name,
+      uploadTime: data.uploadTime
     }
-  } catch (error) {
-    ElMessage.error('获取文章详情失败')
+    detailDialogVisible.value = true
   }
 }
 

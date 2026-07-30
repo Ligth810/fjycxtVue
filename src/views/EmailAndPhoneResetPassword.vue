@@ -80,7 +80,7 @@ const phoneRules = {
   confirmPassword: [
     { required: true, message: '请确认新密码', trigger: 'blur' },
     {
-      validator: (rule, value, callback) => {
+      validator: (value, callback) => {
         if (value !== phoneFormData.newPassword) {
           callback(new Error('两次输入的密码不一致'))
         } else {
@@ -99,34 +99,16 @@ const currentSlideType = ref('') // 'email' or 'phone'
 
 // 发送邮箱验证码
 const sendEmailCode = async () => {
-  if (!emailFormData.email) {
-    ElMessage.error('请先输入邮箱')
-    return
-  }
-
-  try {
-    await emailFormRef.value.validateField('email')
-    currentSlideType.value = 'email'
-    slideVerifyVisible.value = true
-  } catch (error) {
-    console.error('验证邮箱失败:', error)
-  }
+  await emailFormRef.value.validateField('email')
+  currentSlideType.value = 'email'
+  slideVerifyVisible.value = true
 }
 
 // 发送手机号验证码
 const sendPhoneCode = async () => {
-  if (!phoneFormData.phone) {
-    ElMessage.error('请先输入手机号')
-    return
-  }
-
-  try {
-    await phoneFormRef.value.validateField('phone')
-    currentSlideType.value = 'phone'
-    slideVerifyVisible.value = true
-  } catch (error) {
-    console.error('验证手机号失败:', error)
-  }
+  await phoneFormRef.value.validateField('phone')
+  currentSlideType.value = 'phone'
+  slideVerifyVisible.value = true
 }
 
 // 滑动验证成功回调
@@ -162,7 +144,6 @@ const sendEmailCodeAfterVerify = async () => {
       ElMessage.error(response.data.message)
     }
   } catch (error) {
-    let errorMessage = '发送验证码失败，请稍后重试'
     if (error.msg) {
       errorMessage = error.msg
     } else if (error.response?.data?.msg) {
@@ -196,7 +177,6 @@ const sendPhoneCodeAfterVerify = async () => {
       ElMessage.error(response.data.message)
     }
   } catch (error) {
-    let errorMessage = '发送验证码失败，请稍后重试'
     if (error.msg) {
       errorMessage = error.msg
     } else if (error.response?.data?.msg) {
@@ -226,8 +206,6 @@ const handleEmailReset = async () => {
         } else {
           ElMessage.error(response.data.message)
         }
-      } catch (error) {
-        ElMessage.error('重置密码失败，请稍后重试')
       } finally {
         emailLoading.value = false
       }
@@ -252,8 +230,6 @@ const handlePhoneReset = async () => {
         } else {
           ElMessage.error(response.data.message)
         }
-      } catch (error) {
-        ElMessage.error('重置密码失败，请稍后重试')
       } finally {
         phoneLoading.value = false
       }
@@ -275,11 +251,7 @@ const onSlideRefresh = () => {
 // 重置滑动验证码
 const resetSlideVerify = () => {
   if (slideVerifyRef.value) {
-    try {
-      slideVerifyRef.value.refresh()
-    } catch (error) {
-      console.error('重置滑动验证码失败:', error)
-    }
+    slideVerifyRef.value.refresh()
   }
 }
 
@@ -299,7 +271,7 @@ watch(slideVerifyVisible, (newVal) => {
       <div class="reset-password-card">
         <el-form class="reset-password-form">
           <h2 class="title">重置密码</h2>
-          
+
           <!-- 登录方式切换 -->
           <div class="login-tabs">
             <div class="tab-item" :class="{ active: resetType === 'email' }" @click="resetType = 'email'">
@@ -314,65 +286,30 @@ watch(slideVerifyVisible, (newVal) => {
           <div v-if="resetType === 'email'" class="form-container">
             <el-form ref="emailFormRef" :rules="emailRules" :model="emailFormData" @submit.prevent>
               <el-form-item prop="email">
-                <el-input
-                  v-model="emailFormData.email"
-                  type="email"
-                  placeholder="请输入邮箱"
-                  :prefix-icon="Message"
-                  size="large"
-                  clearable
-                />
+                <el-input v-model="emailFormData.email" type="email" placeholder="请输入邮箱" :prefix-icon="Message"
+                  size="large" clearable />
               </el-form-item>
               <el-form-item prop="code" class="code-item">
                 <div class="code-container">
-                  <el-input
-                    v-model="emailFormData.code"
-                    placeholder="请输入验证码"
-                    :prefix-icon="Check"
-                    size="large"
-                    class="code-input"
-                  />
-                  <el-button
-                    :disabled="emailCountdown > 0 || emailCodeSending"
-                    @click="sendEmailCode"
-                    type="primary"
-                    size="large"
-                    class="code-button"
-                  >
+                  <el-input v-model="emailFormData.code" placeholder="请输入验证码" :prefix-icon="Check" size="large"
+                    class="code-input" />
+                  <el-button :disabled="emailCountdown > 0 || emailCodeSending" @click="sendEmailCode" type="primary"
+                    size="large" class="code-button">
                     {{ emailCountdown > 0 ? `${emailCountdown}s后重试` : '获取验证码' }}
                   </el-button>
                 </div>
               </el-form-item>
               <el-form-item prop="newPassword">
-                <el-input
-                  v-model="emailFormData.newPassword"
-                  type="password"
-                  placeholder="请输入新密码"
-                  :prefix-icon="Lock"
-                  size="large"
-                  show-password
-                  clearable
-                />
+                <el-input v-model="emailFormData.newPassword" type="password" placeholder="请输入新密码" :prefix-icon="Lock"
+                  size="large" show-password clearable />
               </el-form-item>
               <el-form-item prop="confirmPassword">
-                <el-input
-                  v-model="emailFormData.confirmPassword"
-                  type="password"
-                  placeholder="请确认新密码"
-                  :prefix-icon="Lock"
-                  size="large"
-                  show-password
-                  clearable
-                />
+                <el-input v-model="emailFormData.confirmPassword" type="password" placeholder="请确认新密码"
+                  :prefix-icon="Lock" size="large" show-password clearable />
               </el-form-item>
               <el-form-item>
-                <el-button
-                  type="primary"
-                  @click="handleEmailReset"
-                  :loading="emailLoading"
-                  size="large"
-                  class="reset-password-button"
-                >
+                <el-button type="primary" @click="handleEmailReset" :loading="emailLoading" size="large"
+                  class="reset-password-button">
                   重置密码
                 </el-button>
               </el-form-item>
@@ -383,64 +320,30 @@ watch(slideVerifyVisible, (newVal) => {
           <div v-if="resetType === 'phone'" class="form-container">
             <el-form ref="phoneFormRef" :rules="phoneRules" :model="phoneFormData" @submit.prevent>
               <el-form-item prop="phone">
-                <el-input
-                  v-model="phoneFormData.phone"
-                  placeholder="请输入手机号"
-                  :prefix-icon="Phone"
-                  size="large"
-                  clearable
-                />
+                <el-input v-model="phoneFormData.phone" placeholder="请输入手机号" :prefix-icon="Phone" size="large"
+                  clearable />
               </el-form-item>
               <el-form-item prop="code" class="code-item">
                 <div class="code-container">
-                  <el-input
-                    v-model="phoneFormData.code"
-                    placeholder="请输入验证码"
-                    :prefix-icon="Check"
-                    size="large"
-                    class="code-input"
-                  />
-                  <el-button
-                    :disabled="phoneCountdown > 0 || phoneCodeSending"
-                    @click="sendPhoneCode"
-                    type="primary"
-                    size="large"
-                    class="code-button"
-                  >
+                  <el-input v-model="phoneFormData.code" placeholder="请输入验证码" :prefix-icon="Check" size="large"
+                    class="code-input" />
+                  <el-button :disabled="phoneCountdown > 0 || phoneCodeSending" @click="sendPhoneCode" type="primary"
+                    size="large" class="code-button">
                     {{ phoneCountdown > 0 ? `${phoneCountdown}s后重试` : '获取验证码' }}
                   </el-button>
                 </div>
               </el-form-item>
               <el-form-item prop="newPassword">
-                <el-input
-                  v-model="phoneFormData.newPassword"
-                  type="password"
-                  placeholder="请输入新密码"
-                  :prefix-icon="Lock"
-                  size="large"
-                  show-password
-                  clearable
-                />
+                <el-input v-model="phoneFormData.newPassword" type="password" placeholder="请输入新密码" :prefix-icon="Lock"
+                  size="large" show-password clearable />
               </el-form-item>
               <el-form-item prop="confirmPassword">
-                <el-input
-                  v-model="phoneFormData.confirmPassword"
-                  type="password"
-                  placeholder="请确认新密码"
-                  :prefix-icon="Lock"
-                  size="large"
-                  show-password
-                  clearable
-                />
+                <el-input v-model="phoneFormData.confirmPassword" type="password" placeholder="请确认新密码"
+                  :prefix-icon="Lock" size="large" show-password clearable />
               </el-form-item>
               <el-form-item>
-                <el-button
-                  type="primary"
-                  @click="handlePhoneReset"
-                  :loading="phoneLoading"
-                  size="large"
-                  class="reset-password-button"
-                >
+                <el-button type="primary" @click="handlePhoneReset" :loading="phoneLoading" size="large"
+                  class="reset-password-button">
                   重置密码
                 </el-button>
               </el-form-item>

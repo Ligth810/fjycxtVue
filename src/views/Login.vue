@@ -58,7 +58,7 @@ const passwordRules = ref({
   ],
   captcha: [
     { required: true, message: '请输入验证码', trigger: ['blur', 'change'] },
-    { len: 5, message: '验证码必须为 5 个字符', trigger: ['blur', 'change'] }
+    { len: 4, message: '验证码必须为 4 个字符', trigger: ['blur', 'change'] }
   ]
 })
 
@@ -80,27 +80,23 @@ import { sendSmsCode, smsLogin } from "@/api/auth/sms"
 
 // 获取验证码图片
 const getCaptcha = async () => {
-  try {
-    const response = await getLineCaptchaStream()
-    // 检查响应数据
-    if (!response.data) {
-      throw new Error('响应中没有图片数据')
-    }
-    // 创建 Blob URL
-    captchaUrl.value = URL.createObjectURL(response.data)
-    // 从响应头中获取 captchaKey（尝试多种可能的 key 名称）
-    const headers = response.headers
-    const captchaKey = headers['captcha-key'] ||
-      headers['x-captcha-key'] ||
-      headers['Captcha-Key'] ||
-      headers['captchaKey'] ||
-      headers['CaptchaKey'] ||
-      ''
-
-    passwordFormData.value.captchaKey = captchaKey
-  } catch (error) {
-    ElMessage.error('获取验证码失败，请稍后重试')
+  const response = await getLineCaptchaStream()
+  // 检查响应数据
+  if (!response.data) {
+    throw new Error('响应中没有图片数据')
   }
+  // 创建 Blob URL
+  captchaUrl.value = URL.createObjectURL(response.data)
+  // 从响应头中获取 captchaKey（尝试多种可能的 key 名称）
+  const headers = response.headers
+  const captchaKey = headers['captcha-key'] ||
+    headers['x-captcha-key'] ||
+    headers['Captcha-Key'] ||
+    headers['captchaKey'] ||
+    headers['CaptchaKey'] ||
+    ''
+
+  passwordFormData.value.captchaKey = captchaKey
 }
 
 // 刷新验证码
@@ -113,13 +109,6 @@ const handlePasswordLogin = async () => {
   try {
     // 验证整个表单
     await passwordFormRef.value.validate()
-
-    // 额外检查captchaKey
-    if (!passwordFormData.value.captchaKey) {
-      ElMessage.error('验证码已过期，请刷新验证码重新输入')
-      refreshCaptcha()
-      return
-    }
     // 验证通过，继续登录
     loading.value = true
     const response = await passwordLogin(passwordFormData.value)
@@ -137,8 +126,6 @@ const handlePasswordLogin = async () => {
       // 清空表单
       passwordFormData.value = { username: '', password: '', captcha: '', captchaKey: '' }
     } else {
-      // 登录失败，显示后端返回的错误信息
-      ElMessage.error(result.msg || '登录失败')
       // 登录失败后刷新验证码
       refreshCaptcha()
     }
@@ -227,20 +214,14 @@ const handlePhoneLogin = async () => {
     loading.value = true
     const response = await smsLogin(phoneFormData.value)
     const result = response.data
-    if (result.code === 0) {
-      tokenStore.setToken(result.data)  // result.data 就是 token
-      ElMessage.success(result.msg || "登录成功")
-      // 确保路由跳转前状态已更新，使用 nextTick 确保 DOM 更新后再跳转
-      nextTick(() => {
-        router.push('/home')
-      })
-      // 清空表单
-      phoneFormData.value = { phone: '', code: '' }
-    } else {
-      ElMessage.error(result.msg || '登录失败')
-    }
-  } catch (error) {
-    ElMessage.error(error.response?.data?.msg || '登录失败，请检查手机号和验证码')
+    tokenStore.setToken(result.data)  // result.data 就是 token
+    ElMessage.success(result.msg || "登录成功")
+    // 确保路由跳转前状态已更新，使用 nextTick 确保 DOM 更新后再跳转
+    nextTick(() => {
+      router.push('/home')
+    })
+    // 清空表单
+    phoneFormData.value = { phone: '', code: '' }
   } finally {
     loading.value = false
   }

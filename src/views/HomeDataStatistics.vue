@@ -1,7 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { getDataTotal, getProvinceTotal, getCityTotal, getCountyTotal, getTownTotal, getYearSpan, getAllProvinces, getAllCities, getAllCounties, getAllTowns, getDropdownData } from '@/api/home/home.js'
-import { ElMessage } from 'element-plus'
 
 const dataTotal = ref(0)
 const yearSpanData = ref({ startYear: 0, endYear: 0, span: 0 })
@@ -148,42 +147,6 @@ const isCityDisabled = () => {
 
 const isCountyDisabled = () => {
   return currentType.value === 'provinces' || currentType.value === 'cities' || currentType.value === 'counties'
-}
-
-const handleSearch = () => {
-  let message = ''
-  switch (currentType.value) {
-    case 'provinces':
-      message = '查看所有省份数据'
-      break
-    case 'cities':
-      message = selectedProvince.value
-        ? `查看 ${selectedProvince.value} 的城市数据`
-        : '请选择省份'
-      break
-    case 'counties':
-      message = selectedCity.value
-        ? `查看 ${selectedProvince.value} - ${selectedCity.value} 的区县数据`
-        : '请选择省份和城市'
-      break
-    case 'towns':
-      message = selectedCounty.value
-        ? (selectedTown.value
-          ? `查看 ${selectedProvince.value} - ${selectedCity.value} - ${selectedCounty.value} - ${selectedTown.value} 的数据`
-          : `查看 ${selectedProvince.value} - ${selectedCity.value} - ${selectedCounty.value} 的区域数据`)
-        : '请选择省份、城市和区县'
-      break
-  }
-
-  if ((currentType.value === 'cities' && !selectedProvince.value) ||
-    (currentType.value === 'counties' && (!selectedProvince.value || !selectedCity.value)) ||
-    (currentType.value === 'towns' && (!selectedProvince.value || !selectedCity.value || !selectedCounty.value))) {
-    ElMessage.warning(message)
-    return
-  }
-
-  ElMessage.success(message)
-  dialogVisible.value = false
 }
 
 onMounted(() => {

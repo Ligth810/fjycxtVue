@@ -46,7 +46,6 @@ const fetchArticleList = async () => {
     articleList.value = response.data.data.records || [];
     pagination.value.total = response.data.data.total || 0;
   } catch (error) {
-    ElMessage.error('获取文章列表失败');
     articleList.value = [];
   } finally {
     loading.value = false;
@@ -105,15 +104,11 @@ const handleDialogClosed = () => {
 
 // 上传封面
 const handleFileUpload = async (file) => {
-  try {
-    const formData = new FormData();
-    formData.append('file', file);
-    const response = await uploadFile(formData);
-    addArticleForm.value.coverImg = response.data.msg;
-    ElMessage.success('封面上传成功');
-  } catch (error) {
-    ElMessage.error('封面上传失败');
-  }
+  const formData = new FormData();
+  formData.append('file', file);
+  const response = await uploadFile(formData);
+  addArticleForm.value.coverImg = response.data.msg;
+  ElMessage.success('封面上传成功');
 };
 
 // 提交新增/编辑文章
@@ -126,64 +121,52 @@ const submitAddArticle = async () => {
     ElMessage.warning('请输入文章内容');
     return;
   }
-  try {
-    if (isEdit.value) {
-      await updateArticle(addArticleForm.value);
-      ElMessage.success('文章修改成功');
-    } else {
-      await addArticle(addArticleForm.value);
-      ElMessage.success('文章新增成功');
-    }
-    addDialogVisible.value = false;
-    fetchArticleList();
-  } catch (error) {
-    ElMessage.error(isEdit.value ? '文章修改失败' : '文章新增失败');
+  if (isEdit.value) {
+    await updateArticle(addArticleForm.value);
+    ElMessage.success('文章修改成功');
+  } else {
+    await addArticle(addArticleForm.value);
+    ElMessage.success('文章新增成功');
   }
+  addDialogVisible.value = false;
+  fetchArticleList();
 };
 
 // 编辑文章
 const handleEdit = async (row) => {
-  try {
-    if (row.state === '已发布') {
-      ElMessage.warning('该文章已发布，无法进行修改');
-      return;
-    }
-    const res = await getArticleById(row.id);
-    let data = null;
-    data = res.data.data;
-    if (data) {
-      addArticleForm.value = {
-        id: row.id,
-        title: data.title,
-        content: data.content,
-        coverImg: data.coverImg
-      };
-      isEdit.value = true;
-      addDialogVisible.value = true;
-    }
-  } catch (error) {
-    ElMessage.error('获取文章详情失败');
+  if (row.state === '已发布') {
+    ElMessage.warning('该文章已发布，无法进行修改');
+    return;
+  }
+  const res = await getArticleById(row.id);
+  let data = null;
+  data = res.data.data;
+  if (data) {
+    addArticleForm.value = {
+      id: row.id,
+      title: data.title,
+      content: data.content,
+      coverImg: data.coverImg
+    };
+    isEdit.value = true;
+    addDialogVisible.value = true;
   }
 };
 
 // 查看文章详情
 const handleViewDetail = async (id) => {
-  try {
-    const res = await getArticleById(id);
-    let data = null;
-    data = res.data.data;
-    if (data) {
-      articleDetail.value = {
-        title: data.title,
-        content: data.content,
-        coverImg: data.coverImg,
-        name: data.name,
-        uploadTime: data.uploadTime
-      };
-      detailDialogVisible.value = true;
-    }
-  } catch (error) {
-    ElMessage.error('获取文章详情失败');
+  const res = await getArticleById(id);
+  let data = null;
+  data = res.data.data;
+  if (data) {
+    articleDetail.value = {
+      title: data.title,
+      content: data.content,
+      coverImg: data.coverImg,
+      name: data.name,
+      uploadTime: data.uploadTime
+    };
+    detailDialogVisible.value = true;
   }
 };
 
@@ -219,27 +202,21 @@ const handleDelete = async (row) => {
 
 // 发布文章
 const handlePublish = async (row) => {
-  try {
-    const action = row.state === '草稿' ? '发布' : '取消发布';
-    // 添加确认对话框
-    await ElMessageBox.confirm(`确定要${action}文章《${row.title}》吗？`, `${action}确认`, {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'info'
-    });
-    if (row.state === '草稿') {
-      await uploadArticle(row.id);
-      ElMessage.success('发布成功');
-    } else {
-      await cancelUploadArticle(row.id);
-      ElMessage.success('取消发布成功');
-    }
-    fetchArticleList();
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('操作失败');
-    }
+  const action = row.state === '草稿' ? '发布' : '取消发布';
+  // 添加确认对话框
+  await ElMessageBox.confirm(`确定要${action}文章《${row.title}》吗？`, `${action}确认`, {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'info'
+  });
+  if (row.state === '草稿') {
+    await uploadArticle(row.id);
+    ElMessage.success('发布成功');
+  } else {
+    await cancelUploadArticle(row.id);
+    ElMessage.success('取消发布成功');
   }
+  fetchArticleList();
 };
 
 // 分页大小改变

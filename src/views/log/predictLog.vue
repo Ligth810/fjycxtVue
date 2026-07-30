@@ -28,9 +28,7 @@ const fetchLogList = async () => {
       logList.value = []
       total.value = 0
     }
-  } catch (error) {
-    ElMessage.error('获取日志列表失败')
-  } finally {
+  }finally {
     loading.value = false
   }
 }

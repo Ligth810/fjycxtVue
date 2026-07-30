@@ -120,8 +120,6 @@ const fetchDataList = async () => {
       dataList.value = []
       total.value = 0
     }
-  } catch (error) {
-    ElMessage.error('获取房价回收站数据失败')
   } finally {
     loading.value = false
   }
@@ -149,57 +147,33 @@ const handleReset = () => {
 }
 
 const handleRecover = async (row) => {
-  try {
-    await ElMessageBox.confirm(
-      `确定要恢复房价数据「${row.province}-${row.city}-${row.county}-${row.town}-${row.year}年${row.month}月」吗？`,
-      '提示',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    const res = await recoverFj(row.id)
-    if (res.data && res.data.code === 0) {
-      ElMessage.success(res.data.msg || '恢复成功')
-      fetchDataList()
-    } else if (res.data && res.data.msg) {
-      ElMessage.error(res.data.msg)
-    } else {
-      ElMessage.error('恢复失败')
+  await ElMessageBox.confirm(
+    `确定要恢复房价数据「${row.province}-${row.city}-${row.county}-${row.town}-${row.year}年${row.month}月」吗？`,
+    '提示',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
     }
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error(error.response?.data?.msg || '恢复失败，请稍后重试')
-    }
-  }
+  )
+  const res = await recoverFj(row.id)
+  ElMessage.success(res.data.msg)
+  fetchDataList()
 }
 
 const handleDelete = async (row) => {
-  try {
-    await ElMessageBox.confirm(
-      `确定要彻底删除房价数据「${row.province}-${row.city}-${row.county}-${row.town}-${row.year}年${row.month}月」吗？删除后无法恢复！`,
-      '警告',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'danger'
-      }
-    )
-    const res = await CdDeleteFj(row.id)
-    if (res.data && res.data.code === 0) {
-      ElMessage.success(res.data.msg || '删除成功')
-      fetchDataList()
-    } else if (res.data && res.data.msg) {
-      ElMessage.error(res.data.msg)
-    } else {
-      ElMessage.error('删除失败')
+  await ElMessageBox.confirm(
+    `确定要彻底删除房价数据「${row.province}-${row.city}-${row.county}-${row.town}-${row.year}年${row.month}月」吗？删除后无法恢复！`,
+    '警告',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'danger'
     }
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error(error.response?.data?.msg || '删除失败，请稍后重试')
-    }
-  }
+  )
+  const res = await CdDeleteFj(row.id)
+  ElMessage.success(res.data.msg)
+  fetchDataList()
 }
 
 const handlePageChange = (val) => {

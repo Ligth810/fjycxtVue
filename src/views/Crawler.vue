@@ -106,12 +106,7 @@ const handleTownChange = async () => {
       county: crawlerFormData.county,
       town: crawlerFormData.town
     })
-    if (res.data && res.data.code === 0) {
-      crawlerFormData.url = res.data.data.url
-      ElMessage.success('获取URL成功')
-    } else {
-      ElMessage.error(res.data?.msg || '获取URL失败')
-    }
+    crawlerFormData.url = res.data.data.url
   }
 }
 
@@ -194,9 +189,7 @@ const handleSaveToDatabase = async () => {
       } else {
         ElMessage.error(response.data.message)
       }
-    } catch (error) {
-      ElMessage.error('保存失败，请稍后重试')
-    } finally {
+    }finally {
       saving.value = false
     }
   }).catch(() => {

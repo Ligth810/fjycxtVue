@@ -52,7 +52,6 @@ const fetchUserList = async () => {
       total.value = 0
     }
   } catch (error) {
-    ElMessage.error('获取用户列表失败')
     userList.value = []
     total.value = 0
   } finally {
@@ -112,133 +111,80 @@ const handleToggleStatus = async (row) => {
   )
   const api = row.disable === 0 ? disableUser : cancelDisableUser
   const res = await api(row.id)
-  if (res.data.code === 0) {
-    ElMessage.success(res.data.msg || `${action}用户成功`)
-    fetchUserList()
-  } else {
-    ElMessage.error(res.data.msg || `${action}用户失败`)
-  }
+  ElMessage.success(res.data.msg)
+  fetchUserList()
 }
 
 // 删除用户
 const handleDelete = async (row) => {
-  try {
-    await ElMessageBox.confirm(
-      `确定要删除用户「${row.username}」吗？`,
-      '警告',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'danger'
-      }
-    )
-    const res = await deleteUser(row.id)
-    if (res.data.code === 0) {
-      ElMessage.success(res.data.msg || '删除用户成功')
-      fetchUserList()
-    } else {
-      ElMessage.error(res.data.msg || '删除用户失败')
+  await ElMessageBox.confirm(
+    `确定要删除用户「${row.username}」吗？`,
+    '警告',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'danger'
     }
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error(error.response?.data?.msg || '删除失败，请稍后重试')
-    }
-  }
+  )
+  const res = await deleteUser(row.id)
+  ElMessage.success(res.data.msg)
+  fetchUserList()
 }
 
 // 清除登录时间限制
 const handleResetLoginFailure = async () => {
-  try {
-    console.log('清除登录时间限制按钮被点击')
-    const { value: username } = await ElMessageBox.prompt(
-      '请输入要清除登录时间限制的用户名:',
-      '清除登录时间限制',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning',
-        inputPattern: /^[a-zA-Z0-9_]+$/,
-        inputErrorMessage: '用户名只能包含字母、数字和下划线'
-      }
-    )
-    if (!username) {
-      ElMessage.warning('用户名不能为空')
-      return
+  const { value: username } = await ElMessageBox.prompt(
+    '请输入要清除登录时间限制的用户名:',
+    '清除登录时间限制',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+      inputPattern: /^[a-zA-Z0-9_]+$/,
+      inputErrorMessage: '用户名只能包含字母、数字和下划线'
     }
-    const res = await resetLoginFailure(username)
-    if (res.data.code === 0) {
-      ElMessage.success(res.data.msg || '清除登录时间限制成功')
-      fetchUserList()
-    } else {
-      ElMessage.error(res.data.msg || '清除登录时间限制失败')
-    }
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error(error.response?.data?.msg || '清除登录时间限制失败，请稍后重试')
-    }
-  }
+  )
+  const res = await resetLoginFailure(username)
+  ElMessage.success(res.data.msg)
+  fetchUserList()
 }
 
 // 重置用户密码
 const handleResetUserPassword = async () => {
-  try {
-    const { value: username } = await ElMessageBox.prompt(
-      '请输入要重置密码的用户名:',
-      '重置用户密码',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-
-    if (!username) {
-      ElMessage.warning('用户名不能为空')
-      return
+  const { value: username } = await ElMessageBox.prompt(
+    '请输入要重置密码的用户名:',
+    '重置用户密码',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
     }
-    const res = await resetUserPassword(username)
-    const code = res.code ?? res.data?.code;
-    const msg = res.msg ?? res.data?.msg;
-    if (code === 0) {
-      ElMessage.success(msg || '重置用户密码成功')
-      fetchUserList()
-    } else {
-      ElMessage.error(msg || '重置用户密码失败')
-    }
-  } catch (error) {
-    ElMessage.error(error.response?.data?.msg || '重置用户密码失败，请稍后重试')
-  }
+  )
+  const res = await resetUserPassword(username)
+  const msg = res.msg ?? res.data?.msg;
+  ElMessage.success(msg)
+  fetchUserList()
 }
 
 // 切换系统管理员状态
 const toggleSystemAdmin = async (row) => {
-  try {
-    const isAdmin = row.userTypeDm === 2
-    const action = isAdmin ? '撤销' : '设为'
-    const api = isAdmin ? removeSystemAdmin : addSystemAdmin
-    await ElMessageBox.confirm(
-      `确定要${action}用户「${row.username}」为系统管理员吗？`,
-      '提示',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    const res = await api(row.id)
-    const code = res.code ?? res.data?.code;
-    const msg = res.msg ?? res.data?.msg;
-    if (code === 0) {
-      ElMessage.success(msg || `${action}系统管理员成功`)
-      fetchUserList()
-    } else {
-      ElMessage.error(msg || `${action}系统管理员失败`)
+  const isAdmin = row.userTypeDm === 2
+  const action = isAdmin ? '撤销' : '设为'
+  const api = isAdmin ? removeSystemAdmin : addSystemAdmin
+  await ElMessageBox.confirm(
+    `确定要${action}用户「${row.username}」为系统管理员吗？`,
+    '提示',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
     }
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error(error.response?.data?.msg || '切换系统管理员状态失败，请稍后重试')
-    }
-  }
+  )
+  const res = await api(row.id)
+  const code = res.code ?? res.data?.code;
+  const msg = res.msg ?? res.data?.msg;
+  ElMessage.success(msg || `${action}系统管理员成功`)
+  fetchUserList()
 }
 
 const addUserDialogVisible = ref(false)
@@ -289,15 +235,11 @@ const handleOpenAddUserDialog = () => {
 }
 
 const handleAvatarUpload = async (file) => {
-  try {
-    const formData = new FormData()
-    formData.append('file', file)
-    const response = await uploadFile(formData)
-    addUserForm.value.userPic = response.data.msg
-    ElMessage.success('头像上传成功')
-  } catch (error) {
-    ElMessage.error('头像上传失败')
-  }
+  const formData = new FormData()
+  formData.append('file', file)
+  const response = await uploadFile(formData)
+  addUserForm.value.userPic = response.data.msg
+  ElMessage.success('头像上传成功')
 }
 
 const addUserFormRef = ref(null)
@@ -305,14 +247,10 @@ const addUserFormRef = ref(null)
 const handleAddUserSubmit = async () => {
   addUserFormRef.value.validate(async (valid) => {
     if (valid) {
-      try {
-        await addUser(addUserForm.value)
-        ElMessage.success('添加用户成功')
-        addUserDialogVisible.value = false
-        fetchUserList()
-      } catch (error) {
-        ElMessage.error(error.response?.data?.msg || '添加用户失败')
-      }
+      await addUser(addUserForm.value)
+      ElMessage.success('添加用户成功')
+      addUserDialogVisible.value = false
+      fetchUserList()
     }
   })
 }

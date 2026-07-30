@@ -33,31 +33,23 @@ const rules = ref({
 
 const formRef = ref(null)
 const handleSubmit = async () => {
-  try {
-    await formRef.value.validate()
-    // 弹出确认弹窗
-    await ElMessageBox.confirm(
-      '修改密码后将立即返回登录页面，您确认修改吗？',
-      '温馨提示',
-      {
-        confirmButtonText: '确认',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    // 调用修改密码接口
-    await updatePassword(passwordForm.value)
-    ElMessage.success('密码修改成功，请重新登录')
-    // 退出登录
-    localStorage.removeItem('token')
-    window.location.href = '/login'
-  } catch (error) {
-    if (error !== 'cancel' && error.message) {
-      ElMessage.error(error.message)
-    } else if (error !== 'cancel') {
-      ElMessage.error('密码修改失败')
+  await formRef.value.validate()
+  // 弹出确认弹窗
+  await ElMessageBox.confirm(
+    '修改密码后将立即返回登录页面，您确认修改吗？',
+    '温馨提示',
+    {
+      confirmButtonText: '确认',
+      cancelButtonText: '取消',
+      type: 'warning'
     }
-  }
+  )
+  // 调用修改密码接口
+  await updatePassword(passwordForm.value)
+  ElMessage.success('密码修改成功，请重新登录')
+  // 退出登录
+  localStorage.removeItem('token')
+  window.location.href = '/login'
 }
 </script>
 

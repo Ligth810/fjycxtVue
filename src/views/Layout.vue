@@ -1,10 +1,9 @@
 <script setup>
-import { List, UserFilled, HomeFilled, Avatar, Crop, EditPen, SwitchButton, Plus, InfoFilled, ChatLineRound, DataLine, TrendCharts, Document, Setting, Clock, User, Delete, Histogram, View, HelpFilled } from '@element-plus/icons-vue'
+import { UserFilled, HomeFilled, Avatar, EditPen, SwitchButton, InfoFilled, ChatLineRound, DataLine, TrendCharts, Document, Setting, Clock, User, Delete, Histogram, View, HelpFilled } from '@element-plus/icons-vue'
 import { useUserInfoStore } from "@/stores/userinfo.js"; // 引入userInfo的pinia
 import { useTokenStore } from "@/stores/token.js"; // 引入token的pinia
 import router from '@/router';
 import { ElMessage, ElMessageBox } from 'element-plus';
-
 const userInfo = useUserInfoStore();
 const tokenStore = useTokenStore();
 
@@ -13,13 +12,8 @@ import { getUserInfoService } from '@/api/user/user';
 const getUserInfo = async () => {
     // 获取用户信息
     const result = await getUserInfoService();
-    console.log('Layout - 接口返回的数据:', result);
     // 检查响应结构
-    if (result.data && result.data.code === 0) {
-        userInfo.setUserInfo(result.data.data);
-    } else {
-        userInfo.setUserInfo(result.data);
-    }
+    userInfo.setUserInfo(result.data.data);
 }
 // 调用获取用户信息函数
 getUserInfo();
@@ -29,8 +23,6 @@ import { logoutService } from '@/api/user/user'; // 引用注销登录接口
 const logout = async () => {
     try {
         await logoutService(); // 调用注销登录接口
-    } catch (error) {
-        console.error('注销登录接口调用失败:', error)
     } finally {
         userInfo.removeUserInfo();
         tokenStore.removeToken();
@@ -273,6 +265,7 @@ const handleCommand = (command) => {
     display: flex;
     justify-content: space-between;
     min-height: calc(100vh - 8vh);
+
     .el-main {
         flex: 1;
         display: flex;
@@ -288,11 +281,13 @@ const handleCommand = (command) => {
     top: 0;
     z-index: 200;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+
     .header-div {
         display: flex;
         justify-content: space-between;
         align-items: center;
         height: 100%;
+
         .header-h1 {
             display: flex;
             align-items: center;
@@ -300,6 +295,7 @@ const handleCommand = (command) => {
             font-family: 'STXingkai', '华文行楷', serif;
             font-weight: normal;
         }
+
         .name-div {
             display: flex;
             align-items: center;
@@ -315,9 +311,11 @@ const handleCommand = (command) => {
     padding: 4px;
     border-radius: 4px;
     transition: background-color 0.3s ease;
+
     &:hover {
         background-color: #f5f5f5;
     }
+
     .el-avatar {
         cursor: pointer;
     }
@@ -332,6 +330,7 @@ const handleCommand = (command) => {
     padding: 8px 12px;
     border-radius: 4px;
     transition: background-color 0.3s ease;
+
     &:hover {
         background-color: #f5f5f5;
     }
@@ -346,17 +345,21 @@ const handleCommand = (command) => {
     overflow-y: auto;
     overflow-x: hidden;
     z-index: 100;
+
     .el-menu {
         height: auto;
         min-height: calc(100vh - 8vh);
         background-color: #b0c4de;
+
         .el-menu-item {
             border-bottom: 1px solid #ede4e4ff;
             font-size: large;
             font-family: "宋体", "SimSun", serif;
         }
+
         .el-sub-menu {
             border-bottom: 1px solid #ede4e4ff;
+
             .sub-menu-div {
                 background-color: rgba(54, 77, 69, 0.64);
             }

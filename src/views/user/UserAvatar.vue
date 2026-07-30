@@ -13,13 +13,9 @@ const userInfo = ref({
 })
 
 const fetchUserInfo = async () => {
-  try {
-    const res = await getUserInfo()
-    userInfo.value = res.data.data
-    avatarUrl.value = userInfo.value.userPic || 'https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png'
-  } catch (error) {
-    ElMessage.error('获取用户信息失败')
-  }
+  const res = await getUserInfo()
+  userInfo.value = res.data.data
+  avatarUrl.value = userInfo.value.userPic || 'https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png'
 }
 
 const handleAvatarUpload = async (event) => {
@@ -44,8 +40,6 @@ const handleAvatarUpload = async (event) => {
     avatarUrl.value = uploadedAvatarUrl.value
     isUploaded.value = true
     ElMessage.success('头像上传成功，请点击保存')
-  } catch (error) {
-    ElMessage.error('头像上传失败')
   } finally {
     loading.close()
     // 清空文件输入
@@ -58,21 +52,17 @@ const handleSaveAvatar = async () => {
     ElMessage.warning('请先上传头像')
     return
   }
-  try {
-    // 更新用户头像
-    await updateAvatar(uploadedAvatarUrl.value)
-    ElMessage.success('头像保存成功')
-    isUploaded.value = false
-    // 刷新用户信息，同步到Layout
-    fetchUserInfo()
-    // 更新pinia中的用户信息
-    userInfoStore.setUserInfo({
-      ...userInfoStore.info,
-      userPic: uploadedAvatarUrl.value
-    })
-  } catch (error) {
-    ElMessage.error('头像保存失败')
-  }
+  // 更新用户头像
+  await updateAvatar(uploadedAvatarUrl.value)
+  ElMessage.success('头像保存成功')
+  isUploaded.value = false
+  // 刷新用户信息，同步到Layout
+  fetchUserInfo()
+  // 更新pinia中的用户信息
+  userInfoStore.setUserInfo({
+    ...userInfoStore.info,
+    userPic: uploadedAvatarUrl.value
+  })
 }
 
 onMounted(() => {

@@ -36,7 +36,6 @@ const fetchArticleList = async () => {
     articleList.value = response.data.data.records || [];
     pagination.value.total = response.data.data.total || 0;
   } catch (error) {
-    ElMessage.error('获取文章回收站列表失败');
     articleList.value = [];
   } finally {
     loading.value = false;
@@ -59,59 +58,43 @@ const handleReset = () => {
 };
 
 const handleRecover = async (row) => {
-  try {
-    await ElMessageBox.confirm(`确定要恢复文章《${row.title}》吗？`, '恢复确认', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    });
-    await recoverArticle(row.id);
-    ElMessage.success('恢复成功');
-    fetchArticleList();
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('恢复失败');
-    }
-  }
+  await ElMessageBox.confirm(`确定要恢复文章《${row.title}》吗？`, '恢复确认', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  });
+  await recoverArticle(row.id);
+  ElMessage.success('恢复成功');
+  fetchArticleList();
 };
 
 const handleDelete = async (row) => {
-  try {
-    await ElMessageBox.confirm(`确定要彻底删除文章《${row.title}》吗？删除后无法恢复！`, '删除确认', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'danger'
-    });
-    await cdDeleteArticle(row.id);
-    ElMessage.success('删除成功');
-    if (articleList.value.length === 1 && pagination.value.pageNum > 1) {
-      pagination.value.pageNum--;
-    }
-    fetchArticleList();
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败');
-    }
+  await ElMessageBox.confirm(`确定要彻底删除文章《${row.title}》吗？删除后无法恢复！`, '删除确认', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'danger'
+  });
+  await cdDeleteArticle(row.id);
+  ElMessage.success('删除成功');
+  if (articleList.value.length === 1 && pagination.value.pageNum > 1) {
+    pagination.value.pageNum--;
   }
+  fetchArticleList();
 };
 
 const handleViewDetail = async (id) => {
-  try {
-    const res = await getArticleById(id);
-    let data = null;
-    data = res.data.data;
-    if (data) {
-      articleDetail.value = {
-        title: data.title,
-        content: data.content,
-        coverImg: data.coverImg,
-        name: data.name,
-        uploadTime: data.uploadTime
-      };
-      detailDialogVisible.value = true;
-    }
-  } catch (error) {
-    ElMessage.error('获取文章详情失败');
+  const res = await getArticleById(id);
+  let data = null;
+  data = res.data.data;
+  if (data) {
+    articleDetail.value = {
+      title: data.title,
+      content: data.content,
+      coverImg: data.coverImg,
+      name: data.name,
+      uploadTime: data.uploadTime
+    };
+    detailDialogVisible.value = true;
   }
 };
 
@@ -190,7 +173,7 @@ const handleCurrentChange = (val) => {
       </el-pagination>
     </div>
   </el-card>
-  
+
   <el-dialog v-model="detailDialogVisible" title="文章详情" width="700px" :close-on-click-modal="false">
     <div class="article-detail">
       <div v-if="articleDetail.coverImg" class="article-cover">
@@ -207,7 +190,6 @@ const handleCurrentChange = (val) => {
 </template>
 
 <style scoped>
-
 .card-header {
   font-size: 18px;
   font-weight: bold;

@@ -149,8 +149,6 @@ const fetchDataList = async () => {
       dataList.value = []
       total.value = 0
     }
-  } catch (error) {
-    ElMessage.error('获取房价数据失败')
   } finally {
     loading.value = false
   }
@@ -290,15 +288,9 @@ const handleAddSubmit = async () => {
     price: parseInt(addForm.value.price),
     changeRate: parseFloat(addForm.value.changeRate)
   })
-  if (res.data && res.data.code === 0) {
-    ElMessage.success(res.data.msg || '添加成功')
-    dialogVisible.value = false
-    fetchDataList()
-  } else if (res.data && res.data.msg) {
-    ElMessage.error(res.data.msg)
-  } else {
-    ElMessage.error('添加失败')
-  }
+  ElMessage.success(res.data.msg)
+  dialogVisible.value = false
+  fetchDataList()
 }
 
 const handleAdd = () => {
@@ -354,15 +346,9 @@ const handleEditSubmit = async () => {
     price: parseInt(editForm.value.price),
     changeRate: parseFloat(editForm.value.changeRate)
   })
-  if (res.data && res.data.code === 0) {
-    ElMessage.success(res.data.msg || '修改成功')
-    editDialogVisible.value = false
-    fetchDataList()
-  } else if (res.data && res.data.msg) {
-    ElMessage.error(res.data.msg)
-  } else {
-    ElMessage.error('修改失败')
-  }
+  ElMessage.success(res.data.msg)
+  editDialogVisible.value = false
+  fetchDataList()
 }
 
 const handleDelete = (row) => {
@@ -376,16 +362,8 @@ const handleDelete = (row) => {
     }
   ).then(async () => {
     const res = await deleteFj(row.id)
-    if (res.data && res.data.code === 0) {
-      ElMessage.success(res.data.msg || '删除成功')
-      fetchDataList()
-    } else if (res.data && res.data.msg) {
-      ElMessage.error(res.data.msg)
-    } else if (res.msg) {
-      ElMessage.error(res.msg)
-    } else {
-      ElMessage.error('删除失败')
-    }
+    ElMessage.success(res.data.msg)
+    fetchDataList()
   }).catch(() => {
     // 用户取消删除，不做任何处理
   })

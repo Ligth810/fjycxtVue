@@ -44,7 +44,6 @@ const fetchUserList = async () => {
       total.value = 0
     }
   } catch (error) {
-    ElMessage.error('获取用户回收站列表失败')
     userList.value = []
     total.value = 0
   } finally {
@@ -85,53 +84,33 @@ const handleSizeChange = (val) => {
 }
 
 const handleRecover = async (row) => {
-  try {
-    await ElMessageBox.confirm(
-      `确定要恢复用户「${row.username}」吗？`,
-      '提示',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    const res = await recoverUserByAdmin(row.id)
-    if (res.data.code === 0) {
-      ElMessage.success(res.data.msg || '恢复用户成功')
-      fetchUserList()
-    } else {
-      ElMessage.error(res.data.msg || '恢复用户失败')
+  await ElMessageBox.confirm(
+    `确定要恢复用户「${row.username}」吗？`,
+    '提示',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
     }
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error(error.response?.data?.msg || '恢复失败，请稍后重试')
-    }
-  }
+  )
+  const res = await recoverUserByAdmin(row.id)
+  ElMessage.success(res.data.msg || '恢复用户成功')
+  fetchUserList()
 }
 
 const handleDelete = async (row) => {
-  try {
-    await ElMessageBox.confirm(
-      `确定要彻底删除用户「${row.username}」吗？删除后无法恢复！`,
-      '警告',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'danger'
-      }
-    )
-    const res = await deleteUserByAdmin(row.id)
-    if (res.data.code === 0) {
-      ElMessage.success(res.data.msg || '彻底删除用户成功')
-      fetchUserList()
-    } else {
-      ElMessage.error(res.data.msg || '彻底删除用户失败')
+  await ElMessageBox.confirm(
+    `确定要彻底删除用户「${row.username}」吗？删除后无法恢复！`,
+    '警告',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'danger'
     }
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error(error.response?.data?.msg || '删除失败，请稍后重试')
-    }
-  }
+  )
+  const res = await deleteUserByAdmin(row.id)
+  ElMessage.success(res.data.msg || '彻底删除用户成功')
+  fetchUserList()
 }
 
 onMounted(() => {

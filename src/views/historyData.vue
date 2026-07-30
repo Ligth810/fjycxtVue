@@ -28,30 +28,21 @@ const countyOptions = ref([])
 const townOptions = ref([])
 
 const loadProvinces = async () => {
-  try {
-    const res = await getDropdownData('', '', '')
-    let data = null
-    data = res.data.data
-    if (data) {
-      provinceOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取省份列表失败:', error)
+  const res = await getDropdownData('', '', '')
+  let data = null
+  data = res.data.data
+  if (data) {
+    provinceOptions.value = data
   }
 }
 
 const loadCities = async () => {
   if (!searchForm.value.province) return
-
-  try {
-    const res = await getDropdownData(searchForm.value.province, '', '')
-    let data = null
-    data = res.data.data
-    if (data) {
-      cityOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取城市列表失败:', error)
+  const res = await getDropdownData(searchForm.value.province, '', '')
+  let data = null
+  data = res.data.data
+  if (data) {
+    cityOptions.value = data
   }
 }
 
@@ -196,78 +187,70 @@ const handleDrawChart = async () => {
     ElMessage.warning('请先选择省、市、县、区域')
     return
   }
-  try {
-    const reqData = {
-      province: searchForm.value.province,
-      city: searchForm.value.city,
-      county: searchForm.value.county,
-      town: searchForm.value.town,
-      pageNum: 1,
-      pageSize: 1000
-    }
-    if (searchForm.value.startTime) {
-      reqData.startTime = searchForm.value.startTime
-    }
-    if (searchForm.value.endTime) {
-      reqData.endTime = searchForm.value.endTime
-    }
-    const res = await getFjPageList(reqData)
-    let data = null
-    data = res.data.data.records
-    if (data.length === 0) {
-      ElMessage.warning('暂无数据可绘制')
-      return
-    }
-    chartData.value = data.sort((a, b) => {
-      if (a.year !== b.year) {
-        return a.year - b.year
-      }
-      return a.month - b.month
-    })
-    chartDialogVisible.value = true
-    await nextTick()
-    initChart()
-  } catch (error) {
-    ElMessage.error('获取图表数据失败')
+  const reqData = {
+    province: searchForm.value.province,
+    city: searchForm.value.city,
+    county: searchForm.value.county,
+    town: searchForm.value.town,
+    pageNum: 1,
+    pageSize: 1000
   }
+  if (searchForm.value.startTime) {
+    reqData.startTime = searchForm.value.startTime
+  }
+  if (searchForm.value.endTime) {
+    reqData.endTime = searchForm.value.endTime
+  }
+  const res = await getFjPageList(reqData)
+  let data = null
+  data = res.data.data.records
+  if (data.length === 0) {
+    ElMessage.warning('暂无数据可绘制')
+    return
+  }
+  chartData.value = data.sort((a, b) => {
+    if (a.year !== b.year) {
+      return a.year - b.year
+    }
+    return a.month - b.month
+  })
+  chartDialogVisible.value = true
+  await nextTick()
+  initChart()
 }
 
 // 导出数据
 const handleExportData = async () => {
-  try {
-    const reqData = {
-      province: searchForm.value.province,
-      city: searchForm.value.city,
-      county: searchForm.value.county,
-      town: searchForm.value.town
-    }
-    if (searchForm.value.startTime) {
-      reqData.startTime = searchForm.value.startTime
-    }
-    if (searchForm.value.endTime) {
-      reqData.endTime = searchForm.value.endTime
-    }
-    const res = await exportFjList(reqData)
-    // 处理下载
-    const blob = new Blob([res.data], { type: 'text/csv;charset=utf-8' })
-    const url = window.URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    // 解析后端返回的文件名
-    const contentDisposition = res.headers['content-disposition']
-    let filename = '房价数据.csv'
-    if (contentDisposition) {
-      // 匹配 filename*=utf-8'' 格式
-      const utf8FilenameMatch = contentDisposition.match(/filename\*=utf-8''([^;]+)/)
-      filename = decodeURIComponent(utf8FilenameMatch[1])
-    }
-    link.download = filename
-    link.click()
-    window.URL.revokeObjectURL(url)
-    ElMessage.success('导出成功')
-  } catch (error) {
-    ElMessage.error('导出数据失败')
+  const reqData = {
+    province: searchForm.value.province,
+    city: searchForm.value.city,
+    county: searchForm.value.county,
+    town: searchForm.value.town
   }
+  if (searchForm.value.startTime) {
+    reqData.startTime = searchForm.value.startTime
+  }
+  if (searchForm.value.endTime) {
+    reqData.endTime = searchForm.value.endTime
+  }
+  const res = await exportFjList(reqData)
+  // 处理下载
+  const blob = new Blob([res.data], { type: 'text/csv;charset=utf-8' })
+  const url = window.URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  // 解析后端返回的文件名
+  const contentDisposition = res.headers['content-disposition']
+  let filename = '房价数据.csv'
+  if (contentDisposition) {
+    // 匹配 filename*=utf-8'' 格式
+    const utf8FilenameMatch = contentDisposition.match(/filename\*=utf-8''([^;]+)/)
+    filename = decodeURIComponent(utf8FilenameMatch[1])
+  }
+  link.download = filename
+  link.click()
+  window.URL.revokeObjectURL(url)
+  ElMessage.success('导出成功')
 }
 
 // 绘制折线图
@@ -329,41 +312,36 @@ const initChart = () => {
 
 // 定位功能
 const loadMap = async () => {
-  try {
-    const res = await getIpLocation()
-    if (res.data.code !== 0) {
-      ElMessage.error(`IP定位失败：${res.data.msg}`)
-      return
-    }
-    const data = res.data.data
-    const locationInfo = `
+  const res = await getIpLocation()
+  if (res.data.code !== 0) {
+    ElMessage.error(`IP定位失败：${res.data.msg}`)
+    return
+  }
+  const data = res.data.data
+  const locationInfo = `
       国家: ${data.nation}
       省: ${data.province}
       城市: ${data.city}
       区县: ${data.district}
     `
-    ElMessage.success(`IP定位成功！\n${locationInfo}`)
-    // 填充表单（和你原来逻辑一致，适配ad_info）
-    let province = data.province
-    if (province.includes('广西壮族自治区')) province = '广西'
-    else if (province.includes('广东省')) province = '广东'
-    searchForm.value.province = province
+  ElMessage.success(`IP定位成功！\n${locationInfo}`)
+  // 填充表单（和你原来逻辑一致，适配ad_info）
+  let province = data.province
+  if (province.includes('广西壮族自治区')) province = '广西'
+  else if (province.includes('广东省')) province = '广东'
+  searchForm.value.province = province
 
-    let city = data.city
-    if (city && city.endsWith('市')) city = city.slice(0, -1)
-    searchForm.value.city = city
+  let city = data.city
+  if (city && city.endsWith('市')) city = city.slice(0, -1)
+  searchForm.value.city = city
 
-    let district = data.district
-    if (district && (district.endsWith('区') || district.endsWith('县'))) {
-      district = district.slice(0, -1)
-    }
-    searchForm.value.county = district
-    searchForm.value.town = '全部'
-    handleSearch()
-  } catch (err) {
-    console.error('IP定位请求失败', err)
-    ElMessage.error('IP定位失败，请检查网络')
+  let district = data.district
+  if (district && (district.endsWith('区') || district.endsWith('县'))) {
+    district = district.slice(0, -1)
   }
+  searchForm.value.county = district
+  searchForm.value.town = '全部'
+  handleSearch()
 }
 
 onMounted(() => {

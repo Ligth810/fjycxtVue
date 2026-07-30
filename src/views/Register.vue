@@ -60,8 +60,6 @@ const submitForm = async () => {
     await register(submitData)
     ElMessage.success("注册成功，请登录")
     router.push('/login')
-  } catch (error) {
-    ElMessage.error(error.response?.data?.message || '注册失败，请稍后重试')
   } finally {
     loading.value = false
   }

@@ -37,8 +37,6 @@ const fetchDataList = async () => {
     })
     dataList.value = res.data.data.records
     total.value = res.data.data.total || 0
-  } catch (error) {
-    ElMessage.error('获取文章列表失败')
   } finally {
     loading.value = false
   }
@@ -115,39 +113,29 @@ const handleAddComment = async () => {
     ElMessage.warning('请输入评论内容')
     return
   }
-  try {
-    await addComment({
-      content: newComment.value,
-      articleId: currentArticleId.value
-    })
-    ElMessage.success('评论成功')
-    // 刷新评论列表
-    await handleViewDetail(currentArticleId.value)
-  } catch (error) {
-    ElMessage.error('评论失败')
-  }
+  await addComment({
+    content: newComment.value,
+    articleId: currentArticleId.value
+  })
+  ElMessage.success('评论成功')
+  // 刷新评论列表
+  await handleViewDetail(currentArticleId.value)
 }
 
 const handleDeleteComment = async (id) => {
-  try {
-    await ElMessageBox.confirm(
-      '您确定要删除这条评论吗？',
-      '提示',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-    await deleteComment(id)
-    ElMessage.success('删除成功')
-    // 刷新评论列表
-    await handleViewDetail(currentArticleId.value)
-  } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error('删除失败')
+  await ElMessageBox.confirm(
+    '您确定要删除这条评论吗？',
+    '提示',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
     }
-  }
+  )
+  await deleteComment(id)
+  ElMessage.success('删除成功')
+  // 刷新评论列表
+  await handleViewDetail(currentArticleId.value)
 }
 
 onMounted(() => {
@@ -165,7 +153,7 @@ onMounted(() => {
 
     <el-form :model="searchForm" inline>
       <el-form-item label="关键字">
-        <el-input v-model="searchForm.keyword" placeholder="请输入关键字" clearable style="width: 300px"/>
+        <el-input v-model="searchForm.keyword" placeholder="请输入关键字" clearable style="width: 300px" />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" @click="handleSearch">搜索</el-button>
@@ -205,21 +193,22 @@ onMounted(() => {
       <div class="detail-content">
         <pre>{{ articleDetail.content }}</pre>
       </div>
-      
+
       <el-divider content-position="left">评论</el-divider>
-      
+
       <div class="comment-list">
         <div v-for="comment in commentList" :key="comment.id" class="comment-item">
-        <div class="comment-header">
-          <span class="comment-author">{{ getAuthorName(comment.name) }}</span>
-          <span class="comment-time">{{ formatDate(comment.uploadTime) }}</span>
-          <el-button v-if="isOwnComment(comment.userId, articleDetail.userId)" type="danger" size="small" @click="handleDeleteComment(comment.id)">删除</el-button>
+          <div class="comment-header">
+            <span class="comment-author">{{ getAuthorName(comment.name) }}</span>
+            <span class="comment-time">{{ formatDate(comment.uploadTime) }}</span>
+            <el-button v-if="isOwnComment(comment.userId, articleDetail.userId)" type="danger" size="small"
+              @click="handleDeleteComment(comment.id)">删除</el-button>
+          </div>
+          <div class="comment-content">{{ comment.content }}</div>
         </div>
-        <div class="comment-content">{{ comment.content }}</div>
+        <div v-if="commentList.length === 0" class="no-comment">暂无评论</div>
       </div>
-      <div v-if="commentList.length === 0" class="no-comment">暂无评论</div>
-    </div>
-      
+
       <div class="comment-input-area">
         <el-input v-model="newComment" type="textarea" :rows="3" placeholder="请输入评论内容..." />
         <el-button type="primary" @click="handleAddComment" style="margin-top: 10px;">发送</el-button>

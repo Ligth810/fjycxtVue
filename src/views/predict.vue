@@ -28,15 +28,11 @@ const aiAnalysisLoading = ref(false)
 const aiAnalysisResult = ref('')
 
 const loadProvinces = async () => {
-  try {
-    const res = await getDropdownData('', '', '')
-    let data = null
-    data = res.data.data
-    if (data) {
-      provinceOptions.value = data
-    }
-  } catch (error) {
-    console.error('获取省份列表失败:', error)
+  const res = await getDropdownData('', '', '')
+  let data = null
+  data = res.data.data
+  if (data) {
+    provinceOptions.value = data
   }
 }
 
@@ -158,31 +154,27 @@ const loadHistoryData = async () => {
   if (!predictForm.value.province || !predictForm.value.city || !predictForm.value.county || !predictForm.value.town) {
     return
   }
-  try {
-    const res = await getFjPageList({
-      province: predictForm.value.province,
-      city: predictForm.value.city,
-      county: predictForm.value.county,
-      town: predictForm.value.town,
-      pageNum: 1,
-      pageSize: 1000
+  const res = await getFjPageList({
+    province: predictForm.value.province,
+    city: predictForm.value.city,
+    county: predictForm.value.county,
+    town: predictForm.value.town,
+    pageNum: 1,
+    pageSize: 1000
+  })
+  let data = null
+  data = res.data.data.records
+  if (data && data.length > 0) {
+    historyData.value = data.sort((a, b) => {
+      const dateA = new Date(a.year, a.month - 1)
+      const dateB = new Date(b.year, b.month - 1)
+      return dateA - dateB
     })
-    let data = null
-    data = res.data.data.records
-    if (data && data.length > 0) {
-      historyData.value = data.sort((a, b) => {
-        const dateA = new Date(a.year, a.month - 1)
-        const dateB = new Date(b.year, b.month - 1)
-        return dateA - dateB
-      })
-      nextTick(() => {
-        renderChart()
-      })
-    } else {
-      ElMessage.warning('该地区暂无历史数据')
-    }
-  } catch (error) {
-    ElMessage.error('获取历史数据失败')
+    nextTick(() => {
+      renderChart()
+    })
+  } else {
+    ElMessage.warning('该地区暂无历史数据')
   }
 }
 
@@ -192,18 +184,14 @@ const handlePredict = async () => {
     ElMessage.warning('请填写完整信息')
     return
   }
-  try {
-    const res = await predictFastApi(predictForm.value)
-    let data = null
-    data = res.data.data
-    if (data) {
-      predictResult.value = data
-      nextTick(() => {
-        renderChart()
-      })
-    }
-  } catch (error) {
-    ElMessage.error('预测失败')
+  const res = await predictFastApi(predictForm.value)
+  let data = null
+  data = res.data.data
+  if (data) {
+    predictResult.value = data
+    nextTick(() => {
+      renderChart()
+    })
   }
 }
 

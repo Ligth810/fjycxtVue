@@ -102,8 +102,6 @@ const handleSearch = async () => {
     }
     await nextTick()
     initCharts()
-  } catch (error) {
-    ElMessage.error('获取数据失败')
   } finally {
     loading.value = false
   }
@@ -356,10 +354,6 @@ const initCharts = () => {
 }
 
 const initChangeRateChart = () => {
-  if (!changeRateChartRef.value) {
-    console.log('图表容器未找到')
-    return
-  }
   changeRateChartInstance = echarts.init(changeRateChartRef.value)
   window.addEventListener('resize', () => {
     changeRateChartInstance && changeRateChartInstance.resize()
@@ -469,40 +463,36 @@ const handleDrawChangeRateChart = async () => {
     ElMessage.warning('请先选择省、市、县、区域')
     return
   }
-  try {
-    const reqData = {
-      province: areaSearchForm.value.province,
-      city: areaSearchForm.value.city,
-      county: areaSearchForm.value.county,
-      town: areaSearchForm.value.town,
-      pageNum: 1,
-      pageSize: 1000
-    }
-    if (areaSearchForm.value.startTime) {
-      reqData.startTime = areaSearchForm.value.startTime
-    }
-    if (areaSearchForm.value.endTime) {
-      reqData.endTime = areaSearchForm.value.endTime
-    }
-    const res = await getFjPageList(reqData)
-    let data = null
-    data = res.data.data.records
-    if (data.length === 0) {
-      ElMessage.warning('暂无数据可绘制')
-      return
-    }
-    changeRateChartData.value = data.sort((a, b) => {
-      if (a.year !== b.year) {
-        return a.year - b.year
-      }
-      return a.month - b.month
-    })
-    nextTick(() => {
-      renderChangeRateChart()
-    })
-  } catch (error) {
-    ElMessage.error('获取图表数据失败')
+  const reqData = {
+    province: areaSearchForm.value.province,
+    city: areaSearchForm.value.city,
+    county: areaSearchForm.value.county,
+    town: areaSearchForm.value.town,
+    pageNum: 1,
+    pageSize: 1000
   }
+  if (areaSearchForm.value.startTime) {
+    reqData.startTime = areaSearchForm.value.startTime
+  }
+  if (areaSearchForm.value.endTime) {
+    reqData.endTime = areaSearchForm.value.endTime
+  }
+  const res = await getFjPageList(reqData)
+  let data = null
+  data = res.data.data.records
+  if (data.length === 0) {
+    ElMessage.warning('暂无数据可绘制')
+    return
+  }
+  changeRateChartData.value = data.sort((a, b) => {
+    if (a.year !== b.year) {
+      return a.year - b.year
+    }
+    return a.month - b.month
+  })
+  nextTick(() => {
+    renderChangeRateChart()
+  })
 }
 
 onMounted(() => {
@@ -671,6 +661,7 @@ onUnmounted(() => {
   gap: 20px;
   height: 500px;
 }
+
 .chart-item {
   flex: 1;
   height: 100%

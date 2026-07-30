@@ -225,69 +225,61 @@ const checkAndFetchData = () => {
 
 const fetchAreaData = async (areaNum) => {
   const area = areaNum === 1 ? area1.value : area2.value
-  try {
-    const res = await getFjdb({
-      province: area.province,
-      city: area.city,
-      county: area.county,
-      town: area.town,
-      year: area.year,
-      month: area.month
-    })
+  const res = await getFjdb({
+    province: area.province,
+    city: area.city,
+    county: area.county,
+    town: area.town,
+    year: area.year,
+    month: area.month
+  })
 
-    if (res.data && res.data.data && res.data.data.price !== null && res.data.data.price !== undefined) {
-      if (areaNum === 1) {
-        price1.value = res.data.data.price
-      } else {
-        price2.value = res.data.data.price
-      }
-      ElMessage.success(`地区${areaNum}数据获取成功`)
-      nextTick(() => {
-        renderChart()
-      })
+  if (res.data && res.data.data && res.data.data.price !== null && res.data.data.price !== undefined) {
+    if (areaNum === 1) {
+      price1.value = res.data.data.price
     } else {
-      ElMessage.warning(`地区${areaNum}暂无数据`)
+      price2.value = res.data.data.price
     }
-  } catch (error) {
-    ElMessage.error(`获取地区${areaNum}数据失败`)
+    ElMessage.success(`地区${areaNum}数据获取成功`)
+    nextTick(() => {
+      renderChart()
+    })
+  } else {
+    ElMessage.warning(`地区${areaNum}暂无数据`)
   }
 }
 
 // 获取历史数据
 const fetchLineData = async (areaNum) => {
   const area = areaNum === 1 ? area1.value : area2.value
-  try {
-    const res = await getFjPageList({
-      province: area.province,
-      city: area.city,
-      county: area.county,
-      town: area.town,
-      pageNum: 1,
-      pageSize: 9999
+  const res = await getFjPageList({
+    province: area.province,
+    city: area.city,
+    county: area.county,
+    town: area.town,
+    pageNum: 1,
+    pageSize: 9999
+  })
+  if (res.data && res.data.data && res.data.data.records) {
+    const records = res.data.data.records
+    const sorted = [...records].sort((a, b) => {
+      if (a.year !== b.year) return a.year - b.year
+      return a.month - b.month
     })
-    if (res.data && res.data.data && res.data.data.records) {
-      const records = res.data.data.records
-      const sorted = [...records].sort((a, b) => {
-        if (a.year !== b.year) return a.year - b.year
-        return a.month - b.month
-      })
-      if (areaNum === 1) {
-        lineData1.value = sorted
-      } else {
-        lineData2.value = sorted
-      }
-      nextTick(() => {
-        renderLineChart()
-      })
+    if (areaNum === 1) {
+      lineData1.value = sorted
     } else {
-      if (areaNum === 1) {
-        lineData1.value = []
-      } else {
-        lineData2.value = []
-      }
+      lineData2.value = sorted
     }
-  } catch (error) {
-    ElMessage.error(`获取地区${areaNum}历史数据失败`)
+    nextTick(() => {
+      renderLineChart()
+    })
+  } else {
+    if (areaNum === 1) {
+      lineData1.value = []
+    } else {
+      lineData2.value = []
+    }
   }
 }
 
