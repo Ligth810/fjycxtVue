@@ -354,12 +354,12 @@ onMounted(() => {
 
       <div class="avatar-section">
         <div class="avatar-title">用户头像</div>
-        <el-avatar :size="200" :src="avatarUrl" class="avatar-preview" />
+        <el-avatar :size="260" :src="avatarUrl" class="avatar-preview" />
         <div class="avatar-actions">
-          <el-button type="primary" @click="$refs.avatarInput.click()">上传头像</el-button>
+          <el-button type="primary" size="default" @click="$refs.avatarInput.click()">上传头像</el-button>
           <input ref="avatarInput" type="file" accept="image/*" style="display: none"
             @change="handleAvatarUpload" />
-          <el-button type="success" @click="handleSaveAvatar" :disabled="!isUploaded"
+          <el-button type="success" size="default" @click="handleSaveAvatar" :disabled="!isUploaded"
             style="margin-left: 10px">保存头像</el-button>
         </div>
       </div>
@@ -464,21 +464,20 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 20px;
-  min-width: 280px;
+  padding: 30px 25px;
+  min-width: 340px;
   border-left: 1px solid #ebeef5;
 }
 
 .avatar-title {
-  font-size: 16px;
-  font-weight: bold;
+  font-size: 18px;
   color: #303133;
-  margin-bottom: 20px;
+  margin-bottom: 30px;
 }
 
 .avatar-preview {
-  margin-bottom: 20px;
-  border: 2px solid #ebeef5;
+  margin-bottom: 50px;
+  border: 3px solid #ebeef5;
 }
 
 .avatar-actions {
