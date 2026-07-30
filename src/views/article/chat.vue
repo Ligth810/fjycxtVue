@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getArticleTotalPageList, getArticleAndComment } from '@/api/user/article.js'
 import { addComment, deleteComment } from '@/api/user/comment.js'
+import { getUserInfoByUsername } from '@/api/user/user.js'
 import { useUserInfoStore } from '@/stores/userinfo.js'
 const userInfo = useUserInfoStore()
 const dataList = ref([])
@@ -17,11 +18,25 @@ const articleDetail = ref({
   coverImg: '',
   name: '',
   uploadTime: '',
-  userId: ''
+  userId: '',
+  username: ''
 })
 const commentList = ref([])
 const newComment = ref('')
 const currentArticleId = ref('')
+
+// 用户信息弹窗
+const userDialogVisible = ref(false)
+const userInfoDetail = ref({
+  name: '',
+  sex: null,
+  phone: '',
+  address: '',
+  email: '',
+  userPic: '',
+  birthday: '',
+  presentation: ''
+})
 
 const searchForm = ref({
   keyword: ''
@@ -100,12 +115,27 @@ const handleViewDetail = async (id) => {
       coverImg: data.article.coverImg,
       name: data.article.name,
       uploadTime: data.article.uploadTime,
-      userId: data.article.userId
+      userId: data.article.userId,
+      username: data.article.username
     }
     commentList.value = data.commentList || []
     detailDialogVisible.value = true
     newComment.value = ''
   }
+}
+
+// 点击作者名字，展示用户信息
+const handleShowUserInfo = async (username) => {
+    const res = await getUserInfoByUsername(username)
+      userInfoDetail.value = res.data.data
+      userDialogVisible.value = true
+}
+
+// 性别格式化
+const formatSex = (sex) => {
+  if (sex === 0) return '女'
+  if (sex === 1) return '男'
+  if (sex === 2) return '未知'
 }
 
 const handleAddComment = async () => {
@@ -170,7 +200,7 @@ onMounted(() => {
         </div>
         <div class="article-content">{{ item.content }}</div>
         <div class="article-author">
-          作者: {{ getAuthorName(item.name) }}
+          作者: <a href="javascript:void(0)" class="author-link" @click.stop="handleShowUserInfo(item.username)">{{ getAuthorName(item.name) }}</a>
         </div>
       </div>
     </div>
@@ -187,7 +217,7 @@ onMounted(() => {
       </div>
       <h2 class="detail-title">{{ articleDetail.title }}</h2>
       <div class="detail-meta">
-        <span class="detail-author">作者: {{ getAuthorName(articleDetail.name) }}</span>
+        <span class="detail-author">作者: <a href="javascript:void(0)" class="author-link" @click.stop="handleShowUserInfo(articleDetail.username)">{{ getAuthorName(articleDetail.name) }}</a></span>
         <span class="detail-time">{{ formatDate(articleDetail.uploadTime) }}</span>
       </div>
       <div class="detail-content">
@@ -199,7 +229,7 @@ onMounted(() => {
       <div class="comment-list">
         <div v-for="comment in commentList" :key="comment.id" class="comment-item">
           <div class="comment-header">
-            <span class="comment-author">{{ getAuthorName(comment.name) }}</span>
+            <span class="comment-author"><a href="javascript:void(0)" class="author-link" @click.stop="handleShowUserInfo(comment.username)">{{ getAuthorName(comment.name) }}</a></span>
             <span class="comment-time">{{ formatDate(comment.uploadTime) }}</span>
             <el-button v-if="isOwnComment(comment.userId, articleDetail.userId)" type="danger" size="small"
               @click="handleDeleteComment(comment.id)">删除</el-button>
@@ -213,6 +243,43 @@ onMounted(() => {
         <el-input v-model="newComment" type="textarea" :rows="3" placeholder="请输入评论内容..." />
         <el-button type="primary" @click="handleAddComment" style="margin-top: 10px;">发送</el-button>
       </div>
+    </div>
+  </el-dialog>
+
+  <!-- 用户信息弹窗 -->
+  <el-dialog v-model="userDialogVisible" title="用户信息" width="500px">
+    <div class="user-info-container">
+      <div class="user-avatar-section">
+        <el-avatar :size="100" :src="userInfoDetail.userPic">
+          {{ userInfoDetail.name ? userInfoDetail.name.charAt(0) : 'U' }}
+        </el-avatar>
+        <div class="user-name" style="margin-top: 15px; font-size: 18px; font-weight: bold;">
+          {{ userInfoDetail.name || '未知用户' }}
+        </div>
+      </div>
+      <el-descriptions :column="1" border style="margin-top: 20px;">
+        <el-descriptions-item label="昵称">
+          {{ userInfoDetail.name || '-' }}
+        </el-descriptions-item>
+        <el-descriptions-item label="性别">
+          {{ formatSex(userInfoDetail.sex) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="手机号">
+          {{ userInfoDetail.phone || '-' }}
+        </el-descriptions-item>
+        <el-descriptions-item label="邮箱">
+          {{ userInfoDetail.email || '-' }}
+        </el-descriptions-item>
+        <el-descriptions-item label="生日">
+          {{ userInfoDetail.birthday || '-' }}
+        </el-descriptions-item>
+        <el-descriptions-item label="地址">
+          {{ userInfoDetail.address || '-' }}
+        </el-descriptions-item>
+        <el-descriptions-item label="个人介绍">
+          {{ userInfoDetail.presentation || '-' }}
+        </el-descriptions-item>
+      </el-descriptions>
     </div>
   </el-dialog>
 </template>
@@ -392,5 +459,29 @@ onMounted(() => {
   margin-top: 20px;
   padding-top: 20px;
   border-top: 1px solid #ebeef5;
+}
+
+.author-link {
+  color: #409eff;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.author-link:hover {
+  color: #66b1ff;
+  text-decoration: underline;
+}
+
+.user-info-container {
+  text-align: center;
+  padding: 10px 0;
+}
+
+.user-avatar-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 20px;
 }
 </style>

@@ -63,3 +63,12 @@ export const updateAvatar = (avatarUrl) => {
     }
   })
 }
+
+// 根据用户名获取用户信息
+export const getUserInfoByUsername = (username) => {
+  return instance.post('/user/getUserInfoByUsername', null, {
+    params: {
+      username
+    }
+  })
+}
