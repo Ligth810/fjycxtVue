@@ -311,7 +311,7 @@ onMounted(() => {
         </el-form-item>
 
         <el-form-item label="性别">
-          <el-select v-model="userInfo.sex" :disabled="!isEditing" placeholder="请选择性别">
+          <el-select v-model="userInfo.sex" :disabled="!isEditing" placeholder="请选择性别" style="max-width: 400px;">
             <el-option label="男" :value="1" />
             <el-option label="女" :value="0" />
             <el-option label="保密" :value="2" />
@@ -501,12 +501,14 @@ onMounted(() => {
   display: flex;
   gap: 10px;
   align-items: center;
+  width: 50%;
 }
 
 .phone-container :deep(.el-input__wrapper),
 .email-container :deep(.el-input__wrapper) {
   flex: 1;
   max-width: 400px;
+  width: 50%;
 }
 
 .code-input {
