@@ -1,10 +1,14 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { getUserInfo, updateInfo } from '@/api/user/user.js'
+import { ElMessage, ElMessageBox, ElLoading } from 'element-plus'
+import { getUserInfo, updateInfo, updateAvatar } from '@/api/user/user.js'
+import { uploadFile } from '@/api/user/upload.js'
 import { sendVerificationCode, changeEmail, deleteEmail } from '@/api/user/email.js'
 import { sendSmsCode } from '@/api/auth/sms.js'
 import { bindPhone, unbindPhone } from '@/api/user/phone.js'
+import { useUserInfoStore } from '@/stores/userinfo.js'
+
+const userInfoStore = useUserInfoStore()
 
 const userInfo = ref({
   id: '',
@@ -28,6 +32,11 @@ const phoneDialogVisible = ref(false)
 const emailUnbindDialogVisible = ref(false)
 const phoneUnbindDialogVisible = ref(false)
 
+// 头像相关
+const avatarUrl = ref('')
+const uploadedAvatarUrl = ref('')
+const isUploaded = ref(false)
+
 const emailForm = ref({
   email: '',
   code: ''
@@ -47,10 +56,14 @@ const phoneCountdown = ref(0)
 const emailUnbindCountdown = ref(0)
 const phoneUnbindCountdown = ref(0)
 
+const DEFAULT_AVATAR = 'https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png'
+
 const fetchUserInfo = async () => {
   const res = await getUserInfo()
   // 检查响应结构
   userInfo.value = res.data.data
+  // 头像预览
+  avatarUrl.value = userInfo.value.userPic || DEFAULT_AVATAR
   // 保存原始信息用于取消编辑
   originalUserInfo.value = JSON.parse(JSON.stringify(userInfo.value))
 }
@@ -80,6 +93,51 @@ const handleCancel = () => {
   // 恢复原始信息
   userInfo.value = JSON.parse(JSON.stringify(originalUserInfo.value))
   isEditing.value = false
+}
+
+// 头像上传
+const handleAvatarUpload = async (event) => {
+  const file = event.target.files[0]
+  if (!file) {
+    ElMessage.warning('请选择文件')
+    return
+  }
+  const loading = ElLoading.service({
+    lock: true,
+    text: '上传中...',
+    background: 'rgba(0, 0, 0, 0.7)'
+  })
+
+  try {
+    const formData = new FormData()
+    formData.append('file', file)
+    const uploadRes = await uploadFile(formData)
+    uploadedAvatarUrl.value = uploadRes.data.msg
+    avatarUrl.value = uploadedAvatarUrl.value
+    isUploaded.value = true
+    ElMessage.success('头像上传成功，请点击保存头像')
+  } finally {
+    loading.close()
+    event.target.value = ''
+  }
+}
+
+// 保存头像
+const handleSaveAvatar = async () => {
+  if (!uploadedAvatarUrl.value) {
+    ElMessage.warning('请先上传头像')
+    return
+  }
+  await updateAvatar(uploadedAvatarUrl.value)
+  ElMessage.success('头像保存成功')
+  isUploaded.value = false
+  // 刷新用户信息
+  await fetchUserInfo()
+  // 更新 pinia
+  userInfoStore.setUserInfo({
+    ...userInfoStore.info,
+    userPic: uploadedAvatarUrl.value
+  })
 }
 
 const openEmailBindDialog = () => {
@@ -293,6 +351,18 @@ onMounted(() => {
           <el-input v-model="userInfo.presentation" type="textarea" :rows="3" :disabled="!isEditing" />
         </el-form-item>
       </el-form>
+
+      <div class="avatar-section">
+        <div class="avatar-title">用户头像</div>
+        <el-avatar :size="200" :src="avatarUrl" class="avatar-preview" />
+        <div class="avatar-actions">
+          <el-button type="primary" @click="$refs.avatarInput.click()">上传头像</el-button>
+          <input ref="avatarInput" type="file" accept="image/*" style="display: none"
+            @change="handleAvatarUpload" />
+          <el-button type="success" @click="handleSaveAvatar" :disabled="!isUploaded"
+            style="margin-left: 10px">保存头像</el-button>
+        </div>
+      </div>
     </div>
   </el-card>
 
@@ -394,12 +464,26 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: 20px;
+  padding: 20px;
+  min-width: 280px;
+  border-left: 1px solid #ebeef5;
 }
 
-.avatar-label {
-  margin-top: 10px;
-  color: #606266;
+.avatar-title {
+  font-size: 16px;
+  font-weight: bold;
+  color: #303133;
+  margin-bottom: 20px;
+}
+
+.avatar-preview {
+  margin-bottom: 20px;
+  border: 2px solid #ebeef5;
+}
+
+.avatar-actions {
+  display: flex;
+  gap: 10px;
 }
 
 .info-form {
