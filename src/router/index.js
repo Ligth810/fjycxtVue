@@ -16,6 +16,7 @@ const housePriceDataManagement = () => import('../views/DataManagement.vue')
 const housePriceHistory = () => import('../views/HistoryData.vue')
 const predict = () => import('../views/Predict.vue')
 const communication = () => import('../views/article/Chat.vue')
+const chatDetail = () => import('../views/article/ChatDetail.vue')
 const articleManagement = () => import('../views/article/Article.vue')
 const systemManagement = () => import('../views/System.vue')
 const crawler = () => import('../views/Crawler.vue')
@@ -143,6 +144,15 @@ const routes = [
         component: communication,
         meta: {
           title: '交流模块',
+          requiresAuth: true
+        }
+      },
+      {
+        path: 'communication/article/:id',
+        name: 'ChatDetail',
+        component: chatDetail,
+        meta: {
+          title: '文章详情',
           requiresAuth: true
         }
       },

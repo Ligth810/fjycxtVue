@@ -1,29 +1,17 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { getArticleTotalPageList, getArticleAndComment } from '@/api/user/article.js'
-import { addComment, deleteComment } from '@/api/user/comment.js'
+import { useRouter } from 'vue-router'
+import { ElMessageBox } from 'element-plus'
+import { getArticleTotalPageList } from '@/api/user/article.js'
 import { getUserInfoByUsername } from '@/api/user/user.js'
 import { useUserInfoStore } from '@/stores/userinfo.js'
+const router = useRouter()
 const userInfo = useUserInfoStore()
 const dataList = ref([])
 const loading = ref(false)
 const total = ref(0)
 const pageNum = ref(1)
 const pageSize = ref(10)
-const detailDialogVisible = ref(false)
-const articleDetail = ref({
-  title: '',
-  content: '',
-  coverImg: '',
-  name: '',
-  uploadTime: '',
-  userId: '',
-  username: ''
-})
-const commentList = ref([])
-const newComment = ref('')
-const currentArticleId = ref('')
 
 // 用户信息弹窗
 const userDialogVisible = ref(false)
@@ -99,29 +87,9 @@ const getAuthorName = (name) => {
   return name || '未知'
 }
 
-const isOwnComment = (commentUserId, articleUserId) => {
-  return userInfo.info.id === commentUserId || userInfo.info.id === articleUserId
-}
-
-const handleViewDetail = async (id) => {
-  currentArticleId.value = id
-  const res = await getArticleAndComment(id)
-  let data = null
-  data = res.data.data
-  if (data) {
-    articleDetail.value = {
-      title: data.article.title,
-      content: data.article.content,
-      coverImg: data.article.coverImg,
-      name: data.article.name,
-      uploadTime: data.article.uploadTime,
-      userId: data.article.userId,
-      username: data.article.username
-    }
-    commentList.value = data.commentList || []
-    detailDialogVisible.value = true
-    newComment.value = ''
-  }
+// 跳转文章详情页
+const handleViewDetail = (id) => {
+  router.push(`/communication/article/${id}`)
 }
 
 // 点击作者名字，展示用户信息
@@ -136,36 +104,6 @@ const formatSex = (sex) => {
   if (sex === 0) return '女'
   if (sex === 1) return '男'
   if (sex === 2) return '未知'
-}
-
-const handleAddComment = async () => {
-  if (!newComment.value.trim()) {
-    ElMessage.warning('请输入评论内容')
-    return
-  }
-  await addComment({
-    content: newComment.value,
-    articleId: currentArticleId.value
-  })
-  ElMessage.success('评论成功')
-  // 刷新评论列表
-  await handleViewDetail(currentArticleId.value)
-}
-
-const handleDeleteComment = async (id) => {
-  await ElMessageBox.confirm(
-    '您确定要删除这条评论吗？',
-    '提示',
-    {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    }
-  )
-  await deleteComment(id)
-  ElMessage.success('删除成功')
-  // 刷新评论列表
-  await handleViewDetail(currentArticleId.value)
 }
 
 onMounted(() => {
@@ -209,42 +147,6 @@ onMounted(() => {
       :total="total" layout="total, sizes, prev, pager, next, jumper" @size-change="handleSizeChange"
       @current-change="handlePageChange" style="margin-top: 20px; justify-content: flex-end;" v-loading="loading" />
   </el-card>
-
-  <el-dialog v-model="detailDialogVisible" title="文章详情" width="700px">
-    <div class="article-detail">
-      <div v-if="articleDetail.coverImg" class="article-cover">
-        <img :src="articleDetail.coverImg" alt="封面" />
-      </div>
-      <h2 class="detail-title">{{ articleDetail.title }}</h2>
-      <div class="detail-meta">
-        <span class="detail-author">作者: <a href="javascript:void(0)" class="author-link" @click.stop="handleShowUserInfo(articleDetail.username)">{{ getAuthorName(articleDetail.name) }}</a></span>
-        <span class="detail-time">{{ formatDate(articleDetail.uploadTime) }}</span>
-      </div>
-      <div class="detail-content">
-        <pre>{{ articleDetail.content }}</pre>
-      </div>
-
-      <el-divider content-position="left">评论</el-divider>
-
-      <div class="comment-list">
-        <div v-for="comment in commentList" :key="comment.id" class="comment-item">
-          <div class="comment-header">
-            <span class="comment-author"><a href="javascript:void(0)" class="author-link" @click.stop="handleShowUserInfo(comment.username)">{{ getAuthorName(comment.name) }}</a></span>
-            <span class="comment-time">{{ formatDate(comment.uploadTime) }}</span>
-            <el-button v-if="isOwnComment(comment.userId, articleDetail.userId)" type="danger" size="small"
-              @click="handleDeleteComment(comment.id)">删除</el-button>
-          </div>
-          <div class="comment-content">{{ comment.content }}</div>
-        </div>
-        <div v-if="commentList.length === 0" class="no-comment">暂无评论</div>
-      </div>
-
-      <div class="comment-input-area">
-        <el-input v-model="newComment" type="textarea" :rows="3" placeholder="请输入评论内容..." />
-        <el-button type="primary" @click="handleAddComment" style="margin-top: 10px;">发送</el-button>
-      </div>
-    </div>
-  </el-dialog>
 
   <!-- 用户信息弹窗 -->
   <el-dialog v-model="userDialogVisible" title="用户信息" width="500px">
@@ -354,110 +256,6 @@ onMounted(() => {
   color: #909399;
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid #ebeef5;
-}
-
-.article-detail {
-  padding: 10px 0;
-}
-
-.article-cover {
-  margin-bottom: 20px;
-  text-align: center;
-}
-
-.article-cover img {
-  max-width: 100%;
-  max-height: 300px;
-  border-radius: 8px;
-}
-
-.detail-title {
-  font-size: 22px;
-  font-weight: bold;
-  color: #303133;
-  margin-bottom: 15px;
-  line-height: 1.4;
-}
-
-.detail-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: 15px;
-  border-bottom: 1px solid #ebeef5;
-  margin-bottom: 20px;
-}
-
-.detail-author {
-  font-size: 14px;
-  color: #606266;
-}
-
-.detail-time {
-  font-size: 14px;
-  color: #909399;
-}
-
-.detail-content {
-  font-size: 15px;
-  line-height: 1.8;
-  color: #303133;
-}
-
-.detail-content pre {
-  white-space: pre-wrap;
-  word-wrap: break-word;
-  margin: 0;
-  font-family: inherit;
-}
-
-.comment-list {
-  margin-top: 10px;
-}
-
-.comment-item {
-  padding: 15px;
-  border-bottom: 1px solid #ebeef5;
-}
-
-.comment-item:last-child {
-  border-bottom: none;
-}
-
-.comment-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-}
-
-.comment-author {
-  font-size: 14px;
-  font-weight: bold;
-  color: #409eff;
-}
-
-.comment-time {
-  font-size: 12px;
-  color: #909399;
-}
-
-.comment-content {
-  font-size: 14px;
-  color: #606266;
-  line-height: 1.6;
-}
-
-.no-comment {
-  text-align: center;
-  color: #909399;
-  padding: 20px;
-}
-
-.comment-input-area {
-  margin-top: 20px;
-  padding-top: 20px;
   border-top: 1px solid #ebeef5;
 }
 
