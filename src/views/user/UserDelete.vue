@@ -240,7 +240,7 @@ onUnmounted(() => {
               </div>
             </el-form-item>
 
-            <el-form-item>
+            <el-form-item class="delete-button-item">
               <el-button type="danger" @click="handlePasswordDelete" :loading="loading" size="large"
                 class="delete-button">
                 确认注销账号
@@ -268,7 +268,7 @@ onUnmounted(() => {
               </div>
             </el-form-item>
 
-            <el-form-item>
+            <el-form-item class="delete-button-item">
               <el-button type="danger" @click="handlePhoneDelete" :loading="loading" size="large"
                 class="delete-button" :disabled="!phoneForm.phone">
                 确认注销账号
@@ -296,10 +296,22 @@ onUnmounted(() => {
   padding: 20px;
 }
 
+.delete-tabs {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
 .delete-form {
   max-width: 480px;
   margin: 0 auto;
   padding-top: 10px;
+  width: 100%;
+}
+
+.delete-form .delete-button-item {
+  justify-content: center;
 }
 
 .delete-form :deep(.el-input__wrapper) {
@@ -310,6 +322,7 @@ onUnmounted(() => {
 .captcha-container {
   display: flex;
   width: 100%;
+  max-width: 400px;
   gap: 10px;
   align-items: center;
 }
@@ -319,7 +332,7 @@ onUnmounted(() => {
 }
 
 .captcha-input :deep(.el-input__wrapper) {
-  max-width: 270px !important;
+  max-width: none !important;
 }
 
 .captcha-image {
@@ -355,6 +368,7 @@ onUnmounted(() => {
 .code-container {
   display: flex;
   width: 100%;
+  max-width: 400px;
   gap: 10px;
   align-items: center;
 }
@@ -364,7 +378,7 @@ onUnmounted(() => {
 }
 
 .code-input :deep(.el-input__wrapper) {
-  max-width: 270px !important;
+  max-width: none !important;
 }
 
 .code-button {
@@ -390,5 +404,14 @@ onUnmounted(() => {
 
 .delete-tabs :deep(.el-tabs__item) {
   font-size: 15px;
+}
+
+.delete-tabs :deep(.el-tabs__nav-wrap) {
+  justify-content: center;
+}
+
+.delete-tabs :deep(.el-tabs__nav-scroll) {
+  display: flex;
+  justify-content: center;
 }
 </style>
