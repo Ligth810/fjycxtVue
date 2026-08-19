@@ -185,7 +185,6 @@ const onSlideSuccess = async () => {
 
 // 滑动验证失败回调
 const onSlideFail = () => {
-  ElMessage.error('滑动验证失败，请重试')
   // 滑动验证失败时重置
   resetSlideVerify()
 }

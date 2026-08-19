@@ -72,3 +72,17 @@ export const getUserInfoByUsername = (username) => {
     }
   })
 }
+
+// 密码注销账号
+export const deleteByPassword = (data) => {
+  return instance.post('/user/deleteByPassword', null, {
+    params: data
+  })
+}
+
+// 手机号注销账号
+export const deleteByPhone = (data) => {
+  return instance.post('/user/deleteByPhone', null, {
+    params: data
+  })
+}

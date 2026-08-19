@@ -40,6 +40,9 @@ const handleCommand = (command) => {
         case 'resetPassword':
             router.push('/resetPassword');
             break;
+        case 'delete':
+            router.push('/userDelete');
+            break;
         case 'logout':
             ElMessageBox.confirm('您确定要退出登录吗？', '提示', {
                 confirmButtonText: '确定',
@@ -228,6 +231,12 @@ const handleCommand = (command) => {
                                     <EditPen />
                                 </el-icon>
                                 重置密码
+                            </el-menu-item>
+                            <el-menu-item index="/userDelete" style="color: #f56c6c;">
+                                <el-icon>
+                                    <Delete />
+                                </el-icon>
+                                账号注销
                             </el-menu-item>
                         </div>
                     </el-sub-menu>

@@ -7,6 +7,7 @@ const home = () => import('../views/Home.vue')
 const login = () => import('../views/Login.vue')
 const register = () => import('../views/Register.vue')
 const userInfo = () => import('../views/user/UserInfo.vue')
+const userDelete = () => import('../views/user/UserDelete.vue')
 const resetPassword = () => import('../views/user/UserResetPassword.vue')
 const emailResetPassword = () => import('../views/EmailAndPhoneResetPassword.vue')
 const predictLog = () => import('../views/log/PredictLog.vue')
@@ -90,6 +91,15 @@ const routes = [
         component: resetPassword,
         meta: {
           title: '重置密码',
+          requiresAuth: true
+        }
+      },
+      {
+        path: 'userDelete',
+        name: 'UserDelete',
+        component: userDelete,
+        meta: {
+          title: '账号注销',
           requiresAuth: true
         }
       },
