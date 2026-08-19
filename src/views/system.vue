@@ -303,7 +303,7 @@ onMounted(() => {
     </div>
 
     <el-table :data="userList" v-loading="loading" style="margin-top: 20px" stripe border>
-      <el-table-column prop="username" label="用户名" width="120" />
+      <el-table-column prop="username" label="用户名" width="120" fixed="left" />
       <el-table-column prop="name" label="昵称" width="120" />
       <el-table-column prop="userTypeName" label="用户类型" width="120" />
       <el-table-column prop="sex" label="性别" width="80">
