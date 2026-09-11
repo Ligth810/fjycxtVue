@@ -1,28 +1,28 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import layout from '../views/Layout.vue'
-import notFound from '../views/404.vue'
+import layout from '../views/system/Layout.vue/index.js'
+import notFound from '../views/system/404.vue'
 
 // 路由懒加载
-const home = () => import('../views/Home.vue')
-const login = () => import('../views/Login.vue')
-const register = () => import('../views/Register.vue')
+const home = () => import('../views/home/Home.vue/index.js')
+const login = () => import('../views/system/Login.vue')
+const register = () => import('../views/system/Register.vue')
 const userInfo = () => import('../views/user/UserInfo.vue')
 const userDelete = () => import('../views/user/UserDelete.vue')
 const resetPassword = () => import('../views/user/UserResetPassword.vue')
-const emailResetPassword = () => import('../views/EmailAndPhoneResetPassword.vue')
+const emailResetPassword = () => import('../views/system/EmailAndPhoneResetPassword.vue')
 const predictLog = () => import('../views/log/PredictLog.vue')
 const loginLog = () => import('../views/log/LoginLog.vue')
 const systemLog = () => import('../views/log/SystemLog.vue')
-const housePriceDataManagement = () => import('../views/DataManagement.vue')
-const housePriceHistory = () => import('../views/HistoryData.vue')
-const predict = () => import('../views/Predict.vue')
+const housePriceDataManagement = () => import('../views/baseData/DataManagement.vue/index.js')
+const housePriceHistory = () => import('../views/baseData/HistoryData.vue/index.js')
+const predict = () => import('../views/model/Predict.vue/index.js')
 const communication = () => import('../views/article/Chat.vue')
 const chatDetail = () => import('../views/article/ChatDetail.vue')
 const articleManagement = () => import('../views/article/Article.vue')
-const systemManagement = () => import('../views/System.vue')
-const crawler = () => import('../views/Crawler.vue')
-const priceRatio = () => import('../views/PriceRatio.vue')
-const priceCompare = () => import('../views/PriceCompare.vue')
+const systemManagement = () => import('../views/user/System.vue')
+const crawler = () => import('../views/model/Crawler.vue')
+const priceRatio = () => import('../views/baseData/PriceRatio.vue/index.js')
+const priceCompare = () => import('../views/baseData/PriceCompare.vue/index.js')
 const userRecycle = () => import('../views/recycle/UserRecycle.vue')
 const housePriceRecycle = () => import('../views/recycle/HousePriceRecycle.vue')
 const articleRecycle = () => import('../views/recycle/ArticleRecycle.vue')
