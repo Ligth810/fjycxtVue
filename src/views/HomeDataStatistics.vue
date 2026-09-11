@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { getDataTotal, getProvinceTotal, getCityTotal, getCountyTotal, getTownTotal, getYearSpan, getAllProvinces, getAllCities, getAllCounties, getAllTowns, getDropdownData } from '@/api/home/home.js'
+import { getYearSpan, getDataTotal } from '@/api/home/home.js'
+import { getProvinceTotal, getCityTotal, getCountyTotal, getTownTotal, getAllProvinces, getAllCities, getAllCounties, getAllTowns } from '@/api/user/baseRegion.js'
 
 const dataTotal = ref(0)
 const yearSpanData = ref({ startYear: 0, endYear: 0, span: 0 })

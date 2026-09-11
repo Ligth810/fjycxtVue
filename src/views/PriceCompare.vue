@@ -1,9 +1,10 @@
 <script setup>
 import { ref, onMounted, nextTick, watch } from 'vue'
 import { ElMessage } from 'element-plus'
-import { getFjdb, getDropdownData, getFjPageList } from '@/api/admin/fj.js'
+import { getFjdb, getFjPageList } from '@/api/admin/fj.js'
 import { getAllYears, getAllMonths } from '@/api/home/home.js'
 import * as echarts from 'echarts'
+import { getDropdownData } from '@/api/user/baseRegion.js'
 
 const chartRef = ref(null)
 let chartInstance = null

@@ -1,7 +1,8 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { getFjRecyclePageList, getDropdownData, CdDeleteFj, recoverFj } from '@/api/admin/fj.js'
+import { getFjRecyclePageList, CdDeleteFj, recoverFj } from '@/api/admin/fj.js'
+import { getDropdownData } from '@/api/user/baseRegion.js'
 
 const dataList = ref([])
 const loading = ref(false)

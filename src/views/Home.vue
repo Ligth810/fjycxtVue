@@ -2,7 +2,8 @@
 import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 import { getMostHeightFjArea, getAllYears, getAllMonths, getPredictCount, getMostPopularArea } from '@/api/home/home.js'
 import { getArticleTotalPageList, getArticleById } from '@/api/user/article.js'
-import { getJgqjzb, getDropdownData } from '@/api/admin/fj.js'
+import { getJgqjzb } from '@/api/admin/fj.js'
+import { getDropdownData } from '@/api/user/baseRegion.js'
 import * as echarts from 'echarts'
 import HomeDataStatistics from './HomeDataStatistics.vue'
 

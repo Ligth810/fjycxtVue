@@ -1,0 +1,87 @@
+import instance from '../../utils/request.js'
+
+// 获取url
+export const getUrl = (data) => {
+  return instance.post('/baseRegion/getUrl', data)
+}
+
+// 获取地区下拉
+export const getDropdownData = (province, city, county) => {
+  return instance.post('/baseRegion/getDropdownData', null, {
+    params: {
+      province,
+      city,
+      county
+    }
+  })
+}
+
+// 获取省数量(首页)
+export const getProvinceTotal = () => {
+  return instance({
+    url: '/baseRegion/getProvinceTotal',
+    method: 'get'
+  })
+}
+
+// 获取市数量(首页)
+export const getCityTotal = (province) => {
+  return instance({
+    url: '/baseRegion/getCityTotal',
+    method: 'get',
+    params: { province }
+  })
+}
+
+// 获取县数量(首页)
+export const getCountyTotal = (province, city) => {
+  return instance({
+    url: '/baseRegion/getCountyTotal',
+    method: 'get',
+    params: { province, city }
+  })
+}
+
+// 获取镇数量(首页)
+export const getTownTotal = (province, city, county) => {
+  return instance({
+    url: '/baseRegion/getTownTotal',
+    method: 'get',
+    params: { province, city, county }
+  })
+}
+
+// 获取所有省(首页)
+export const getAllProvinces = () => {
+  return instance({
+    url: '/baseRegion/getAllProvinces', 
+    method: 'get'
+  })
+}
+
+// 获取所有市(首页)
+export const getAllCities = (province) => {
+  return instance({
+    url: '/baseRegion/getAllCities',
+    method: 'get',
+    params: { province }
+  })
+}
+
+// 获取所有县(首页)
+export const getAllCounties = (province, city) => {
+  return instance({
+    url: '/baseRegion/getAllCounties',
+    method: 'get',
+    params: { province, city }
+  })
+}
+
+// 获取所有镇(首页)
+export const getAllTowns = (province, city, county) => {
+  return instance({
+    url: '/baseRegion/getAllTowns',
+    method: 'get',
+    params: { province, city, county }
+  })
+}

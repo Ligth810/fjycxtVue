@@ -3,8 +3,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { crawler } from '@/api/model/model'
 import { batchSaveCrawlerData } from '@/api/admin/fj'
-import { getDropdownData } from '@/api/admin/fj'
-import { getUrl } from '@/api/user/url'
+import { getUrl, getDropdownData } from '@/api/user/baseRegion'
 
 const crawlerFormRef = ref(null)
 const loading = ref(false)

@@ -2,10 +2,11 @@
 import { ref, onMounted, watch, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import { InfoFilled, MagicStick } from '@element-plus/icons-vue'
-import { getDropdownData, getFjPageList } from '@/api/admin/fj.js'
+import { getFjPageList } from '@/api/admin/fj.js'
 import { predictFastApi, getMonthsXl } from '@/api/model/model.js'
 import { chatStream } from '@/api/model/deepseek.js'
 import * as echarts from 'echarts'
+import { getDropdownData } from '@/api/user/baseRegion.js'
 
 const predictForm = ref({
   province: '',

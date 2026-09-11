@@ -1,9 +1,10 @@
 <script setup>
 import { ref, onMounted, nextTick, onUnmounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { getMostChangeRateArea, getLowChangeRateTown, getFjPageList, getDropdownData } from '@/api/admin/fj.js'
+import { getMostChangeRateArea, getLowChangeRateTown, getFjPageList } from '@/api/admin/fj.js'
 import { getAllYears, getAllMonths } from '@/api/home/home.js'
 import * as echarts from 'echarts'
+import { getDropdownData } from '@/api/user/baseRegion.js'
 
 const searchForm = ref({
   year: 2025,

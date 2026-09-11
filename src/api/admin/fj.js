@@ -33,17 +33,6 @@ export const getFjPageList = (data) => {
   return instance.post('/fj/getFjPageList', data)
 }
 
-// 获取地区下拉
-export const getDropdownData = (province, city, county) => {
-  return instance.post('/fj/getDropdownData', null, {
-    params: {
-      province,
-      city,
-      county
-    }
-  })
-}
-
 // 批量保存爬虫数据
 export const batchSaveCrawlerData = (data) => {
   return instance.post('/fj/batchSaveCrawlerData', data)

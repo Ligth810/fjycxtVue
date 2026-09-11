@@ -1,8 +1,9 @@
 <script setup>
 import { ref, onMounted, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
-import { getFjPageList, getDropdownData, exportFjList, getIpLocation } from '@/api/admin/fj.js'
+import { getFjPageList, exportFjList, getIpLocation } from '@/api/admin/fj.js'
 import * as echarts from 'echarts'
+import { getDropdownData } from '@/api/user/baseRegion.js'
 
 const dataList = ref([])
 const loading = ref(false)
