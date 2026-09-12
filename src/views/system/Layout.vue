@@ -136,16 +136,16 @@ const handleCommand = (command) => {
                         </el-icon>文章管理
                     </el-menu-item>
 
-                    <el-menu-item index="/crawler" v-if="userInfo.info.userTypeDm == 3">
-                        <el-icon>
-                            <HelpFilled />
-                        </el-icon>数据爬虫
-                    </el-menu-item>
-
                     <el-menu-item index="/systemManagement" v-if="userInfo.info.userTypeDm != '1'">
                         <el-icon>
                             <Setting />
                         </el-icon>系统管理
+                    </el-menu-item>
+
+                    <el-menu-item index="/crawler" v-if="userInfo.info.userTypeDm == 3">
+                        <el-icon>
+                            <HelpFilled />
+                        </el-icon>数据爬虫
                     </el-menu-item>
 
                     <el-menu-item index="/regionManagement" v-if="userInfo.info.userTypeDm == 3">

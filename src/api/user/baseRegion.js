@@ -35,6 +35,15 @@ export const updateRegionById = (data) => {
   return instance.post('/baseRegion/updateRegionById', data)
 }
 
+// 根据id删除区域
+export const deleteRegionById = (id) => {
+  return instance.post('/baseRegion/deleteRegionById', null, {
+    params: {
+      id
+    }
+  })
+}
+
 // 获取区域分页列表
 export const getRegionPageList = (data) => {
   return instance.post('/baseRegion/getRegionPageList', data)

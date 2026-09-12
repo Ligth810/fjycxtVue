@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
-import { getRegionPageList, exportRegionList, addRegion, getRegionById, updateRegionById, getDropdownData } from '@/api/user/baseRegion'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { getRegionPageList, exportRegionList, addRegion, getRegionById, updateRegionById, deleteRegionById, getDropdownData } from '@/api/user/baseRegion'
 
 const dataList = ref([])
 const loading = ref(false)
@@ -249,9 +249,22 @@ const handleEditSubmit = async () => {
   fetchDataList()
 }
 
-const handleDelete = () => {
-  // TODO 删除区域接口暂未对接
-  ElMessage.info('删除接口暂未对接')
+const handleDelete = (row) => {
+  ElMessageBox.confirm(
+    '此操作为危险操作，您确定执行吗？',
+    '温馨提示',
+    {
+      confirmButtonText: '确认',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }
+  ).then(async () => {
+    const res = await deleteRegionById(row.id)
+    ElMessage.success(res.data.msg)
+    fetchDataList()
+  }).catch(() => {
+    // 用户取消删除，不做任何处理
+  })
 }
 
 const handlePageChange = (val) => {
