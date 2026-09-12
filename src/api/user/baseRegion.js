@@ -78,6 +78,21 @@ export const cddeleteRegionById = (id) => {
   })
 }
 
+// 根据id批量删除区域
+export const deleteRegionByIds = (ids) => {
+  return instance.post('/baseRegion/deleteRegionByIds', ids)
+}
+
+// 根据id批量恢复区域
+export const recoverRegionByIds = (ids) => {
+  return instance.post('/baseRegion/recoverRegionByIds', ids)
+}
+
+// 根据id批量永久删除区域
+export const cddeleteRegionByIds = (ids) => {
+  return instance.post('/baseRegion/cddeleteRegionByIds', ids)
+}
+
 // 获取区域分页列表
 export const getRegionPageList = (data) => {
   return instance.post('/baseRegion/getRegionPageList', data)

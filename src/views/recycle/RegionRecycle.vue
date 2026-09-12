@@ -1,10 +1,16 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { getRecycleRegionPageList, recoverRegionById, cddeleteRegionById, getRecycleDropdownData } from '@/api/user/baseRegion'
+import { getRecycleRegionPageList, recoverRegionById, recoverRegionByIds, cddeleteRegionById, cddeleteRegionByIds, getRecycleDropdownData } from '@/api/user/baseRegion'
 
 const dataList = ref([])
+const selectedIds = ref([])
 const loading = ref(false)
+
+// 多选变化
+const handleSelectionChange = (selection) => {
+  selectedIds.value = selection.map(item => item.id)
+}
 const total = ref(0)
 const pageNum = ref(1)
 const pageSize = ref(10)
@@ -162,6 +168,54 @@ const handleDelete = async (row) => {
   fetchDataList()
 }
 
+// 批量恢复区域
+const handleBatchRecover = async () => {
+  if (selectedIds.value.length === 0) {
+    ElMessage.warning('请先选择要恢复的区域')
+    return
+  }
+  await ElMessageBox.confirm(
+    `确定要恢复选中的 ${selectedIds.value.length} 个区域吗？`,
+    '批量恢复确认',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }
+  )
+  const res = await recoverRegionByIds(selectedIds.value)
+  ElMessage.success(res.data.msg)
+  // 如果当前页数据全部被恢复且不是第一页，则跳转到上一页
+  if (dataList.value.length === selectedIds.value.length && pageNum.value > 1) {
+    pageNum.value--
+  }
+  fetchDataList()
+}
+
+// 批量永久删除区域
+const handleBatchDelete = async () => {
+  if (selectedIds.value.length === 0) {
+    ElMessage.warning('请先选择要删除的区域')
+    return
+  }
+  await ElMessageBox.confirm(
+    `确定要彻底删除选中的 ${selectedIds.value.length} 个区域吗？删除后无法恢复！`,
+    '批量删除确认',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'danger'
+    }
+  )
+  const res = await cddeleteRegionByIds(selectedIds.value)
+  ElMessage.success(res.data.msg)
+  // 如果当前页数据全部被删除且不是第一页，则跳转到上一页
+  if (dataList.value.length === selectedIds.value.length && pageNum.value > 1) {
+    pageNum.value--
+  }
+  fetchDataList()
+}
+
 const handlePageChange = (val) => {
   pageNum.value = val
   fetchDataList()
@@ -225,11 +279,14 @@ onMounted(() => {
         <el-col :span="24">
           <el-form-item>
             <el-button @click="handleReset">重置</el-button>
+            <el-button type="success" :disabled="selectedIds.length === 0" @click="handleBatchRecover">批量恢复</el-button>
+            <el-button type="danger" :disabled="selectedIds.length === 0" @click="handleBatchDelete">批量删除</el-button>
           </el-form-item>
         </el-col>
       </el-row>
     </el-form>
-    <el-table :data="dataList" v-loading="loading" stripe border>
+    <el-table :data="dataList" v-loading="loading" stripe border @selection-change="handleSelectionChange">
+      <el-table-column type="selection" width="55" />
       <el-table-column prop="province" label="省" width="120" />
       <el-table-column prop="city" label="市" width="120" />
       <el-table-column prop="county" label="县" width="120" />
