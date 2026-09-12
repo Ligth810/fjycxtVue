@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { getRecycleArticleUserPageList, recoverArticle, cdDeleteArticle, getArticleById } from '@/api/user/article.js';
+import { getRecycleArticleUserPageList, recoverArticle, recoverArticleByIds, cdDeleteArticle, getArticleById } from '@/api/user/article.js';
 
 const searchForm = ref({
   title: ''
@@ -14,7 +14,13 @@ const pagination = ref({
 });
 
 const articleList = ref([]);
+const selectedIds = ref([]);
 const loading = ref(false);
+
+// 多选变化
+const handleSelectionChange = (selection) => {
+  selectedIds.value = selection.map(item => item.id);
+};
 const detailDialogVisible = ref(false);
 const articleDetail = ref({
   title: '',
@@ -65,6 +71,26 @@ const handleRecover = async (row) => {
   });
   await recoverArticle(row.id);
   ElMessage.success('恢复成功');
+  fetchArticleList();
+};
+
+// 批量恢复文章
+const handleBatchRecover = async () => {
+  if (selectedIds.value.length === 0) {
+    ElMessage.warning('请先选择要恢复的文章');
+    return;
+  }
+  await ElMessageBox.confirm(`确定要恢复选中的 ${selectedIds.value.length} 篇文章吗？`, '批量恢复确认', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  });
+  const res = await recoverArticleByIds(selectedIds.value);
+  ElMessage.success(res.data.msg || '批量恢复成功');
+  // 如果当前页数据全部被恢复且不是第一页，则跳转到上一页
+  if (articleList.value.length === selectedIds.value.length && pagination.value.pageNum > 1) {
+    pagination.value.pageNum--;
+  }
   fetchArticleList();
 };
 
@@ -138,10 +164,13 @@ const handleCurrentChange = (val) => {
       <el-form-item>
         <el-button type="primary" @click="handleSearch">搜索</el-button>
         <el-button @click="handleReset">重置</el-button>
+        <el-button type="success" :disabled="selectedIds.length === 0" @click="handleBatchRecover">批量恢复</el-button>
       </el-form-item>
     </el-form>
 
-    <el-table :data="articleList" border style="width: 100%; margin-top: 20px;" v-loading="loading">
+    <el-table :data="articleList" border style="width: 100%; margin-top: 20px;" v-loading="loading"
+      @selection-change="handleSelectionChange">
+      <el-table-column type="selection" width="55" />
       <el-table-column prop="title" label="标题" min-width="300">
         <template #default="scope">
           <a @click="handleViewDetail(scope.row.id)" style="color: #409eff; cursor: pointer;">

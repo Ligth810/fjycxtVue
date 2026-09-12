@@ -84,6 +84,11 @@ export const recoverArticle = (id) => {
   })
 }
 
+// 批量恢复文章
+export const recoverArticleByIds = (ids) => {
+  return instance.post('/article/recoverArticleByIds', ids)
+}
+
 // 彻底删除文章
 export const cdDeleteArticle = (id) => {
   return instance.post('/article/cdDeleteArticle', null, {
