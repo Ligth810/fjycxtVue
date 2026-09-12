@@ -180,6 +180,12 @@ const handleCommand = (command) => {
                                 </el-icon>
                                 用户数据回收
                             </el-menu-item>
+                            <el-menu-item index="/regionRecycle" v-if="userInfo.info.userTypeDm == 3">
+                                <el-icon>
+                                    <Location />
+                                </el-icon>
+                                区域数据回收
+                            </el-menu-item>
                             <el-menu-item index="/housePriceRecycle" v-if="userInfo.info.userTypeDm == 3">
                                 <el-icon>
                                     <DataLine />

@@ -44,6 +44,40 @@ export const deleteRegionById = (id) => {
   })
 }
 
+// 获取回收站区域分页列表
+export const getRecycleRegionPageList = (data) => {
+  return instance.post('/baseRegion/getRecycleRegionPageList', data)
+}
+
+// 获取回收站地区下拉
+export const getRecycleDropdownData = (province, city, county) => {
+  return instance.post('/baseRegion/getRecycleDropdownData', null, {
+    params: {
+      province,
+      city,
+      county
+    }
+  })
+}
+
+// 根据id恢复区域
+export const recoverRegionById = (id) => {
+  return instance.post('/baseRegion/recoverRegionById', null, {
+    params: {
+      id
+    }
+  })
+}
+
+// 根据id永久删除区域
+export const cddeleteRegionById = (id) => {
+  return instance.post('/baseRegion/cddeleteRegionById', null, {
+    params: {
+      id
+    }
+  })
+}
+
 // 获取区域分页列表
 export const getRegionPageList = (data) => {
   return instance.post('/baseRegion/getRegionPageList', data)
