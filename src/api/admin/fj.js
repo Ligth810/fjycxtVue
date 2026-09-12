@@ -98,6 +98,21 @@ export const recoverFj = (id) => {
   })
 }
 
+// 批量删除房价数据
+export const deleteFjByIds = (ids) => {
+  return instance.post('/fj/deleteFjByIds', ids)
+}
+
+// 批量彻底删除房价数据
+export const cdDeleteFjByIds = (ids) => {
+  return instance.post('/fj/cdDeleteFjByIds', ids)
+}
+
+// 批量恢复房价数据
+export const recoverFjByIds = (ids) => {
+  return instance.post('/fj/recoverFjByIds', ids)
+}
+
 // 获取用户IP地址定位
 export const getIpLocation = () => {
   return instance.get('/fj/ipdw')

@@ -1,11 +1,17 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { getFjPageList, addFj, getFj, updateFj, deleteFj } from '@/api/admin/fj.js'
+import { getFjPageList, addFj, getFj, updateFj, deleteFj, deleteFjByIds } from '@/api/admin/fj.js'
 import { getDropdownData } from '@/api/user/baseRegion'
 
 const dataList = ref([])
+const selectedIds = ref([])
 const loading = ref(false)
+
+// 多选变化
+const handleSelectionChange = (selection) => {
+  selectedIds.value = selection.map(item => item.id)
+}
 const total = ref(0)
 const pageNum = ref(1)
 const pageSize = ref(10)
@@ -370,6 +376,33 @@ const handleDelete = (row) => {
   })
 }
 
+// 批量删除房价数据
+const handleBatchDelete = () => {
+  if (selectedIds.value.length === 0) {
+    ElMessage.warning('请先选择要删除的数据')
+    return
+  }
+  ElMessageBox.confirm(
+    `此操作为危险操作，确定删除选中的 ${selectedIds.value.length} 条数据吗？`,
+    '批量删除确认',
+    {
+      confirmButtonText: '确认',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }
+  ).then(async () => {
+    const res = await deleteFjByIds(selectedIds.value)
+    ElMessage.success(res.data.msg)
+    // 如果当前页数据全部被删除且不是第一页，则跳转到上一页
+    if (dataList.value.length === selectedIds.value.length && pageNum.value > 1) {
+      pageNum.value--
+    }
+    fetchDataList()
+  }).catch(() => {
+    // 用户取消删除，不做任何处理
+  })
+}
+
 const handlePageChange = (val) => {
   pageNum.value = val
   fetchDataList()
@@ -447,11 +480,13 @@ onMounted(() => {
             <el-button type="primary" @click="handleSearch">搜索</el-button>
             <el-button @click="handleReset">重置</el-button>
             <el-button type="success" @click="handleAdd">添加</el-button>
+            <el-button type="danger" :disabled="selectedIds.length === 0" @click="handleBatchDelete">批量删除</el-button>
           </el-form-item>
         </el-col>
       </el-row>
     </el-form>
-    <el-table :data="dataList" v-loading="loading" stripe border>
+    <el-table :data="dataList" v-loading="loading" stripe border @selection-change="handleSelectionChange">
+      <el-table-column type="selection" width="55" />
       <el-table-column prop="province" label="省" width="120" />
       <el-table-column prop="city" label="市" width="120" />
       <el-table-column prop="county" label="县" width="120" />
