@@ -14,6 +14,11 @@ export const deleteArticle = (id) => {
   })
 }
 
+// 批量删除文章
+export const deleteArticleByIds = (ids) => {
+  return instance.post('/article/deleteArticleByIds', ids)
+}
+
 // 修改文章
 export const updateArticle = (data) => {
   return instance.post('/article/updateArticle', data)
