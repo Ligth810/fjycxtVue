@@ -97,3 +97,8 @@ export const cdDeleteArticle = (id) => {
     }
   })
 }
+
+// 批量彻底删除文章
+export const cdDeleteArticleByIds = (ids) => {
+  return instance.post('/article/cdDeleteArticleByIds', ids)
+}

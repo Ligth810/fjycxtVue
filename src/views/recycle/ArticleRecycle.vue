@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { getRecycleArticleUserPageList, recoverArticle, recoverArticleByIds, cdDeleteArticle, getArticleById } from '@/api/user/article.js';
+import { getRecycleArticleUserPageList, recoverArticle, recoverArticleByIds, cdDeleteArticle, cdDeleteArticleByIds, getArticleById } from '@/api/user/article.js';
 
 const searchForm = ref({
   title: ''
@@ -94,6 +94,26 @@ const handleBatchRecover = async () => {
   fetchArticleList();
 };
 
+// 批量彻底删除文章
+const handleBatchDelete = async () => {
+  if (selectedIds.value.length === 0) {
+    ElMessage.warning('请先选择要删除的文章');
+    return;
+  }
+  await ElMessageBox.confirm(`确定要彻底删除选中的 ${selectedIds.value.length} 篇文章吗？删除后无法恢复！`, '批量删除确认', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'danger'
+  });
+  const res = await cdDeleteArticleByIds(selectedIds.value);
+  ElMessage.success(res.data.msg || '批量删除成功');
+  // 如果当前页数据全部被删除且不是第一页，则跳转到上一页
+  if (articleList.value.length === selectedIds.value.length && pagination.value.pageNum > 1) {
+    pagination.value.pageNum--;
+  }
+  fetchArticleList();
+};
+
 const handleDelete = async (row) => {
   await ElMessageBox.confirm(`确定要彻底删除文章《${row.title}》吗？删除后无法恢复！`, '删除确认', {
     confirmButtonText: '确定',
@@ -165,6 +185,7 @@ const handleCurrentChange = (val) => {
         <el-button type="primary" @click="handleSearch">搜索</el-button>
         <el-button @click="handleReset">重置</el-button>
         <el-button type="success" :disabled="selectedIds.length === 0" @click="handleBatchRecover">批量恢复</el-button>
+        <el-button type="danger" :disabled="selectedIds.length === 0" @click="handleBatchDelete">批量删除</el-button>
       </el-form-item>
     </el-form>
 
