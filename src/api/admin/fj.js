@@ -81,8 +81,8 @@ export const getFjRecyclePageList = (data) => {
 }
 
 // 彻底删除房价数据
-export const CdDeleteFj = (id) => {
-  return instance.post('/fj/CdDeleteFj', null, {
+export const cdDeleteFj = (id) => {
+  return instance.post('/fj/cdDeleteFj', null, {
     params: {
       id
     }

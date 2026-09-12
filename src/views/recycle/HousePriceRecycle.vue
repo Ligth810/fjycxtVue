@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { getFjRecyclePageList, CdDeleteFj, recoverFj } from '@/api/admin/fj.js'
+import { getFjRecyclePageList, cdDeleteFj, recoverFj } from '@/api/admin/fj.js'
 import { getDropdownData } from '@/api/user/baseRegion.js'
 
 const dataList = ref([])
@@ -172,7 +172,7 @@ const handleDelete = async (row) => {
       type: 'danger'
     }
   )
-  const res = await CdDeleteFj(row.id)
+  const res = await cdDeleteFj(row.id)
   ElMessage.success(res.data.msg)
   fetchDataList()
 }

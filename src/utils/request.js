@@ -36,7 +36,7 @@ instance.interceptors.response.use(
             return result;
         }
         // 提示错误信息
-        ElMessage.error(result.data.msg ?result.data.msg:'服务器异常')
+        ElMessage.error(result.data.msg)
         // 返回一个错误的promise
         return Promise.reject(result.data);
     },
