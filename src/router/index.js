@@ -20,6 +20,7 @@ const communication = () => import('../views/article/Chat.vue')
 const chatDetail = () => import('../views/article/ChatDetail.vue')
 const articleManagement = () => import('../views/article/Article.vue')
 const systemManagement = () => import('../views/user/System.vue')
+const regionManagement = () => import('../views/baseData/RegionManagement.vue')
 const crawler = () => import('../views/model/Crawler.vue')
 const priceRatio = () => import('../views/baseData/PriceRatio.vue')
 const priceCompare = () => import('../views/baseData/PriceCompare.vue')
@@ -190,6 +191,15 @@ const routes = [
         component: systemManagement,
         meta: {
           title: '系统管理',
+          requiresAuth: true
+        }
+      },
+      {
+        path: 'regionManagement',
+        name: 'RegionManagement',
+        component: regionManagement,
+        meta: {
+          title: '区域管理',
           requiresAuth: true
         }
       },

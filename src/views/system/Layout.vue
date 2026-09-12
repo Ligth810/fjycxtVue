@@ -1,5 +1,5 @@
 <script setup>
-import { UserFilled, HomeFilled, Avatar, EditPen, SwitchButton, InfoFilled, ChatLineRound, DataLine, TrendCharts, Document, Setting, Clock, User, Delete, Histogram, View, HelpFilled } from '@element-plus/icons-vue'
+import { UserFilled, HomeFilled, Avatar, EditPen, SwitchButton, InfoFilled, ChatLineRound, DataLine, TrendCharts, Document, Setting, Clock, User, Delete, Histogram, View, HelpFilled, Location } from '@element-plus/icons-vue'
 import { useUserInfoStore } from "@/stores/userinfo.js"; // 引入userInfo的pinia
 import { useTokenStore } from "@/stores/token.js"; // 引入token的pinia
 import router from '@/router';
@@ -146,6 +146,12 @@ const handleCommand = (command) => {
                         <el-icon>
                             <Setting />
                         </el-icon>系统管理
+                    </el-menu-item>
+
+                    <el-menu-item index="/regionManagement" v-if="userInfo.info.userTypeDm == 3">
+                        <el-icon>
+                            <Location />
+                        </el-icon>区域管理
                     </el-menu-item>
 
                     <el-menu-item index="/housePriceDataManagement" v-if="userInfo.info.userTypeDm == 3">

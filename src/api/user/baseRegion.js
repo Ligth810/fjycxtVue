@@ -16,6 +16,18 @@ export const getDropdownData = (province, city, county) => {
   })
 }
 
+// 获取区域分页列表
+export const getRegionPageList = (data) => {
+  return instance.post('/baseRegion/getRegionPageList', data)
+}
+
+// 导出区域列表
+export const exportRegionList = (data) => {
+  return instance.post('/baseRegion/exportRegionList', data, {
+    responseType: 'blob'
+  })
+}
+
 // 获取省数量(首页)
 export const getProvinceTotal = () => {
   return instance({

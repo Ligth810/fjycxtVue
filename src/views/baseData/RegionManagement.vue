@@ -1,0 +1,419 @@
+<script setup>
+import { ref, onMounted } from 'vue'
+import { ElMessage } from 'element-plus'
+import { getRegionPageList, exportRegionList, getDropdownData } from '@/api/user/baseRegion'
+
+const dataList = ref([])
+const loading = ref(false)
+const total = ref(0)
+const pageNum = ref(1)
+const pageSize = ref(10)
+const addDialogVisible = ref(false)
+const exportLoading = ref(false)
+
+const searchForm = ref({
+  province: '',
+  city: '',
+  county: '',
+  town: ''
+})
+
+const addForm = ref({
+  province: '',
+  city: '',
+  county: '',
+  town: ''
+})
+
+const provinceOptions = ref([])
+const cityOptions = ref([])
+const countyOptions = ref([])
+const townOptions = ref([])
+const addProvinceOptions = ref([])
+const addCityOptions = ref([])
+const addCountyOptions = ref([])
+const addTownOptions = ref([])
+
+const loadProvinces = async () => {
+  const res = await getDropdownData('', '', '')
+  const data = res.data.data
+  if (data) {
+    provinceOptions.value = data
+  }
+}
+
+const loadCities = async () => {
+  if (!searchForm.value.province) return
+  const res = await getDropdownData(searchForm.value.province, '', '')
+  const data = res.data.data
+  if (data) {
+    cityOptions.value = data
+  }
+}
+
+const loadCounties = async () => {
+  if (!searchForm.value.province || !searchForm.value.city) return
+  const res = await getDropdownData(searchForm.value.province, searchForm.value.city, '')
+  const data = res.data.data
+  if (data) {
+    countyOptions.value = data
+  }
+}
+
+const loadTowns = async () => {
+  if (!searchForm.value.province || !searchForm.value.city || !searchForm.value.county) return
+  const res = await getDropdownData(searchForm.value.province, searchForm.value.city, searchForm.value.county)
+  const data = res.data.data
+  if (data) {
+    townOptions.value = data
+  }
+}
+
+const handleProvinceChange = () => {
+  searchForm.value.city = ''
+  searchForm.value.county = ''
+  searchForm.value.town = ''
+  cityOptions.value = []
+  countyOptions.value = []
+  townOptions.value = []
+  if (searchForm.value.province) {
+    loadCities()
+  }
+  pageNum.value = 1
+  fetchDataList()
+}
+
+const handleCityChange = () => {
+  searchForm.value.county = ''
+  searchForm.value.town = ''
+  countyOptions.value = []
+  townOptions.value = []
+  if (searchForm.value.city) {
+    loadCounties()
+  }
+  pageNum.value = 1
+  fetchDataList()
+}
+
+const handleCountyChange = () => {
+  searchForm.value.town = ''
+  townOptions.value = []
+  if (searchForm.value.county) {
+    loadTowns()
+  }
+  pageNum.value = 1
+  fetchDataList()
+}
+
+const handleTownChange = () => {
+  pageNum.value = 1
+  fetchDataList()
+}
+
+const fetchDataList = async () => {
+  loading.value = true
+  try {
+    const res = await getRegionPageList({
+      ...searchForm.value,
+      pageNum: pageNum.value,
+      pageSize: pageSize.value
+    })
+    const data = res.data.data
+    if (data && data.records) {
+      dataList.value = data.records
+      total.value = data.total
+    } else {
+      dataList.value = []
+      total.value = 0
+    }
+  } finally {
+    loading.value = false
+  }
+}
+
+const handleReset = () => {
+  searchForm.value = {
+    province: '',
+    city: '',
+    county: '',
+    town: ''
+  }
+  cityOptions.value = []
+  countyOptions.value = []
+  townOptions.value = []
+  pageNum.value = 1
+  fetchDataList()
+}
+
+// 导出区域列表
+const handleExport = async () => {
+  exportLoading.value = true
+  try {
+    const res = await exportRegionList({ ...searchForm.value })
+    // 处理下载
+    const blob = new Blob([res.data], { type: 'text/csv;charset=utf-8' })
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    // 解析后端返回的文件名
+    const contentDisposition = res.headers['content-disposition']
+    let filename = '区域列表.csv'
+    if (contentDisposition) {
+      // 匹配 filename*=utf-8'' 格式
+      const utf8FilenameMatch = contentDisposition.match(/filename\*=utf-8''([^;]+)/)
+      if (utf8FilenameMatch) {
+        filename = decodeURIComponent(utf8FilenameMatch[1])
+      }
+    }
+    link.download = filename
+    link.click()
+    window.URL.revokeObjectURL(url)
+    ElMessage.success('导出成功')
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+// 新增弹窗四级下拉
+const loadAddProvinces = async () => {
+  const res = await getDropdownData('', '', '')
+  const data = res.data.data
+  if (data) {
+    addProvinceOptions.value = data
+  }
+}
+
+const loadAddCities = async () => {
+  if (!addForm.value.province) return
+  const res = await getDropdownData(addForm.value.province, '', '')
+  const data = res.data.data
+  if (data) {
+    addCityOptions.value = data
+  }
+}
+
+const loadAddCounties = async () => {
+  if (!addForm.value.province || !addForm.value.city) return
+  const res = await getDropdownData(addForm.value.province, addForm.value.city, '')
+  const data = res.data.data
+  if (data) {
+    addCountyOptions.value = data
+  }
+}
+
+const loadAddTowns = async () => {
+  if (!addForm.value.province || !addForm.value.city || !addForm.value.county) return
+  const res = await getDropdownData(addForm.value.province, addForm.value.city, addForm.value.county)
+  const data = res.data.data
+  if (data) {
+    addTownOptions.value = data
+  }
+}
+
+const handleAddProvinceChange = () => {
+  addForm.value.city = ''
+  addForm.value.county = ''
+  addForm.value.town = ''
+  addCityOptions.value = []
+  addCountyOptions.value = []
+  addTownOptions.value = []
+  if (addForm.value.province) {
+    loadAddCities()
+  }
+}
+
+const handleAddCityChange = () => {
+  addForm.value.county = ''
+  addForm.value.town = ''
+  addCountyOptions.value = []
+  addTownOptions.value = []
+  if (addForm.value.city) {
+    loadAddCounties()
+  }
+}
+
+const handleAddCountyChange = () => {
+  addForm.value.town = ''
+  addTownOptions.value = []
+  if (addForm.value.county) {
+    loadAddTowns()
+  }
+}
+
+const handleAdd = () => {
+  addForm.value = {
+    province: '',
+    city: '',
+    county: '',
+    town: ''
+  }
+  addCityOptions.value = []
+  addCountyOptions.value = []
+  addTownOptions.value = []
+  addDialogVisible.value = true
+  loadAddProvinces()
+}
+
+const handleAddSubmit = () => {
+  if (!addForm.value.province) {
+    ElMessage.warning('请选择省')
+    return
+  }
+  if (!addForm.value.city) {
+    ElMessage.warning('请选择市')
+    return
+  }
+  if (!addForm.value.county) {
+    ElMessage.warning('请选择县')
+    return
+  }
+  if (!addForm.value.town) {
+    ElMessage.warning('请选择区域')
+    return
+  }
+  // TODO 新增区域接口暂未对接，接口就绪后在此调用并关闭弹窗、刷新列表
+  ElMessage.info('新增区域接口暂未对接')
+}
+
+const handlePageChange = (val) => {
+  pageNum.value = val
+  fetchDataList()
+}
+
+const handleSizeChange = (val) => {
+  pageSize.value = val
+  pageNum.value = 1
+  fetchDataList()
+}
+
+onMounted(() => {
+  loadProvinces()
+  fetchDataList()
+})
+</script>
+
+<template>
+  <el-card>
+    <template #header>
+      <div class="card-header">
+        <span>区域管理</span>
+      </div>
+    </template>
+
+    <el-form :model="searchForm">
+      <el-row :gutter="20">
+        <el-col :span="6">
+          <el-form-item label="省">
+            <el-select v-model="searchForm.province" placeholder="请选择省" clearable @change="handleProvinceChange">
+              <el-option v-for="item in provinceOptions" :key="item" :label="item" :value="item" />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="6">
+          <el-form-item label="市">
+            <el-select v-model="searchForm.city" placeholder="请选择市" clearable :disabled="!searchForm.province"
+              @change="handleCityChange">
+              <el-option v-for="item in cityOptions" :key="item" :label="item" :value="item" />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="6">
+          <el-form-item label="县">
+            <el-select v-model="searchForm.county" placeholder="请选择县" clearable
+              :disabled="!searchForm.province || !searchForm.city" @change="handleCountyChange">
+              <el-option v-for="item in countyOptions" :key="item" :label="item" :value="item" />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="6">
+          <el-form-item label="区域">
+            <el-select v-model="searchForm.town" placeholder="请选择区域" clearable
+              :disabled="!searchForm.province || !searchForm.city || !searchForm.county" @change="handleTownChange">
+              <el-option v-for="item in townOptions" :key="item" :label="item" :value="item" />
+            </el-select>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="24">
+          <el-form-item>
+            <el-button @click="handleReset">重置</el-button>
+            <el-button type="warning" :loading="exportLoading" @click="handleExport">导出</el-button>
+            <el-button type="success" @click="handleAdd">新增</el-button>
+          </el-form-item>
+        </el-col>
+      </el-row>
+    </el-form>
+
+    <el-table :data="dataList" v-loading="loading" stripe border>
+      <el-table-column prop="province" label="省" min-width="120" />
+      <el-table-column prop="city" label="市" min-width="120" />
+      <el-table-column prop="county" label="县" min-width="120" />
+      <el-table-column prop="town" label="区域" min-width="120" />
+      <el-table-column prop="url" label="URL" min-width="240" show-overflow-tooltip>
+        <template #default="{ row }">
+          <el-link v-if="row.url" type="primary" :href="row.url" target="_blank" rel="noopener">
+            {{ row.url }}
+          </el-link>
+          <span v-else>-</span>
+        </template>
+      </el-table-column>
+    </el-table>
+
+    <el-pagination v-model:current-page="pageNum" v-model:page-size="pageSize" :page-sizes="[10, 20, 50, 100]"
+      :total="total" layout="total, sizes, prev, pager, next, jumper" @size-change="handleSizeChange"
+      @current-change="handlePageChange" style="margin-top: 20px; justify-content: flex-end;" />
+  </el-card>
+
+  <el-dialog v-model="addDialogVisible" title="新增区域" width="600px" :close-on-click-modal="false">
+    <el-form :model="addForm" label-width="100px">
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="省">
+            <el-select v-model="addForm.province" placeholder="请选择省" style="width: 100%"
+              @change="handleAddProvinceChange">
+              <el-option v-for="item in addProvinceOptions" :key="item" :label="item" :value="item" />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="市">
+            <el-select v-model="addForm.city" placeholder="请选择市" style="width: 100%" :disabled="!addForm.province"
+              @change="handleAddCityChange">
+              <el-option v-for="item in addCityOptions" :key="item" :label="item" :value="item" />
+            </el-select>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="县">
+            <el-select v-model="addForm.county" placeholder="请选择县" style="width: 100%"
+              :disabled="!addForm.province || !addForm.city" @change="handleAddCountyChange">
+              <el-option v-for="item in addCountyOptions" :key="item" :label="item" :value="item" />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="区域">
+            <el-select v-model="addForm.town" placeholder="请选择区域" style="width: 100%"
+              :disabled="!addForm.province || !addForm.city || !addForm.county">
+              <el-option v-for="item in addTownOptions" :key="item" :label="item" :value="item" />
+            </el-select>
+          </el-form-item>
+        </el-col>
+      </el-row>
+    </el-form>
+    <template #footer>
+      <el-button @click="addDialogVisible = false">取消</el-button>
+      <el-button type="primary" @click="handleAddSubmit">确定</el-button>
+    </template>
+  </el-dialog>
+</template>
+
+<style scoped>
+.card-header {
+  font-size: 18px;
+  font-weight: bold;
+}
+</style>
