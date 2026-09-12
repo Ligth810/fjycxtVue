@@ -85,3 +85,18 @@ export const recoverUserByAdmin = (id) => {
     }
   })
 }
+
+// 管理员批量删除用户
+export const deleteUsers = (ids) => {
+  return instance.post('/admin/deleteUsers', ids)
+}
+
+// 超级管理员批量删除用户（彻底删除）
+export const deleteUsersByAdmin = (ids) => {
+  return instance.post('/admin/deleteUsersByAdmin', ids)
+}
+
+// 超级管理员批量恢复用户
+export const recoverUsersByAdmin = (ids) => {
+  return instance.post('/admin/recoverUsersByAdmin', ids)
+}

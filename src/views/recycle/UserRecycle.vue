@@ -2,10 +2,16 @@
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getUserRecycleList } from '@/api/user/user.js'
-import { deleteUserByAdmin, recoverUserByAdmin } from '@/api/admin/admin.js'
+import { deleteUserByAdmin, recoverUserByAdmin, deleteUsersByAdmin, recoverUsersByAdmin } from '@/api/admin/admin.js'
 
 const userList = ref([])
+const selectedIds = ref([])
 const loading = ref(false)
+
+// 多选变化
+const handleSelectionChange = (selection) => {
+  selectedIds.value = selection.map(item => item.id)
+}
 const total = ref(0)
 const pageNum = ref(1)
 const pageSize = ref(10)
@@ -113,6 +119,54 @@ const handleDelete = async (row) => {
   fetchUserList()
 }
 
+// 批量恢复用户
+const handleBatchRecover = async () => {
+  if (selectedIds.value.length === 0) {
+    ElMessage.warning('请先选择要恢复的用户')
+    return
+  }
+  await ElMessageBox.confirm(
+    `确定要恢复选中的 ${selectedIds.value.length} 个用户吗？`,
+    '批量恢复确认',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }
+  )
+  const res = await recoverUsersByAdmin(selectedIds.value)
+  ElMessage.success(res.data.msg || '批量恢复成功')
+  // 如果当前页数据全部被恢复且不是第一页，则跳转到上一页
+  if (userList.value.length === selectedIds.value.length && pageNum.value > 1) {
+    pageNum.value--
+  }
+  fetchUserList()
+}
+
+// 批量彻底删除用户
+const handleBatchDelete = async () => {
+  if (selectedIds.value.length === 0) {
+    ElMessage.warning('请先选择要删除的用户')
+    return
+  }
+  await ElMessageBox.confirm(
+    `确定要彻底删除选中的 ${selectedIds.value.length} 个用户吗？删除后无法恢复！`,
+    '批量删除确认',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'danger'
+    }
+  )
+  const res = await deleteUsersByAdmin(selectedIds.value)
+  ElMessage.success(res.data.msg || '批量删除成功')
+  // 如果当前页数据全部被删除且不是第一页，则跳转到上一页
+  if (userList.value.length === selectedIds.value.length && pageNum.value > 1) {
+    pageNum.value--
+  }
+  fetchUserList()
+}
+
 onMounted(() => {
   fetchUserList()
 })
@@ -144,12 +198,16 @@ onMounted(() => {
           <el-form-item>
             <el-button type="primary" @click="handleSearch">搜索</el-button>
             <el-button @click="handleReset">重置</el-button>
+            <el-button type="success" :disabled="selectedIds.length === 0" @click="handleBatchRecover">批量恢复</el-button>
+            <el-button type="danger" :disabled="selectedIds.length === 0" @click="handleBatchDelete">批量删除</el-button>
           </el-form-item>
         </el-col>
       </el-row>
     </el-form>
 
-    <el-table :data="userList" v-loading="loading" style="margin-top: 20px" stripe border>
+    <el-table :data="userList" v-loading="loading" style="margin-top: 20px" stripe border
+      @selection-change="handleSelectionChange">
+      <el-table-column type="selection" width="55" />
       <el-table-column prop="username" label="用户名" width="120" />
       <el-table-column prop="name" label="昵称" width="120" />
       <el-table-column prop="userTypeName" label="用户类型" width="120" />

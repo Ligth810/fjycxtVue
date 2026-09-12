@@ -2,16 +2,22 @@
 import { ref, onMounted, computed, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getUserList } from '@/api/user/user.js'
-import { disableUser, cancelDisableUser, deleteUser, resetLoginFailure, resetUserPassword, addSystemAdmin, removeSystemAdmin, addUser } from '@/api/admin/admin.js'
+import { disableUser, cancelDisableUser, deleteUser, deleteUsers, resetLoginFailure, resetUserPassword, addSystemAdmin, removeSystemAdmin, addUser } from '@/api/admin/admin.js'
 import { uploadFile } from '@/api/user/upload.js'
 import { useUserInfoStore } from '@/stores/userinfo.js'
 
 const userInfoStore = useUserInfoStore()
 const userList = ref([])
+const selectedIds = ref([])
 const loading = ref(false)
 const total = ref(0)
 const pageNum = ref(1)
 const pageSize = ref(10)
+
+// 多选变化
+const handleSelectionChange = (selection) => {
+  selectedIds.value = selection.map(item => item.id)
+}
 
 // 检查是否有操作权限（userTypeDm === 3才有操作权限）
 const hasPermission = computed(() => {
@@ -128,6 +134,30 @@ const handleDelete = async (row) => {
   )
   const res = await deleteUser(row.id)
   ElMessage.success(res.data.msg)
+  fetchUserList()
+}
+
+// 批量删除用户
+const handleBatchDelete = async () => {
+  if (selectedIds.value.length === 0) {
+    ElMessage.warning('请先选择要删除的用户')
+    return
+  }
+  await ElMessageBox.confirm(
+    `确定要删除选中的 ${selectedIds.value.length} 个用户吗？`,
+    '批量删除确认',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }
+  )
+  const res = await deleteUsers(selectedIds.value)
+  ElMessage.success(res.data.msg)
+  // 如果当前页数据全部被删除且不是第一页，则跳转到上一页
+  if (userList.value.length === selectedIds.value.length && pageNum.value > 1) {
+    pageNum.value--
+  }
   fetchUserList()
 }
 
@@ -296,13 +326,17 @@ onMounted(() => {
       <div>
         <el-button type="primary" @click="handleOpenAddUserDialog">新增用户</el-button>
         <el-button style="margin-left: 10px;" @click="handleResetLoginFailure">清除登录时间限制</el-button>
+        <el-button type="danger" style="margin-left: 10px;" :disabled="selectedIds.length === 0"
+          @click="handleBatchDelete">批量删除</el-button>
       </div>
       <div v-if="hasPermission">
         <el-button type="warning" style="margin-left: 10px;" @click="handleResetUserPassword">重置用户密码</el-button>
       </div>
     </div>
 
-    <el-table :data="userList" v-loading="loading" style="margin-top: 20px" stripe border>
+    <el-table :data="userList" v-loading="loading" style="margin-top: 20px" stripe border
+      @selection-change="handleSelectionChange">
+      <el-table-column type="selection" width="55" fixed="left" />
       <el-table-column prop="username" label="用户名" width="120" fixed="left" />
       <el-table-column prop="name" label="昵称" width="120" />
       <el-table-column prop="userTypeName" label="用户类型" width="120" />
