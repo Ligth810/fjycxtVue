@@ -16,6 +16,25 @@ export const getDropdownData = (province, city, county) => {
   })
 }
 
+// 添加区域
+export const addRegion = (data) => {
+  return instance.post('/baseRegion/addRegion', data)
+}
+
+// 根据id获取区域详情
+export const getRegionById = (id) => {
+  return instance.post('/baseRegion/getRegionById', null, {
+    params: {
+      id
+    }
+  })
+}
+
+// 根据id修改区域
+export const updateRegionById = (data) => {
+  return instance.post('/baseRegion/updateRegionById', data)
+}
+
 // 获取区域分页列表
 export const getRegionPageList = (data) => {
   return instance.post('/baseRegion/getRegionPageList', data)

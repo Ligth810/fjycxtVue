@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { getRegionPageList, exportRegionList, getDropdownData } from '@/api/user/baseRegion'
+import { getRegionPageList, exportRegionList, addRegion, getRegionById, updateRegionById, getDropdownData } from '@/api/user/baseRegion'
 
 const dataList = ref([])
 const loading = ref(false)
@@ -9,6 +9,7 @@ const total = ref(0)
 const pageNum = ref(1)
 const pageSize = ref(10)
 const addDialogVisible = ref(false)
+const editDialogVisible = ref(false)
 const exportLoading = ref(false)
 
 const searchForm = ref({
@@ -22,17 +23,23 @@ const addForm = ref({
   province: '',
   city: '',
   county: '',
-  town: ''
+  town: '',
+  url: ''
+})
+
+const editForm = ref({
+  id: '',
+  province: '',
+  city: '',
+  county: '',
+  town: '',
+  url: ''
 })
 
 const provinceOptions = ref([])
 const cityOptions = ref([])
 const countyOptions = ref([])
 const townOptions = ref([])
-const addProvinceOptions = ref([])
-const addCityOptions = ref([])
-const addCountyOptions = ref([])
-const addTownOptions = ref([])
 
 const loadProvinces = async () => {
   const res = await getDropdownData('', '', '')
@@ -174,105 +181,77 @@ const handleExport = async () => {
   }
 }
 
-// 新增弹窗四级下拉
-const loadAddProvinces = async () => {
-  const res = await getDropdownData('', '', '')
-  const data = res.data.data
-  if (data) {
-    addProvinceOptions.value = data
-  }
-}
-
-const loadAddCities = async () => {
-  if (!addForm.value.province) return
-  const res = await getDropdownData(addForm.value.province, '', '')
-  const data = res.data.data
-  if (data) {
-    addCityOptions.value = data
-  }
-}
-
-const loadAddCounties = async () => {
-  if (!addForm.value.province || !addForm.value.city) return
-  const res = await getDropdownData(addForm.value.province, addForm.value.city, '')
-  const data = res.data.data
-  if (data) {
-    addCountyOptions.value = data
-  }
-}
-
-const loadAddTowns = async () => {
-  if (!addForm.value.province || !addForm.value.city || !addForm.value.county) return
-  const res = await getDropdownData(addForm.value.province, addForm.value.city, addForm.value.county)
-  const data = res.data.data
-  if (data) {
-    addTownOptions.value = data
-  }
-}
-
-const handleAddProvinceChange = () => {
-  addForm.value.city = ''
-  addForm.value.county = ''
-  addForm.value.town = ''
-  addCityOptions.value = []
-  addCountyOptions.value = []
-  addTownOptions.value = []
-  if (addForm.value.province) {
-    loadAddCities()
-  }
-}
-
-const handleAddCityChange = () => {
-  addForm.value.county = ''
-  addForm.value.town = ''
-  addCountyOptions.value = []
-  addTownOptions.value = []
-  if (addForm.value.city) {
-    loadAddCounties()
-  }
-}
-
-const handleAddCountyChange = () => {
-  addForm.value.town = ''
-  addTownOptions.value = []
-  if (addForm.value.county) {
-    loadAddTowns()
-  }
-}
-
 const handleAdd = () => {
   addForm.value = {
     province: '',
     city: '',
     county: '',
-    town: ''
+    town: '',
+    url: ''
   }
-  addCityOptions.value = []
-  addCountyOptions.value = []
-  addTownOptions.value = []
   addDialogVisible.value = true
-  loadAddProvinces()
 }
 
-const handleAddSubmit = () => {
+const handleAddSubmit = async () => {
   if (!addForm.value.province) {
-    ElMessage.warning('请选择省')
+    ElMessage.warning('请输入省')
     return
   }
   if (!addForm.value.city) {
-    ElMessage.warning('请选择市')
+    ElMessage.warning('请输入市')
     return
   }
   if (!addForm.value.county) {
-    ElMessage.warning('请选择县')
+    ElMessage.warning('请输入县')
     return
   }
   if (!addForm.value.town) {
-    ElMessage.warning('请选择区域')
+    ElMessage.warning('请输入镇')
     return
   }
-  // TODO 新增区域接口暂未对接，接口就绪后在此调用并关闭弹窗、刷新列表
-  ElMessage.info('新增区域接口暂未对接')
+  if (!addForm.value.url) {
+    ElMessage.warning('请输入URL')
+    return
+  }
+  const res = await addRegion({ ...addForm.value })
+  ElMessage.success(res.data.msg)
+  addDialogVisible.value = false
+  fetchDataList()
+}
+
+const handleEdit = async (row) => {
+  const res = await getRegionById(row.id)
+  const data = res.data.data
+  if (data) {
+    editForm.value = {
+      id: data.id,
+      province: data.province,
+      city: data.city,
+      county: data.county,
+      town: data.town,
+      url: data.url
+    }
+    editDialogVisible.value = true
+  }
+}
+
+const handleEditSubmit = async () => {
+  if (!editForm.value.url) {
+    ElMessage.warning('请输入URL')
+    return
+  }
+  const res = await updateRegionById({
+    id: editForm.value.id,
+    url: editForm.value.url
+  })
+  ElMessage.success(res.data.msg)
+  editDialogVisible.value = false
+  fetchDataList()
+}
+
+const handleDelete = () => {
+  // TODO 删除区域接口暂未对接
+  ElMessage.info('删除接口暂未对接')
 }
 
 const handlePageChange = (val) => {
@@ -358,6 +337,12 @@ onMounted(() => {
           <span v-else>-</span>
         </template>
       </el-table-column>
+      <el-table-column label="操作" width="200" fixed="right">
+        <template #default="{ row }">
+          <el-button type="primary" size="small" @click="handleEdit(row)">编辑</el-button>
+          <el-button type="danger" size="small" @click="handleDelete(row)">删除</el-button>
+        </template>
+      </el-table-column>
     </el-table>
 
     <el-pagination v-model:current-page="pageNum" v-model:page-size="pageSize" :page-sizes="[10, 20, 50, 100]"
@@ -370,36 +355,31 @@ onMounted(() => {
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="省">
-            <el-select v-model="addForm.province" placeholder="请选择省" style="width: 100%"
-              @change="handleAddProvinceChange">
-              <el-option v-for="item in addProvinceOptions" :key="item" :label="item" :value="item" />
-            </el-select>
+            <el-input v-model="addForm.province" placeholder="请输入省" clearable />
           </el-form-item>
         </el-col>
         <el-col :span="12">
           <el-form-item label="市">
-            <el-select v-model="addForm.city" placeholder="请选择市" style="width: 100%" :disabled="!addForm.province"
-              @change="handleAddCityChange">
-              <el-option v-for="item in addCityOptions" :key="item" :label="item" :value="item" />
-            </el-select>
+            <el-input v-model="addForm.city" placeholder="请输入市" clearable />
           </el-form-item>
         </el-col>
       </el-row>
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="县">
-            <el-select v-model="addForm.county" placeholder="请选择县" style="width: 100%"
-              :disabled="!addForm.province || !addForm.city" @change="handleAddCountyChange">
-              <el-option v-for="item in addCountyOptions" :key="item" :label="item" :value="item" />
-            </el-select>
+            <el-input v-model="addForm.county" placeholder="请输入县" clearable />
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="区域">
-            <el-select v-model="addForm.town" placeholder="请选择区域" style="width: 100%"
-              :disabled="!addForm.province || !addForm.city || !addForm.county">
-              <el-option v-for="item in addTownOptions" :key="item" :label="item" :value="item" />
-            </el-select>
+          <el-form-item label="镇">
+            <el-input v-model="addForm.town" placeholder="请输入镇" clearable />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="24">
+          <el-form-item label="URL">
+            <el-input v-model="addForm.url" placeholder="请输入URL" clearable />
           </el-form-item>
         </el-col>
       </el-row>
@@ -407,6 +387,46 @@ onMounted(() => {
     <template #footer>
       <el-button @click="addDialogVisible = false">取消</el-button>
       <el-button type="primary" @click="handleAddSubmit">确定</el-button>
+    </template>
+  </el-dialog>
+
+  <el-dialog v-model="editDialogVisible" title="修改区域" width="600px" :close-on-click-modal="false">
+    <el-form :model="editForm" label-width="100px">
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="省">
+            <el-input v-model="editForm.province" disabled />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="市">
+            <el-input v-model="editForm.city" disabled />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="县">
+            <el-input v-model="editForm.county" disabled />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="镇">
+            <el-input v-model="editForm.town" disabled />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="24">
+          <el-form-item label="URL">
+            <el-input v-model="editForm.url" placeholder="请输入URL" clearable />
+          </el-form-item>
+        </el-col>
+      </el-row>
+    </el-form>
+    <template #footer>
+      <el-button @click="editDialogVisible = false">取消</el-button>
+      <el-button type="primary" @click="handleEditSubmit">确定</el-button>
     </template>
   </el-dialog>
 </template>
