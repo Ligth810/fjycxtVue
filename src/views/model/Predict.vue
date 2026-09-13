@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted, watch, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
-import { InfoFilled, MagicStick, TrendCharts } from '@element-plus/icons-vue'
+import { InfoFilled, MagicStick, TrendCharts, Loading } from '@element-plus/icons-vue'
 import { getFjPageList } from '@/api/admin/fj.js'
 import { predictFastApi, getMonthsXl } from '@/api/model/model.js'
 import { chatStream } from '@/api/model/deepseek.js'
@@ -27,6 +27,9 @@ const chartRef = ref(null)
 let chartInstance = null
 const aiAnalysisLoading = ref(false)
 const aiAnalysisResult = ref('')
+const aiReasoningResult = ref('')
+// 思考过程折叠面板
+const reasoningCollapse = ref(['reasoning'])
 
 const loadProvinces = async () => {
   const res = await getDropdownData('', '', '')
@@ -93,6 +96,7 @@ const handleProvinceChange = () => {
   historyData.value = []
   predictResult.value = []
   aiAnalysisResult.value = ''
+  aiReasoningResult.value = ''
   // 清除图表内容
   if (chartInstance) {
     chartInstance.clear()
@@ -111,6 +115,7 @@ const handleCityChange = () => {
   historyData.value = []
   predictResult.value = []
   aiAnalysisResult.value = ''
+  aiReasoningResult.value = ''
   // 清除图表内容
   if (chartInstance) {
     chartInstance.clear()
@@ -127,6 +132,7 @@ const handleCountyChange = () => {
   historyData.value = []
   predictResult.value = []
   aiAnalysisResult.value = ''
+  aiReasoningResult.value = ''
   // 清除图表内容
   if (chartInstance) {
     chartInstance.clear()
@@ -148,6 +154,7 @@ const handleTownChange = () => {
   // 清除预测结果和分析结果
   predictResult.value = []
   aiAnalysisResult.value = ''
+  aiReasoningResult.value = ''
 }
 
 // 获取历史数据
@@ -352,6 +359,8 @@ const handleAiAnalysis = async () => {
   }
   aiAnalysisLoading.value = true
   aiAnalysisResult.value = ''
+  aiReasoningResult.value = ''
+  reasoningCollapse.value = ['reasoning']
   try {
     const locationInfo = `${predictForm.value.province} ${predictForm.value.city} ${predictForm.value.county} ${predictForm.value.town}`
     const historyDataText = historyData.value.map(item =>
@@ -372,9 +381,16 @@ ${historyDataText}
 ${predictDataText}`
 
     const onChunk = (content) => {
+      // 正式回答开始后，自动收起思考过程
+      if (!aiAnalysisResult.value && reasoningCollapse.value.includes('reasoning')) {
+        reasoningCollapse.value = []
+      }
       aiAnalysisResult.value += content
     }
-    await chatStream(prompt, onChunk)
+    const onReasoning = (content) => {
+      aiReasoningResult.value += content
+    }
+    await chatStream(prompt, onChunk, onReasoning)
     ElMessage.success('AI分析完成')
   } catch (error) {
     ElMessage.error('AI分析失败，请稍后重试')
@@ -504,7 +520,7 @@ ${aiAnalysisResult.value}
       </el-table>
     </div>
 
-    <div v-if="aiAnalysisResult" style="margin-top: 20px;">
+    <div v-if="aiAnalysisLoading || aiReasoningResult || aiAnalysisResult" style="margin-top: 20px;">
       <el-card>
         <template #header>
           <div class="card-header"
@@ -515,13 +531,38 @@ ${aiAnalysisResult.value}
               </el-icon>
               AI智能分析报告
             </div>
-            <el-button type="primary" size="small" @click="downloadAiAnalysis">
+            <el-button type="primary" size="small" :disabled="!aiAnalysisResult" @click="downloadAiAnalysis">
               下载报告
             </el-button>
           </div>
         </template>
+
+        <!-- 推理模型的思考过程 -->
+        <el-collapse v-if="aiReasoningResult" v-model="reasoningCollapse" class="reasoning-collapse">
+          <el-collapse-item name="reasoning">
+            <template #title>
+              <span class="reasoning-title">
+                <el-icon v-if="aiAnalysisLoading && !aiAnalysisResult" class="is-loading reasoning-spin">
+                  <Loading />
+                </el-icon>
+                {{ aiAnalysisResult ? '思考过程' : 'AI 正在思考分析…' }}
+              </span>
+            </template>
+            <div class="reasoning-content">
+              {{ aiReasoningResult }}<span v-if="aiAnalysisLoading && !aiAnalysisResult" class="stream-cursor"></span>
+            </div>
+          </el-collapse-item>
+        </el-collapse>
+
+        <!-- 正式分析结论 -->
         <div class="ai-analysis-content" style="white-space: pre-wrap; line-height: 1.8; color: #333;">
-          {{ aiAnalysisResult }}
+          <template v-if="aiAnalysisResult">
+            {{ aiAnalysisResult }}<span v-if="aiAnalysisLoading" class="stream-cursor"></span>
+          </template>
+          <div v-else class="analysis-waiting">
+            <el-icon class="is-loading"><Loading /></el-icon>
+            <span>{{ aiReasoningResult ? '思考完成后将在此输出分析结论，请稍候…' : '正在连接 AI 分析服务，请稍候…' }}</span>
+          </div>
         </div>
       </el-card>
     </div>
@@ -541,5 +582,78 @@ ${aiAnalysisResult.value}
 
 .predict-form {
   margin-bottom: 20px;
+}
+
+/* AI 思考过程面板 */
+.reasoning-collapse {
+  margin-bottom: 12px;
+  border: none;
+
+  :deep(.el-collapse-item__header) {
+    border-bottom: none;
+    background: #f4f7fb;
+    border-radius: 8px;
+    padding: 0 12px;
+    font-weight: 600;
+    color: #606266;
+  }
+
+  :deep(.el-collapse-item__wrap) {
+    border-bottom: none;
+  }
+
+  :deep(.el-collapse-item__content) {
+    padding-bottom: 0;
+  }
+}
+
+.reasoning-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.reasoning-spin {
+  color: #409eff;
+}
+
+.reasoning-content {
+  max-height: 240px;
+  overflow-y: auto;
+  margin-top: 8px;
+  padding: 12px;
+  background: #fafbfc;
+  border-radius: 8px;
+  color: #909399;
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+/* 等待分析结论的提示 */
+.analysis-waiting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #909399;
+  font-size: 14px;
+  padding: 8px 0;
+}
+
+/* 流式输出光标 */
+.stream-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: #409eff;
+  animation: blink 1s steps(2, start) infinite;
+}
+
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
 }
 </style>
