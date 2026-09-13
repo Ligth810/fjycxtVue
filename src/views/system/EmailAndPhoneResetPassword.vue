@@ -1,7 +1,7 @@
 <script setup>
 import { ref, reactive, watch, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Message, Check, Lock, Phone } from '@element-plus/icons-vue'
+import { Message, Check, Lock, Phone, TrendCharts } from '@element-plus/icons-vue'
 import Vue3SlideVerify from 'vue3-slide-verify'
 import 'vue3-slide-verify/dist/style.css'
 import { sendSmsCode } from '@/api/auth/sms'
@@ -270,9 +270,13 @@ watch(slideVerifyVisible, (newVal) => {
     <div class="reset-password-container">
       <div class="reset-password-card">
         <el-form class="reset-password-form">
-          <h2 class="title">重置密码</h2>
+          <div class="brand-logo">
+            <el-icon><TrendCharts /></el-icon>
+          </div>
+          <h1 class="title">重置密码</h1>
+          <p class="subtitle">通过邮箱或手机号找回您的账号</p>
 
-          <!-- 登录方式切换 -->
+          <!-- 重置方式切换 -->
           <div class="login-tabs">
             <div class="tab-item" :class="{ active: resetType === 'email' }" @click="resetType = 'email'">
               邮箱重置
@@ -349,6 +353,11 @@ watch(slideVerifyVisible, (newVal) => {
               </el-form-item>
             </el-form>
           </div>
+
+          <!-- 返回登录链接 -->
+          <div class="login-link">
+            <router-link to="/login" class="link">返回登录</router-link>
+          </div>
         </el-form>
       </div>
     </div>
@@ -363,7 +372,8 @@ watch(slideVerifyVisible, (newVal) => {
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
+// 外层背景 div
 .background-div {
   position: fixed;
   top: 0;
@@ -374,6 +384,7 @@ watch(slideVerifyVisible, (newVal) => {
   background-size: cover;
 }
 
+// 重置密码容器
 .reset-password-container {
   display: flex;
   justify-content: center;
@@ -382,15 +393,56 @@ watch(slideVerifyVisible, (newVal) => {
   height: 100%;
 }
 
+// 重置密码卡片
 .reset-password-card {
   width: 450px;
-  background: rgba(255, 255, 255, 0.9);
-  border-radius: 15px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-  padding: 40px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-radius: 20px;
+  box-shadow: 0 18px 50px rgba(30, 64, 175, 0.16), 0 4px 12px rgba(31, 41, 55, 0.06);
+  padding: 42px 40px 36px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  animation: cardEnter 0.45s ease both;
 }
 
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+// 品牌Logo
+.brand-logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  margin: 0 auto 14px;
+  background: linear-gradient(135deg, #4f94f7 0%, #2563eb 100%);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+}
+
+.subtitle {
+  text-align: center;
+  margin: -22px 0 24px;
+  color: #8a94a6;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+// 表单区域
 .reset-password-form {
   width: 100%;
   display: flex;
@@ -407,15 +459,17 @@ watch(slideVerifyVisible, (newVal) => {
   }
 }
 
+// 表单头部标题
 .title {
-  font-family: "楷体", "KaiTi", "STKaiti", serif;
   text-align: center;
   margin-bottom: 30px;
-  color: #333;
-  font-size: 32px;
-  font-weight: bold;
+  color: #1f2937;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 2px;
 }
 
+// 重置方式切换标签
 .login-tabs {
   display: flex;
   width: 100%;
@@ -434,21 +488,23 @@ watch(slideVerifyVisible, (newVal) => {
     margin-bottom: -1px;
 
     &.active {
-      color: #409EFF;
-      border-bottom-color: #409EFF;
+      color: #2563eb;
+      border-bottom-color: #3b82f6;
       font-weight: 600;
     }
 
     &:hover:not(.active) {
-      color: #409EFF;
+      color: #3b82f6;
     }
   }
 }
 
+// 表单容器
 .form-container {
   width: 100%;
 }
 
+// 验证码容器
 .code-container {
   display: flex;
   width: 100%;
@@ -464,26 +520,68 @@ watch(slideVerifyVisible, (newVal) => {
   }
 }
 
+// 重置密码按钮
 .reset-password-button {
   width: 100%;
-  height: 48px;
+  height: 46px;
   font-size: 16px;
   font-weight: 600;
-  border-radius: 8px;
+  letter-spacing: 4px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #4f94f7 0%, #2563eb 100%);
+  box-shadow: 0 8px 18px rgba(59, 130, 246, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+
+  &:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(59, 130, 246, 0.42);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+// 返回登录链接
+.login-link {
   margin-top: 20px;
+  font-size: 14px;
+  color: #606266;
+
+  .link {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 500;
+
+    &:hover {
+      color: #3b82f6;
+    }
+  }
 }
 
-:deep(.el-input__wrapper) {
-  border-radius: 8px;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
-  transition: all 0.3s;
-}
+// 响应式设计
+@media (max-width: 768px) {
+  .reset-password-card {
+    width: 90%;
+    max-width: 400px;
+    margin: 20px;
+    padding: 30px 25px;
+  }
 
-:deep(.el-input__wrapper:hover) {
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.15);
-}
+  .title {
+    font-size: 28px;
+    margin-bottom: 25px;
+  }
 
-:deep(.el-input__wrapper.is-focus) {
-  box-shadow: 0 2px 12px 0 rgba(64, 158, 255, 0.3);
+  .code-container {
+    flex-direction: column;
+    gap: 10px;
+
+    .code-button {
+      width: 100%;
+    }
+  }
 }
 </style>
