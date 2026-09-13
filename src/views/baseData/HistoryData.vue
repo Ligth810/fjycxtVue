@@ -340,7 +340,8 @@ const loadMap = async () => {
   if (district && (district.endsWith('区') || district.endsWith('县'))) {
     district = district.slice(0, -1)
   }
-  searchForm.value.county = district
+  // 接口可能未返回区县，为空时默认“全部”
+  searchForm.value.county = district || '全部'
   searchForm.value.town = '全部'
   handleSearch()
 }
