@@ -1,5 +1,6 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
+import { HelpFilled } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { crawler } from '@/api/model/model'
 import { batchSaveCrawlerData } from '@/api/admin/fj'
@@ -202,6 +203,7 @@ const handleSaveToDatabase = async () => {
     <el-card class="full-card">
       <template #header>
         <div class="card-header">
+          <el-icon class="header-icon"><HelpFilled /></el-icon>
           <span>房价数据爬虫</span>
         </div>
       </template>

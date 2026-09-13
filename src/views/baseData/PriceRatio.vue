@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted, nextTick, onUnmounted } from 'vue'
+import { View } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { getMostChangeRateArea, getLowChangeRateTown, getFjPageList } from '@/api/admin/fj.js'
 import { getAllYears, getAllMonths } from '@/api/home/home.js'
@@ -523,6 +524,7 @@ onUnmounted(() => {
   <el-card>
     <template #header>
       <div class="card-header">
+        <el-icon class="header-icon"><View /></el-icon>
         <span>环比可视化</span>
       </div>
     </template>

@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue';
+import { Document } from '@element-plus/icons-vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { getRecycleArticleUserPageList, recoverArticle, recoverArticleByIds, cdDeleteArticle, cdDeleteArticleByIds, getArticleById } from '@/api/user/article.js';
 
@@ -172,6 +173,7 @@ const handleCurrentChange = (val) => {
   <el-card>
     <template #header>
       <div class="card-header">
+        <el-icon class="header-icon"><Document /></el-icon>
         <span>文章回收</span>
       </div>
     </template>

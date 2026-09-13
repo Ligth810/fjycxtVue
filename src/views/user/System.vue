@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted, computed, nextTick } from 'vue'
+import { Setting } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getUserList } from '@/api/user/user.js'
 import { disableUser, cancelDisableUser, deleteUser, deleteUsers, resetLoginFailure, resetUserPassword, addSystemAdmin, removeSystemAdmin, addUser } from '@/api/admin/admin.js'
@@ -294,6 +295,7 @@ onMounted(() => {
   <el-card>
     <template #header>
       <div class="card-header">
+        <el-icon class="header-icon"><Setting /></el-icon>
         <span>系统管理</span>
       </div>
     </template>

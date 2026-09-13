@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import { EditPen } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { updatePassword } from '@/api/user/user.js'
 
@@ -57,6 +58,7 @@ const handleSubmit = async () => {
   <el-card class="password-card">
     <template #header>
       <div class="card-header">
+        <el-icon class="header-icon"><EditPen /></el-icon>
         <span>修改密码</span>
       </div>
     </template>

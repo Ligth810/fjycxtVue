@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import { TrendCharts } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { getLogPageList } from '@/api/user/log.js'
 
@@ -57,6 +58,7 @@ onMounted(() => {
   <el-card>
     <template #header>
       <div class="card-header">
+        <el-icon class="header-icon"><TrendCharts /></el-icon>
         <span>预测日志</span>
       </div>
     </template>

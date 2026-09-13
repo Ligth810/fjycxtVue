@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import { DataLine } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getFjRecyclePageList, cdDeleteFj, recoverFj, cdDeleteFjByIds, recoverFjByIds } from '@/api/admin/fj.js'
 import { getDropdownData } from '@/api/user/baseRegion.js'
@@ -252,6 +253,7 @@ onMounted(() => {
   <el-card>
     <template #header>
       <div class="card-header">
+        <el-icon class="header-icon"><DataLine /></el-icon>
         <span>房价数据回收</span>
       </div>
     </template>

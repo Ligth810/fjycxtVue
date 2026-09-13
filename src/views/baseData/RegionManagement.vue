@@ -1,5 +1,6 @@
 <script setup>
 import { ref, watch, onMounted } from 'vue'
+import { Location } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getRegionPageList, exportRegionList, addRegion, getRegionById, updateRegionById, deleteRegionById, deleteRegionByIds, getDropdownData, getRegionTree } from '@/api/user/baseRegion'
 
@@ -353,6 +354,7 @@ onMounted(() => {
   <el-card>
     <template #header>
       <div class="card-header">
+        <el-icon class="header-icon"><Location /></el-icon>
         <span>区域管理</span>
       </div>
     </template>

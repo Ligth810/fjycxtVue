@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted, nextTick } from 'vue';
+import { Document } from '@element-plus/icons-vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { getArticleUserPageList, deleteArticle, deleteArticleByIds, uploadArticle, cancelUploadArticle, getArticleById, addArticle, updateArticle } from '@/api/user/article.js';
 import { uploadFile } from '@/api/user/upload.js';
@@ -263,6 +264,7 @@ const handleCurrentChange = (val) => {
   <el-card>
     <template #header>
       <div class="card-header">
+        <el-icon class="header-icon"><Document /></el-icon>
         <span>文章管理</span>
       </div>
     </template>

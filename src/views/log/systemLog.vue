@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import { Setting } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { getLogPageList } from '@/api/user/log.js'
 
@@ -55,6 +56,7 @@ onMounted(() => {
   <el-card>
     <template #header>
       <div class="card-header">
+        <el-icon class="header-icon"><Setting /></el-icon>
         <span>系统日志</span>
       </div>
     </template>

@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted, watch, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
-import { InfoFilled, MagicStick } from '@element-plus/icons-vue'
+import { InfoFilled, MagicStick, TrendCharts } from '@element-plus/icons-vue'
 import { getFjPageList } from '@/api/admin/fj.js'
 import { predictFastApi, getMonthsXl } from '@/api/model/model.js'
 import { chatStream } from '@/api/model/deepseek.js'
@@ -427,6 +427,7 @@ ${aiAnalysisResult.value}
   <el-card>
     <template #header>
       <div class="card-header">
+        <el-icon class="header-icon"><TrendCharts /></el-icon>
         <span>房价预测</span>
       </div>
     </template>

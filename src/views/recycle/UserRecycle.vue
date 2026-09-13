@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import { UserFilled } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getUserRecycleList } from '@/api/user/user.js'
 import { deleteUserByAdmin, recoverUserByAdmin, deleteUsersByAdmin, recoverUsersByAdmin } from '@/api/admin/admin.js'
@@ -176,6 +177,7 @@ onMounted(() => {
   <el-card>
     <template #header>
       <div class="card-header">
+        <el-icon class="header-icon"><UserFilled /></el-icon>
         <span>用户数据回收</span>
       </div>
     </template>

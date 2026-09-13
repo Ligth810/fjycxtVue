@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted, nextTick, watch } from 'vue'
+import { Histogram } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { getFjdb, getFjPageList } from '@/api/admin/fj.js'
 import { getAllYears, getAllMonths } from '@/api/home/home.js'
@@ -598,6 +599,7 @@ onMounted(() => {
   <el-card>
     <template #header>
       <div class="card-header">
+        <el-icon class="header-icon"><Histogram /></el-icon>
         <span>房价对比</span>
       </div>
     </template>

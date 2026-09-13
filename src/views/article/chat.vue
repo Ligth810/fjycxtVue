@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import { ChatLineRound } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
 import { getArticleTotalPageList } from '@/api/user/article.js'
@@ -115,6 +116,7 @@ onMounted(() => {
   <el-card>
     <template #header>
       <div class="card-header">
+        <el-icon class="header-icon"><ChatLineRound /></el-icon>
         <span>用户交流</span>
       </div>
     </template>

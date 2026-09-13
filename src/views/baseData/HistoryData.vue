@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted, nextTick } from 'vue'
+import { DataLine } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { getFjPageList, exportFjList, getIpLocation } from '@/api/admin/fj.js'
 import * as echarts from 'echarts'
@@ -356,6 +357,7 @@ onMounted(() => {
   <el-card>
     <template #header>
       <div class="card-header">
+        <el-icon class="header-icon"><DataLine /></el-icon>
         <span>历史数据</span>
       </div>
     </template>

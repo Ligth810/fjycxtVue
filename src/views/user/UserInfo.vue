@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import { User } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox, ElLoading } from 'element-plus'
 import { getUserInfo, updateInfo, updateAvatar } from '@/api/user/user.js'
 import { uploadFile } from '@/api/user/upload.js'
@@ -291,7 +292,10 @@ onMounted(() => {
   <el-card>
     <template #header>
       <div class="card-header">
-        <span>基本资料</span>
+        <div style="display: flex; align-items: center;">
+          <el-icon class="header-icon"><User /></el-icon>
+          <span>基本资料</span>
+        </div>
         <div class="card-actions">
           <el-button v-if="!isEditing" type="primary" @click="handleEdit">修改</el-button>
           <el-button v-if="isEditing" type="success" @click="handleSave" style="margin-left: 10px">保存</el-button>

@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import { Location } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getRecycleRegionPageList, recoverRegionById, recoverRegionByIds, cddeleteRegionById, cddeleteRegionByIds, getRecycleDropdownData } from '@/api/user/baseRegion'
 
@@ -237,6 +238,7 @@ onMounted(() => {
   <el-card>
     <template #header>
       <div class="card-header">
+        <el-icon class="header-icon"><Location /></el-icon>
         <span>区域数据回收</span>
       </div>
     </template>

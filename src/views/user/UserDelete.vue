@@ -2,7 +2,7 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Lock, Phone, Message } from '@element-plus/icons-vue'
+import { Lock, Phone, Message, Delete } from '@element-plus/icons-vue'
 import { getUserInfo, deleteByPassword, deleteByPhone } from '@/api/user/user.js'
 import { getLineCaptchaStream } from '@/api/auth/passwordLogin.js'
 import { sendSmsCode } from '@/api/auth/sms.js'
@@ -208,6 +208,7 @@ onUnmounted(() => {
   <el-card class="delete-card">
     <template #header>
       <div class="card-header">
+        <el-icon class="header-icon"><Delete /></el-icon>
         <span>账号注销</span>
       </div>
     </template>
