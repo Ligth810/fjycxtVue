@@ -1,35 +1,255 @@
 @import './base.css';
 
+/* ============================================================
+   全局设计系统 —— 浅色简约清新风
+   ============================================================ */
+:root {
+  /* 品牌主色（覆盖 Element Plus 默认蓝） */
+  --el-color-primary: #3b82f6;
+  --el-color-primary-light-3: #76a8f9;
+  --el-color-primary-light-5: #9dc1fb;
+  --el-color-primary-light-7: #c4dafc;
+  --el-color-primary-light-8: #d8e6fd;
+  --el-color-primary-light-9: #ebf3fe;
+  --el-color-primary-dark-2: #2f68c5;
+
+  /* 圆角 */
+  --el-border-radius-base: 8px;
+  --el-border-radius-small: 6px;
+
+  /* 业务令牌 */
+  --app-bg: #f5f7fb;
+  --app-border: #edf0f5;
+  --app-text: #1f2937;
+  --app-text-secondary: #6b7280;
+  --app-header-height: 60px;
+  --app-aside-width: 232px;
+  --app-shadow: 0 1px 2px rgba(31, 41, 55, 0.04), 0 6px 20px rgba(31, 41, 55, 0.05);
+  --app-shadow-hover: 0 6px 16px rgba(31, 41, 55, 0.08), 0 14px 32px rgba(31, 41, 55, 0.08);
+}
+
 #app {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  font-weight: normal;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
 }
 
-a,
-.green {
+a {
+  color: var(--el-color-primary);
   text-decoration: none;
-  color: hsla(160, 100%, 37%, 1);
-  transition: 0.4s;
-  padding: 3px;
+  transition: color 0.2s;
 }
 
-@media (hover: hover) {
-  a:hover {
-    background-color: hsla(160, 100%, 37%, 0.2);
+a:hover {
+  color: var(--el-color-primary-dark-2);
+}
+
+/* ============================================================
+   卡片
+   ============================================================ */
+.el-card {
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+  box-shadow: var(--app-shadow);
+  transition: box-shadow 0.25s ease;
+}
+
+.el-card__header {
+  padding: 16px 20px;
+  border-bottom: 1px solid #f0f2f6;
+  font-weight: 600;
+  font-size: 15px;
+  color: #1f2937;
+}
+
+.el-card__body {
+  padding: 20px;
+}
+
+/* 内容区卡片进入动画（不要使用 both 填充：残留的 translateY(0) 会成为内部弹窗 fixed 的包含块） */
+.el-main > .el-card {
+  animation: pageFadeIn 0.28s ease;
+}
+
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-@media (min-width: 1024px) {
-  body {
-    display: flex;
-    place-items: center;
-  }
+/* ============================================================
+   表格
+   ============================================================ */
+.el-table {
+  --el-table-border-color: #eef1f6;
+  --el-table-header-bg-color: #f8fafc;
+  --el-table-header-text-color: #475569;
+  --el-table-row-hover-bg-color: #f5f9ff;
+  border-radius: 10px;
+}
 
-  #app {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 0 2rem;
-  }
+.el-table th.el-table__cell {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.el-table .el-table__cell {
+  padding: 10px 0;
+}
+
+/* ============================================================
+   按钮
+   ============================================================ */
+.el-button {
+  border-radius: 8px;
+  font-weight: 500;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.el-button--small {
+  border-radius: 6px;
+}
+
+.el-button:active {
+  transform: translateY(1px);
+}
+
+.el-button--primary {
+  box-shadow: 0 2px 6px rgba(59, 130, 246, 0.22);
+}
+
+.el-button--primary:hover {
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.32);
+}
+
+.el-button--success {
+  box-shadow: 0 2px 6px rgba(103, 194, 58, 0.18);
+}
+
+.el-button--danger {
+  box-shadow: 0 2px 6px rgba(245, 108, 108, 0.18);
+}
+
+.el-button--warning {
+  box-shadow: 0 2px 6px rgba(230, 162, 60, 0.18);
+}
+
+/* ============================================================
+   表单
+   ============================================================ */
+.el-form-item__label {
+  color: #475569;
+  font-weight: 500;
+}
+
+.el-input__wrapper,
+.el-textarea__inner {
+  border-radius: 8px;
+}
+
+/* ============================================================
+   弹窗 / 消息框
+   ============================================================ */
+.el-dialog {
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.el-dialog__header {
+  margin: 0;
+  padding: 18px 52px 16px 20px;
+  border-bottom: 1px solid #f0f2f6;
+}
+
+.el-dialog__title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.el-dialog__body {
+  padding: 22px 20px;
+}
+
+.el-dialog__footer {
+  padding: 14px 20px 18px;
+  border-top: 1px solid #f5f7fa;
+}
+
+.el-message-box {
+  border-radius: 14px;
+}
+
+/* ============================================================
+   分页
+   ============================================================ */
+.el-pagination {
+  font-weight: 500;
+}
+
+.el-pagination .btn-prev,
+.el-pagination .el-pager li,
+.el-pagination .el-pagination__jump .el-input__wrapper {
+  border-radius: 8px;
+}
+
+.el-pagination .el-pager li.is-active {
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+}
+
+/* ============================================================
+   下拉弹层 / 标签 / 菜单浮层
+   ============================================================ */
+.el-select__popper.el-popper .el-select-dropdown,
+.el-popper.is-light {
+  border-radius: 10px !important;
+  border: none !important;
+  box-shadow: 0 8px 24px rgba(31, 41, 55, 0.12) !important;
+}
+
+.el-dropdown-menu {
+  border-radius: 10px;
+  padding: 6px;
+  border: none;
+  box-shadow: 0 8px 24px rgba(31, 41, 55, 0.12);
+}
+
+.el-dropdown-menu__item {
+  border-radius: 6px;
+}
+
+.el-tag {
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+/* ============================================================
+   树
+   ============================================================ */
+.el-tree {
+  --el-tree-node-hover-bg-color: #f5f9ff;
+  background: transparent;
+}
+
+.el-tree-node__content {
+  height: 34px;
+  border-radius: 8px;
+}
+
+/* ============================================================
+   其他细节
+   ============================================================ */
+.el-tabs__item {
+  font-weight: 500;
+}
+
+.el-empty__description p {
+  color: #9aa3b2;
 }

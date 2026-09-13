@@ -132,7 +132,11 @@ const initChart = () => {
         },
         barWidth: '60%',
         itemStyle: {
-          color: '#FF9500',
+          // 橙色垂直渐变：柱顶浅、柱底深
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: '#FFC04D' },
+            { offset: 1, color: '#FF7A00' }
+          ]),
           borderRadius: [4, 4, 0, 0]
         }
       }
@@ -229,7 +233,11 @@ const initPopularAreaChart = () => {
         // 调整柱子宽度
         barWidth: '60%',
         itemStyle: {
-          color: '#6A5ACD',
+          // 紫色垂直渐变：柱顶浅、柱底深
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: '#9D8DF1' },
+            { offset: 1, color: '#5849B8' }
+          ]),
           borderRadius: [4, 4, 0, 0]
         }
       }
@@ -585,32 +593,62 @@ onUnmounted(() => {
 }
 
 .section {
-  border: 1px solid #e0e0e0;
-  border-radius: 4px;
+  background: #fff;
+  border: 1px solid #edf0f5;
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(31, 41, 55, 0.04), 0 6px 20px rgba(31, 41, 55, 0.05);
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding-top: 10px;
+  padding: 14px 16px 10px;
+  overflow: hidden;
+  animation: homeCardIn 0.35s ease;
+}
+
+@keyframes homeCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .section-title {
-  font-size: 16px;
-  font-weight: bold;
-  color: #333;
-  margin-bottom: 10px;
+  position: relative;
+  font-size: 15px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
   text-align: center;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: 32px;
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #4f94f7, #2563eb);
+  }
 }
 
 .stat-content {
   text-align: center;
   font-size: 14px;
-  color: #666;
+  color: #6b7280;
 }
 
 .stat-number {
-  font-weight: bold;
-  color: #333;
-  font-size: 16px;
+  font-weight: 700;
+  color: #2563eb;
+  font-size: 17px;
+  margin: 0 2px;
 }
 
 .section-content {
@@ -641,23 +679,24 @@ onUnmounted(() => {
 }
 
 .filter-container select {
-  padding: 6px 10px;
-  border: 1px solid #e0e0e0;
-  border-radius: 4px;
+  padding: 7px 12px;
+  border: 1px solid #dce2ea;
+  border-radius: 8px;
   font-size: 14px;
   min-width: 100px;
   background-color: #fff;
   cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .filter-container select:hover {
-  border-color: #1890ff;
+  border-color: #3b82f6;
 }
 
 .filter-container select:focus {
   outline: none;
-  border-color: #1890ff;
-  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
 }
 
 #top20-chart {
@@ -696,8 +735,14 @@ onUnmounted(() => {
 }
 
 .article-item {
-  padding: 12px 0;
-  border-bottom: 1px solid #e4e7ed;
+  padding: 11px 10px;
+  border-bottom: 1px solid #f0f2f6;
+  border-radius: 8px;
+  transition: background-color 0.2s;
+}
+
+.article-item:hover {
+  background: #f8fafc;
 }
 
 .article-item:last-child {
@@ -712,30 +757,31 @@ onUnmounted(() => {
 }
 
 .article-title a {
-  color: #409eff;
+  color: #3b82f6;
   text-decoration: none;
-  transition: color 0.3s;
+  transition: color 0.2s;
 }
 
 .article-title a:hover {
-  color: #66b1ff;
-  text-decoration: underline;
+  color: #2563eb;
 }
 
 .bottom {
-  height: 10vh;
+  height: auto;
   display: flex;
   align-items: center;
   position: sticky;
   bottom: 0;
-  background-color: #f0f8ff;
+  margin-top: 12px;
+  padding: 8px 0;
+  background-color: transparent;
+  color: #6b7280;
 }
 
 .contact-admin {
   position: absolute;
   left: 20px;
   font-size: 14px;
-  font-family: "宋体", "SimSun", serif;
 }
 
 .copyright {
@@ -772,23 +818,24 @@ onUnmounted(() => {
 }
 
 .jg-filter-item select {
-  padding: 6px 10px;
-  border: 1px solid #e0e0e0;
-  border-radius: 4px;
+  padding: 7px 12px;
+  border: 1px solid #dce2ea;
+  border-radius: 8px;
   font-size: 14px;
   min-width: 100px;
   background-color: #fff;
   cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .jg-filter-item select:hover {
-  border-color: #1890ff;
+  border-color: #3b82f6;
 }
 
 .jg-filter-item select:focus {
   outline: none;
-  border-color: #1890ff;
-  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
 }
 
 .jg-select {

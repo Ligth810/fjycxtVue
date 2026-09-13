@@ -2,7 +2,7 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { User, Lock, Refresh, EditPen } from '@element-plus/icons-vue'
+import { User, Lock, Refresh, EditPen, TrendCharts } from '@element-plus/icons-vue'
 import { register } from '@/api/user/user'
 const router = useRouter()
 
@@ -98,7 +98,11 @@ onUnmounted(() => {
     <div class="register-container">
       <div class="register-card">
         <el-form class="register-form">
+          <div class="brand-logo">
+            <el-icon><TrendCharts /></el-icon>
+          </div>
           <h1 class="title">用户注册</h1>
+          <p class="subtitle">创建账号，开启房价智能预测之旅</p>
 
           <!-- 注册表单 -->
           <div class="form-container">
@@ -170,11 +174,48 @@ onUnmounted(() => {
 // 注册卡片
 .register-card {
   width: 450px;
-  background: rgba(255, 255, 255, 0.9);
-  border-radius: 15px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-  padding: 40px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-radius: 20px;
+  box-shadow: 0 18px 50px rgba(30, 64, 175, 0.16), 0 4px 12px rgba(31, 41, 55, 0.06);
+  padding: 42px 40px 36px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  animation: cardEnter 0.45s ease both;
+}
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+// 品牌Logo
+.brand-logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  margin: 0 auto 14px;
+  background: linear-gradient(135deg, #4f94f7 0%, #2563eb 100%);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+}
+
+.subtitle {
+  text-align: center;
+  margin: -22px 0 24px;
+  color: #8a94a6;
+  font-size: 13px;
+  letter-spacing: 1px;
 }
 
 // 表单区域
@@ -194,12 +235,12 @@ onUnmounted(() => {
 
 // 表单头部标题
 .title {
-  font-family: "楷体", "KaiTi", "STKaiti", serif;
   text-align: center;
   margin-bottom: 30px;
-  color: #333;
-  font-size: 32px;
-  font-weight: bold;
+  color: #1f2937;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 2px;
 }
 
 // 表单容器
@@ -215,10 +256,23 @@ onUnmounted(() => {
   .reset-button,
   .submit-button {
     flex: 1;
-    height: 48px;
+    height: 46px;
     font-size: 16px;
     font-weight: 600;
-    border-radius: 8px;
+    border-radius: 10px;
+  }
+
+  .submit-button {
+    border: none;
+    background: linear-gradient(135deg, #4f94f7 0%, #2563eb 100%);
+    box-shadow: 0 8px 18px rgba(59, 130, 246, 0.35);
+    transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+
+    &:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(59, 130, 246, 0.42);
+    }
   }
 }
 
@@ -228,11 +282,12 @@ onUnmounted(() => {
   font-size: 14px;
   color: #606266;
   .link {
-    color: #409EFF;
+    color: #2563eb;
     text-decoration: none;
     margin-left: 5px;
+    font-weight: 500;
     &:hover {
-      text-decoration: underline;
+      color: #3b82f6;
     }
   }
 }

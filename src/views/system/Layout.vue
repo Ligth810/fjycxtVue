@@ -1,11 +1,19 @@
 <script setup>
-import { UserFilled, HomeFilled, Avatar, EditPen, SwitchButton, InfoFilled, ChatLineRound, DataLine, TrendCharts, Document, Setting, Clock, User, Delete, Histogram, View, HelpFilled, Location } from '@element-plus/icons-vue'
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+import { UserFilled, HomeFilled, Avatar, EditPen, SwitchButton, InfoFilled, ChatLineRound, DataLine, TrendCharts, Document, Setting, Clock, User, Delete, Histogram, View, HelpFilled, Location, ArrowDown } from '@element-plus/icons-vue'
 import { useUserInfoStore } from "@/stores/userinfo.js"; // 引入userInfo的pinia
 import { useTokenStore } from "@/stores/token.js"; // 引入token的pinia
 import router from '@/router';
 import { ElMessage, ElMessageBox } from 'element-plus';
 const userInfo = useUserInfoStore();
 const tokenStore = useTokenStore();
+const route = useRoute()
+
+// 当前路由路径，用于侧边栏菜单高亮
+const activeMenu = computed(() => route.path)
+// 头部展示的用户名称
+const displayName = computed(() => userInfo.info.name || userInfo.info.username || '用户')
 
 // 获取用户信息
 import { getUserInfoService } from '@/api/user/user';
@@ -70,13 +78,27 @@ const handleCommand = (command) => {
         <!-- 头部 -->
         <el-header class="header">
             <div class="header-div">
-                <h1 class="header-h1">房价预测系统</h1>
+                <div class="brand">
+                    <div class="brand-logo">
+                        <el-icon>
+                            <TrendCharts />
+                        </el-icon>
+                    </div>
+                    <div class="brand-text">
+                        <span class="brand-name">房价预测系统</span>
+                        <span class="brand-sub">House Price Forecast</span>
+                    </div>
+                </div>
                 <div class="name-div">
                     <!--下拉框-->
                     <el-dropdown placement="bottom-end" @command="handleCommand">
-                        <div class="user-avatar-container">
-                            <el-avatar :size="40"
+                        <div class="user-info">
+                            <el-avatar :size="34"
                                 :src="userInfo.info.userPic || userInfo.info.avatar || 'https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png'" />
+                            <span class="user-name">{{ displayName }}</span>
+                            <el-icon class="user-arrow">
+                                <ArrowDown />
+                            </el-icon>
                         </div>
                         <template #dropdown>
                             <el-dropdown-menu>
@@ -93,7 +115,7 @@ const handleCommand = (command) => {
         <div class="main-div">
             <!-- 侧边栏 -->
             <el-aside class="left-aside">
-                <el-menu router>
+                <el-menu router :default-active="activeMenu">
                     <el-menu-item index="/home">
                         <el-icon>
                             <HomeFilled />
@@ -165,7 +187,7 @@ const handleCommand = (command) => {
                             <el-icon>
                                 <Delete />
                             </el-icon>
-                            <span style="font-size: larger;font-family: '宋体', 'SimSun', serif;">回收站</span>
+                            <span>回收站</span>
                         </template>
                         <div class="sub-menu-div">
                             <el-menu-item index="/articleRecycle">
@@ -200,7 +222,7 @@ const handleCommand = (command) => {
                             <el-icon>
                                 <Clock />
                             </el-icon>
-                            <span style="font-size: larger;font-family: '宋体', 'SimSun', serif;">日志管理</span>
+                            <span>日志管理</span>
                         </template>
                         <div class="sub-menu-div">
                             <el-menu-item index="/predictionLog">
@@ -229,7 +251,7 @@ const handleCommand = (command) => {
                             <el-icon>
                                 <User />
                             </el-icon>
-                            <span style="font-size: larger;font-family: '宋体', 'SimSun', serif;">基本资料</span>
+                            <span>基本资料</span>
                         </template>
                         <div class="sub-menu-div">
                             <el-menu-item index="/userInfo">
@@ -244,7 +266,7 @@ const handleCommand = (command) => {
                                 </el-icon>
                                 重置密码
                             </el-menu-item>
-                            <el-menu-item index="/userDelete" style="color: #f56c6c;">
+                            <el-menu-item index="/userDelete" class="logout-danger">
                                 <el-icon>
                                     <Delete />
                                 </el-icon>
@@ -266,65 +288,118 @@ const handleCommand = (command) => {
 .container-outside {
     display: flex;
     flex-direction: column;
-    position: absolute;
-    top: 0;
-    left: 0;
+    position: relative;
     width: 100%;
+    min-height: 100vh;
+    background: #f5f7fb;
 }
 
 .main-div {
     display: flex;
-    justify-content: space-between;
-    min-height: calc(100vh - 8vh);
+    align-items: stretch;
+    flex: 1;
+    min-height: calc(100vh - 60px);
 
-    .el-main {
+    :deep(.el-main) {
         flex: 1;
         display: flex;
         flex-direction: column;
+        padding: 18px 20px;
+        background: #f5f7fb;
+        overflow-x: hidden;
     }
 }
 
 // 头部区域
 .header {
-    background-color: #f0f8ff;
-    height: 8vh;
+    height: 60px;
+    padding: 0 22px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: saturate(180%) blur(10px);
+    border-bottom: 1px solid #edf0f5;
     position: sticky;
     top: 0;
     z-index: 200;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 
     .header-div {
         display: flex;
         justify-content: space-between;
         align-items: center;
         height: 100%;
+    }
+}
 
-        .header-h1 {
-            display: flex;
-            align-items: center;
-            font-size: xx-large;
-            font-family: 'STXingkai', '华文行楷', serif;
-            font-weight: normal;
+// 品牌区
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    .brand-logo {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        background: linear-gradient(135deg, #4f94f7 0%, #2563eb 100%);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+    }
+
+    .brand-text {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.25;
+
+        .brand-name {
+            font-size: 17px;
+            font-weight: 700;
+            color: #1f2937;
+            letter-spacing: 0.5px;
         }
 
-        .name-div {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            width: 15%;
+        .brand-sub {
+            font-size: 10px;
+            color: #9aa3b2;
+            letter-spacing: 1.5px;
         }
     }
 }
 
-// 用户头像容器样式
-.user-avatar-container {
+// 头部用户区
+.name-div {
+    display: flex;
+    align-items: center;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px 6px 8px;
+    border-radius: 10px;
     cursor: pointer;
-    padding: 4px;
-    border-radius: 4px;
-    transition: background-color 0.3s ease;
+    transition: background-color 0.2s ease;
 
     &:hover {
-        background-color: #f5f5f5;
+        background-color: #f3f6fb;
+    }
+
+    .user-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: #374151;
+        max-width: 120px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .user-arrow {
+        font-size: 12px;
+        color: #9aa3b2;
     }
 
     .el-avatar {
@@ -332,47 +407,107 @@ const handleCommand = (command) => {
     }
 }
 
-// 用户名文字样式（保留兼容）
-.username-text {
-    font-size: 16px;
-    font-weight: 600;
-    color: #333;
-    cursor: pointer;
-    padding: 8px 12px;
-    border-radius: 4px;
-    transition: background-color 0.3s ease;
-
-    &:hover {
-        background-color: #f5f5f5;
-    }
-}
-
 // 侧边栏
 .left-aside {
-    width: 15%;
+    width: 232px;
+    flex-shrink: 0;
     position: sticky;
-    top: 8vh;
-    height: calc(100vh - 8vh);
+    top: 60px;
+    height: calc(100vh - 60px);
     overflow-y: auto;
     overflow-x: hidden;
+    background: #ffffff;
+    border-right: 1px solid #edf0f5;
     z-index: 100;
 
-    .el-menu {
-        height: auto;
-        min-height: calc(100vh - 8vh);
-        background-color: #b0c4de;
+    // 仅根菜单保留内边距，避免展开的子菜单容器（.el-menu--inline）继承导致标题与子项之间出现大空隙
+    > :deep(.el-menu) {
+        border-right: none;
+        background: transparent;
+        padding: 10px 10px 16px;
+    }
 
-        .el-menu-item {
-            border-bottom: 1px solid #ede4e4ff;
-            font-size: large;
-            font-family: "宋体", "SimSun", serif;
+    :deep(.el-menu) {
+        --el-menu-hover-bg-color: #f3f6fb;
+        --el-menu-active-color: #3b82f6;
+    }
+
+    // 子菜单容器不设内边距，使主菜单↔子菜单、主菜单↔主菜单间距一致（均为 2px 外边距）
+    :deep(.el-menu--inline) {
+        padding: 0;
+    }
+
+    :deep(.el-menu-item),
+    :deep(.el-sub-menu__title) {
+        height: 44px;
+        line-height: 44px;
+        margin: 2px 0;
+        border-radius: 10px;
+        color: #4b5563;
+        font-size: 16px;
+        font-weight: 500;
+        transition: background-color 0.2s, color 0.2s;
+
+        .el-icon {
+            color: #8a94a6;
+            transition: color 0.2s;
         }
 
-        .el-sub-menu {
-            border-bottom: 1px solid #ede4e4ff;
+        &:hover {
+            background: #f3f6fb;
+            color: #1f2937;
 
-            .sub-menu-div {
-                background-color: rgba(54, 77, 69, 0.64);
+            .el-icon {
+                color: #3b82f6;
+            }
+        }
+    }
+
+    :deep(.el-menu-item.is-active) {
+        background: linear-gradient(90deg, #eef4ff 0%, #e8f0ff 100%);
+        color: #2563eb;
+        font-weight: 600;
+
+        .el-icon {
+            color: #2563eb;
+        }
+    }
+
+    :deep(.el-sub-menu.is-active > .el-sub-menu__title) {
+        color: #2563eb;
+
+        .el-icon {
+            color: #2563eb;
+        }
+    }
+
+    // 子菜单缩进
+    :deep(.el-menu--inline .el-menu-item) {
+        height: 40px;
+        line-height: 40px;
+        min-width: auto;
+        padding-left: 40px !important;
+        font-size: 16px;
+        font-weight: 400;
+    }
+
+    :deep(.sub-menu-div) {
+        background: transparent;
+    }
+
+    :deep(.el-menu-item.logout-danger) {
+        color: #ef4444;
+
+        .el-icon {
+            color: #ef4444;
+        }
+
+        &:hover {
+            background: #fef2f2;
+            color: #dc2626;
+
+            .el-icon {
+                color: #dc2626;
             }
         }
     }

@@ -1,6 +1,6 @@
 <script setup>
 import { ElMessage } from 'element-plus'
-import { User, Lock, Phone, Message } from '@element-plus/icons-vue'
+import { User, Lock, Phone, Message, TrendCharts } from '@element-plus/icons-vue'
 import { ref, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import router from "@/router"
 import { useTokenStore } from "@/stores/token"
@@ -257,7 +257,11 @@ onUnmounted(() => {
     <div class="login-container">
       <div class="login-card">
         <el-form class="login-form">
+          <div class="brand-logo">
+            <el-icon><TrendCharts /></el-icon>
+          </div>
           <h1 class="title">房价预测系统</h1>
+          <p class="subtitle">数据驱动的房价智能预测平台</p>
 
           <!-- 登录方式切换 -->
           <div class="login-tabs">
@@ -377,11 +381,48 @@ onUnmounted(() => {
 // 登录卡片
 .login-card {
   width: 450px;
-  background: rgba(255, 255, 255, 0.9);
-  border-radius: 15px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-  padding: 40px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-radius: 20px;
+  box-shadow: 0 18px 50px rgba(30, 64, 175, 0.16), 0 4px 12px rgba(31, 41, 55, 0.06);
+  padding: 42px 40px 36px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  animation: cardEnter 0.45s ease both;
+}
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+// 品牌Logo
+.brand-logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  margin: 0 auto 14px;
+  background: linear-gradient(135deg, #4f94f7 0%, #2563eb 100%);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+}
+
+.subtitle {
+  text-align: center;
+  margin: -22px 0 24px;
+  color: #8a94a6;
+  font-size: 13px;
+  letter-spacing: 1px;
 }
 
 // 表单区域
@@ -403,12 +444,12 @@ onUnmounted(() => {
 
 // 表单头部标题
 .title {
-  font-family: "楷体", "KaiTi", "STKaiti", serif;
   text-align: center;
   margin-bottom: 30px;
-  color: #333;
-  font-size: 32px;
-  font-weight: bold;
+  color: #1f2937;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 2px;
 }
 
 // 登录方式切换标签
@@ -430,13 +471,13 @@ onUnmounted(() => {
     margin-bottom: -1px;
 
     &.active {
-      color: #409EFF;
-      border-bottom-color: #409EFF;
+      color: #2563eb;
+      border-bottom-color: #3b82f6;
       font-weight: 600;
     }
 
     &:hover:not(.active) {
-      color: #409EFF;
+      color: #3b82f6;
     }
   }
 }
@@ -469,7 +510,7 @@ onUnmounted(() => {
     transition: all 0.3s;
 
     &:hover {
-      border-color: #409EFF;
+      border-color: #3b82f6;
     }
 
     img {
@@ -505,10 +546,25 @@ onUnmounted(() => {
 // 登录按钮
 .login-button {
   width: 100%;
-  height: 48px;
+  height: 46px;
   font-size: 16px;
   font-weight: 600;
-  border-radius: 8px;
+  letter-spacing: 4px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #4f94f7 0%, #2563eb 100%);
+  box-shadow: 0 8px 18px rgba(59, 130, 246, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+
+  &:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(59, 130, 246, 0.42);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
 }
 
 // 注册链接
@@ -518,12 +574,13 @@ onUnmounted(() => {
   color: #606266;
 
   .link {
-    color: #409EFF;
+    color: #2563eb;
     text-decoration: none;
     margin-left: 5px;
+    font-weight: 500;
 
     &:hover {
-      text-decoration: underline;
+      color: #3b82f6;
     }
   }
 }

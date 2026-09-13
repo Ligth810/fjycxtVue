@@ -185,7 +185,8 @@ onMounted(() => {
     </div>
   </div>
 
-  <el-dialog v-model="dialogVisible" title="区域搜索" width="600px" :close-on-click-modal="false">
+  <el-dialog v-model="dialogVisible" title="区域搜索" width="600px" append-to-body
+    :close-on-click-modal="false">
     <div class="search-container">
       <div class="search-item" v-if="currentType !== 'provinces'">
         <label>省：</label>
@@ -240,16 +241,16 @@ onMounted(() => {
 .stat-item {
   font-size: 15px;
   line-height: 1.8;
-  color: #333;
+  color: #374151;
 }
 
 .stat-label {
-  color: #666;
+  color: #6b7280;
 }
 
 .stat-number {
-  font-weight: bold;
-  color: #409eff;
+  font-weight: 700;
+  color: #2563eb;
   font-size: 18px;
   margin: 0 4px;
 }
@@ -257,10 +258,11 @@ onMounted(() => {
 .stat-number.link {
   cursor: pointer;
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .stat-number.link:hover {
-  color: #66b1ff;
+  color: #3b82f6;
 }
 
 .search-container {
@@ -283,37 +285,44 @@ onMounted(() => {
 
 .data-display-container {
   margin-top: 20px;
-  border-top: 1px solid #eee;
+  border-top: 1px solid #f0f2f6;
   padding-top: 20px;
 }
 
 .data-title {
-  font-weight: bold;
+  font-weight: 600;
   margin-bottom: 10px;
-  color: #333;
+  color: #374151;
 }
 
 .data-list {
-  max-height: 200px;
+  max-height: 320px;
   overflow-y: auto;
-  border: 1px solid #eee;
-  border-radius: 4px;
+  border: 1px solid #edf0f5;
+  border-radius: 10px;
   padding: 10px;
+  background: #fafbfc;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
 }
 
 .data-item {
   padding: 8px 12px;
-  background: #f5f7fa;
-  border-radius: 4px;
-  margin-bottom: 8px;
-  color: #606266;
+  background: #f3f6fb;
+  border-radius: 6px;
+  color: #475569;
+  text-align: center;
+  transition: background-color 0.2s, color 0.2s;
 }
 
-.data-item:last-child {
-  margin-bottom: 0;
+.data-item:hover {
+  background: #e8f0ff;
+  color: #2563eb;
 }
 
 .empty-data {
+  grid-column: 1 / -1;
   text-align: center;
   color: #909399;
   padding: 20px;
