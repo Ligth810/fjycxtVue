@@ -349,7 +349,7 @@ onMounted(() => {
       <el-table-column prop="phone" label="手机号" width="130" />
       <el-table-column prop="email" label="邮箱" width="180" />
       <el-table-column prop="address" label="地址" min-width="150" show-overflow-tooltip />
-      <el-table-column prop="lastLoginTime" label="最后登录时间" width="180" />
+      <el-table-column prop="lastLoginTime" label="最后登录时间" width="200" />
       <el-table-column prop="disable" label="状态" width="100">
         <template #default="{ row }">
           <el-tag :type="row.disable === 0 ? 'success' : 'danger'">

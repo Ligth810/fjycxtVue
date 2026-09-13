@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import { DataLine, Location, OfficeBuilding, Place, MapLocation, Calendar } from '@element-plus/icons-vue'
 import { getYearSpan, getDataTotal } from '@/api/home/home.js'
 import { getProvinceTotal, getCityTotal, getCountyTotal, getTownTotal, getAllProvinces, getAllCities, getAllCounties, getAllTowns } from '@/api/user/baseRegion.js'
 
@@ -155,116 +156,243 @@ onMounted(() => {
 })
 </script>
 
-<!-- 下面 template 和 style 完全不变 -->
 <template>
-  <div class="data-statistics-container">
-    <div class="stat-item">
-      <span class="stat-label">本系统房价数据来源于安居客全国历史房价，共收集数据</span>
-      <span class="stat-number">{{ dataTotal }}</span>
-      <span class="stat-label">条</span>
-    </div>
-    <div class="stat-item">
-      <span class="stat-label">年份跨度为</span>
-      <span class="stat-number">{{ yearSpanData.startYear }}</span>
-      <span class="stat-label">年到</span>
-      <span class="stat-number">{{ yearSpanData.endYear }}</span>
-      <span class="stat-label">年，总跨度</span>
-      <span class="stat-number">{{ yearSpanData.span }}</span>
-      <span class="stat-label">年</span>
-    </div>
-    <div class="stat-item">
-      <span class="stat-label">包含</span>
-      <span class="stat-number link" @click="openDialog(provinceType)">{{ provinceTotal }}</span>
-      <span class="stat-label">个省，</span>
-      <span class="stat-number link" @click="openDialog(cityType)">{{ cityTotal }}</span>
-      <span class="stat-label">个市，</span>
-      <span class="stat-number link" @click="openDialog(countyType)">{{ countyTotal }}</span>
-      <span class="stat-label">个县，</span>
-      <span class="stat-number link" @click="openDialog(townType)">{{ townTotal }}</span>
-      <span class="stat-label">个区域</span>
-    </div>
-  </div>
+  <div class="kpi-section">
+    <div class="kpi-grid">
+      <!-- 数据总量 -->
+      <div class="kpi-card">
+        <div class="kpi-icon kpi-icon--brand">
+          <el-icon><DataLine /></el-icon>
+        </div>
+        <div class="kpi-info">
+          <div class="kpi-value tabular-nums">
+            {{ dataTotal }}<span class="kpi-unit"> 条</span>
+          </div>
+          <div class="kpi-label">房价数据总量</div>
+        </div>
+      </div>
 
-  <el-dialog v-model="dialogVisible" title="区域搜索" width="600px" append-to-body
-    :close-on-click-modal="false">
-    <div class="search-container">
-      <div class="search-item" v-if="currentType !== 'provinces'">
-        <label>省：</label>
-        <el-select v-model="selectedProvince" placeholder="请选择省" :disabled="isProvinceDisabled()" @change="fetchCities"
-          style="width: 100%">
-          <el-option v-for="item in provinceList" :key="item" :label="item" :value="item" />
-        </el-select>
-      </div>
-      <div class="search-item" v-if="currentType !== 'provinces' && currentType !== 'cities'">
-        <label>市：</label>
-        <el-select v-model="selectedCity" placeholder="请选择市" :disabled="isCityDisabled()" @change="fetchCounties"
-          style="width: 100%">
-          <el-option v-for="item in cityList" :key="item" :label="item" :value="item" />
-        </el-select>
-      </div>
-      <div class="search-item"
-        v-if="currentType !== 'provinces' && currentType !== 'cities' && currentType !== 'counties'">
-        <label>县：</label>
-        <el-select v-model="selectedCounty" placeholder="请选择县" :disabled="isCountyDisabled()" @change="fetchTowns"
-          style="width: 100%">
-          <el-option v-for="item in countyList" :key="item" :label="item" :value="item" />
-        </el-select>
-      </div>
-    </div>
-    <div class="data-display-container">
-      <div class="data-title">数据列表：</div>
-      <div class="data-list">
-        <div v-for="(item, index) in displayDataList" :key="index" class="data-item">
-          {{ item }}
+      <!-- 省 -->
+      <div class="kpi-card kpi-card--link" @click="openDialog(provinceType)">
+        <div class="kpi-icon">
+          <el-icon><Location /></el-icon>
         </div>
-        <div v-if="displayDataList.length === 0" class="empty-data">
-          暂无数据
+        <div class="kpi-info">
+          <div class="kpi-value tabular-nums">
+            {{ provinceTotal }}<span class="kpi-unit"> 个</span>
+          </div>
+          <div class="kpi-label">省级区域</div>
         </div>
       </div>
+
+      <!-- 市 -->
+      <div class="kpi-card kpi-card--link" @click="openDialog(cityType)">
+        <div class="kpi-icon">
+          <el-icon><OfficeBuilding /></el-icon>
+        </div>
+        <div class="kpi-info">
+          <div class="kpi-value tabular-nums">
+            {{ cityTotal }}<span class="kpi-unit"> 个</span>
+          </div>
+          <div class="kpi-label">市级城市</div>
+        </div>
+      </div>
+
+      <!-- 县 -->
+      <div class="kpi-card kpi-card--link" @click="openDialog(countyType)">
+        <div class="kpi-icon">
+          <el-icon><Place /></el-icon>
+        </div>
+        <div class="kpi-info">
+          <div class="kpi-value tabular-nums">
+            {{ countyTotal }}<span class="kpi-unit"> 个</span>
+          </div>
+          <div class="kpi-label">区县数量</div>
+        </div>
+      </div>
+
+      <!-- 乡镇 -->
+      <div class="kpi-card kpi-card--link" @click="openDialog(townType)">
+        <div class="kpi-icon">
+          <el-icon><MapLocation /></el-icon>
+        </div>
+        <div class="kpi-info">
+          <div class="kpi-value tabular-nums">
+            {{ townTotal }}<span class="kpi-unit"> 个</span>
+          </div>
+          <div class="kpi-label">乡镇区域</div>
+        </div>
+      </div>
     </div>
-    <template #footer>
-      <span class="dialog-footer">
-        <el-button @click="dialogVisible = false">关闭</el-button>
+
+    <!-- 年份跨度 -->
+    <div class="kpi-year">
+      <el-icon><Calendar /></el-icon>
+      <span>
+        数据年份跨度：
+        <strong class="tabular-nums">{{ yearSpanData.startYear }}</strong> 年 —
+        <strong class="tabular-nums">{{ yearSpanData.endYear }}</strong> 年，共
+        <strong class="tabular-nums">{{ yearSpanData.span }}</strong> 年
       </span>
-    </template>
-  </el-dialog>
+    </div>
+
+    <el-dialog v-model="dialogVisible" title="区域搜索" width="600px" append-to-body
+      :close-on-click-modal="false">
+      <div class="search-container">
+        <div class="search-item" v-if="currentType !== 'provinces'">
+          <label>省：</label>
+          <el-select v-model="selectedProvince" placeholder="请选择省" :disabled="isProvinceDisabled()"
+            @change="fetchCities" style="width: 100%">
+            <el-option v-for="item in provinceList" :key="item" :label="item" :value="item" />
+          </el-select>
+        </div>
+        <div class="search-item" v-if="currentType !== 'provinces' && currentType !== 'cities'">
+          <label>市：</label>
+          <el-select v-model="selectedCity" placeholder="请选择市" :disabled="isCityDisabled()"
+            @change="fetchCounties" style="width: 100%">
+            <el-option v-for="item in cityList" :key="item" :label="item" :value="item" />
+          </el-select>
+        </div>
+        <div class="search-item"
+          v-if="currentType !== 'provinces' && currentType !== 'cities' && currentType !== 'counties'">
+          <label>县：</label>
+          <el-select v-model="selectedCounty" placeholder="请选择县" :disabled="isCountyDisabled()"
+            @change="fetchTowns" style="width: 100%">
+            <el-option v-for="item in countyList" :key="item" :label="item" :value="item" />
+          </el-select>
+        </div>
+      </div>
+      <div class="data-display-container">
+        <div class="data-title">数据列表：</div>
+        <div class="data-list">
+          <div v-for="(item, index) in displayDataList" :key="index" class="data-item">
+            {{ item }}
+          </div>
+          <div v-if="displayDataList.length === 0" class="empty-data">
+            暂无数据
+          </div>
+        </div>
+      </div>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="dialogVisible = false">关闭</el-button>
+        </span>
+      </template>
+    </el-dialog>
+  </div>
 </template>
 
-<style scoped>
-.data-statistics-container {
-  padding: 20px;
+<style scoped lang="scss">
+.kpi-section {
+  margin-bottom: 12px;
+}
+
+// ========== 指标卡网格 ==========
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.kpi-card {
   display: flex;
-  flex-direction: column;
-  gap: 20px;
+  align-items: center;
+  gap: 14px;
+  background: #ffffff;
+  border: 1px solid #edf0f5;
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: 0 1px 2px rgba(31, 41, 55, 0.04), 0 6px 20px rgba(31, 41, 55, 0.05);
+  transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+
+  &--link {
+    cursor: pointer;
+
+    &:hover {
+      transform: translateY(-2px);
+      border-color: #bfdbfe;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.12);
+
+      .kpi-icon {
+        background: #2563eb;
+        color: #fff;
+      }
+    }
+  }
 }
 
-.stat-item {
-  font-size: 15px;
-  line-height: 1.8;
-  color: #374151;
+.kpi-icon {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: #2563eb;
+  background: #eef4ff;
+  transition: background 0.25s ease, color 0.25s ease;
+
+  &--brand {
+    background: linear-gradient(135deg, #4f94f7 0%, #2563eb 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+  }
 }
 
-.stat-label {
+.kpi-info {
+  min-width: 0;
+}
+
+.kpi-value {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #1f2937;
+}
+
+.kpi-unit {
+  font-size: 13px;
+  font-weight: 400;
   color: #6b7280;
 }
 
-.stat-number {
-  font-weight: 700;
-  color: #2563eb;
-  font-size: 18px;
-  margin: 0 4px;
+.kpi-label {
+  margin-top: 2px;
+  font-size: 13px;
+  color: #6b7280;
 }
 
-.stat-number.link {
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+// ========== 年份跨度条 ==========
+.kpi-year {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 16px;
+  background: #eef2ff;
+  border-radius: 10px;
+  font-size: 13px;
+  color: #4b5563;
+
+  .el-icon {
+    color: #2563eb;
+    font-size: 16px;
+  }
+
+  strong {
+    color: #2563eb;
+    font-weight: 600;
+  }
 }
 
-.stat-number.link:hover {
-  color: #3b82f6;
+// 数字等宽，避免跳动
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
+// ========== 弹窗内区域列表 ==========
 .search-container {
   display: flex;
   flex-direction: column;
@@ -275,56 +403,51 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 10px;
-}
 
-.search-item label {
-  width: 60px;
-  text-align: right;
-  color: #666;
+  label {
+    width: 50px;
+    flex-shrink: 0;
+    text-align: right;
+    color: #4b5563;
+    font-size: 14px;
+  }
 }
 
 .data-display-container {
   margin-top: 20px;
   border-top: 1px solid #f0f2f6;
-  padding-top: 20px;
+  padding-top: 18px;
 }
 
 .data-title {
   font-weight: 600;
-  margin-bottom: 10px;
-  color: #374151;
+  font-size: 14px;
+  margin-bottom: 12px;
+  color: #1f2937;
 }
 
 .data-list {
-  max-height: 320px;
-  overflow-y: auto;
-  border: 1px solid #edf0f5;
-  border-radius: 10px;
-  padding: 10px;
-  background: #fafbfc;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+  max-height: 240px;
+  overflow-y: auto;
 }
 
 .data-item {
-  padding: 8px 12px;
+  padding: 6px 12px;
   background: #f3f6fb;
-  border-radius: 6px;
-  color: #475569;
-  text-align: center;
-  transition: background-color 0.2s, color 0.2s;
-}
-
-.data-item:hover {
-  background: #e8f0ff;
-  color: #2563eb;
+  border: 1px solid #edf0f5;
+  border-radius: 20px;
+  font-size: 13px;
+  color: #4b5563;
 }
 
 .empty-data {
-  grid-column: 1 / -1;
+  width: 100%;
   text-align: center;
-  color: #909399;
-  padding: 20px;
+  color: #9aa3b2;
+  padding: 28px 0;
+  font-size: 13.5px;
 }
 </style>

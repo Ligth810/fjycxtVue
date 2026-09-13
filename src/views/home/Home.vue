@@ -173,7 +173,7 @@ const fetchPopularAreaData = async () => {
 const initPopularAreaChart = () => {
   const chartDom = document.getElementById('popular-area-chart')
   // 确保容器有足够高度
-  chartDom.style.height = '280px'
+  chartDom.style.height = '300px'
   const myChart = echarts.init(chartDom)
   // 确保数据不为空
   if (popularAreaData.value.length === 0) {
@@ -479,6 +479,8 @@ onUnmounted(() => {
 
 <template>
   <div class="home-container">
+    <!-- 数据总览 KPI -->
+    <HomeDataStatistics />
     <div class="top-half">
       <div class="section top20-chart">
         <div class="section-title">房价最高地区top10</div>
@@ -533,10 +535,6 @@ onUnmounted(() => {
         <div class="stat-content">本系统共完成预测：<span class="stat-number">{{ predictCount }}</span>次</div>
         <div id="popular-area-chart"></div>
       </div>
-      <div class="section data-stat">
-        <div class="section-title">房价数据统计</div>
-        <HomeDataStatistics />
-      </div>
       <div class="section article-list-section">
         <div class="section-title">文章</div>
         <div class="article-list-container">
@@ -574,20 +572,30 @@ onUnmounted(() => {
 
 <style scoped>
 .home-container {
-  height: 100vh;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
+.home-header {
+  margin-bottom: 10px;
+}
+
+.home-subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: #9aa3b2;
+}
+
 .top-half {
-  height: 500px;
+  height: 460px;
   display: flex;
   gap: 10px;
   margin-bottom: 10px;
 }
 
 .bottom-half {
-  height: 300px;
+  height: 340px;
   display: flex;
   gap: 10px;
 }
@@ -706,21 +714,17 @@ onUnmounted(() => {
 
 #popular-area-chart {
   flex: 1;
-  height: 260px;
-  min-height: 260px;
+  height: 300px;
+  min-height: 300px;
   top: -20px;
 }
 
 .article-list-section {
-  height: 280px;
-}
-
-.data-stat {
-  height: 280px;
+  height: 340px;
 }
 
 .predict-stat {
-  height: 280px;
+  height: 340px;
   display: flex;
   flex-direction: column;
   padding: 10px;
