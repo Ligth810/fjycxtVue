@@ -174,3 +174,11 @@ export const getAllTowns = (province, city, county) => {
     params: { province, city, county }
   })
 }
+
+// 获取区域树（省/市/县/镇四级树，接口直接返回数组）
+export const getRegionTree = () => {
+  return instance({
+    url: '/baseRegion/tree',
+    method: 'get'
+  })
+}

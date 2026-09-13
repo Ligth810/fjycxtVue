@@ -1,7 +1,7 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, watch, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { getRegionPageList, exportRegionList, addRegion, getRegionById, updateRegionById, deleteRegionById, deleteRegionByIds, getDropdownData } from '@/api/user/baseRegion'
+import { getRegionPageList, exportRegionList, addRegion, getRegionById, updateRegionById, deleteRegionById, deleteRegionByIds, getDropdownData, getRegionTree } from '@/api/user/baseRegion'
 
 const dataList = ref([])
 const selectedIds = ref([])
@@ -17,6 +17,38 @@ const pageSize = ref(10)
 const addDialogVisible = ref(false)
 const editDialogVisible = ref(false)
 const exportLoading = ref(false)
+
+// 区域树弹窗
+const treeDialogVisible = ref(false)
+const treeLoading = ref(false)
+const treeData = ref([])
+const treeFilterText = ref('')
+const treeRef = ref()
+
+// 打开区域树弹窗并实时加载
+const handleViewTree = async () => {
+  treeDialogVisible.value = true
+  treeFilterText.value = ''
+  treeLoading.value = true
+  try {
+    const res = await getRegionTree()
+    treeData.value = res.data.data
+  } catch (error) {
+    treeData.value = []
+  } finally {
+    treeLoading.value = false
+  }
+}
+
+// 树节点过滤：节点名称命中即保留，命中节点的上级路径由el-tree自动展开保留
+const filterNode = (value, data) => {
+  if (!value) return true
+  return (data.name || '').includes(value)
+}
+
+watch(treeFilterText, (val) => {
+  treeRef.value && treeRef.value.filter(val)
+})
 
 const searchForm = ref({
   province: '',
@@ -366,6 +398,7 @@ onMounted(() => {
             <el-button type="warning" :loading="exportLoading" @click="handleExport">导出</el-button>
             <el-button type="success" @click="handleAdd">新增</el-button>
             <el-button type="danger" :disabled="selectedIds.length === 0" @click="handleBatchDelete">批量删除</el-button>
+            <el-button type="info" @click="handleViewTree">查看区域树</el-button>
           </el-form-item>
         </el-col>
       </el-row>
@@ -477,11 +510,33 @@ onMounted(() => {
       <el-button type="primary" @click="handleEditSubmit">确定</el-button>
     </template>
   </el-dialog>
+
+  <el-dialog v-model="treeDialogVisible" title="区域树（省 / 市 / 县 / 区域）" width="600px"
+    :close-on-click-modal="false">
+    <el-input v-model="treeFilterText" placeholder="输入关键字筛选区域" clearable style="margin-bottom: 12px" />
+    <div v-loading="treeLoading" class="region-tree-wrapper">
+      <el-tree v-if="treeData.length > 0" ref="treeRef" :data="treeData"
+        :props="{ label: 'name', children: 'children' }" :filter-node-method="filterNode"
+        highlight-current :expand-on-click-node="true" />
+      <el-empty v-else-if="!treeLoading" description="暂无区域数据" :image-size="80" />
+    </div>
+    <template #footer>
+      <el-button @click="treeDialogVisible = false">关闭</el-button>
+    </template>
+  </el-dialog>
 </template>
 
 <style scoped>
 .card-header {
   font-size: 18px;
   font-weight: bold;
+}
+
+.region-tree-wrapper {
+  max-height: 480px;
+  overflow-y: auto;
+  border: 1px solid var(--el-border-color-light);
+  border-radius: 4px;
+  padding: 8px;
 }
 </style>
