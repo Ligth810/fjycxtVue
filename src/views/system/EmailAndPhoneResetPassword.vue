@@ -380,7 +380,7 @@ watch(slideVerifyVisible, (newVal) => {
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: url('@/assets/R-C.jpg') no-repeat center center fixed;
+  background: url('@/assets/2198771.jpg') no-repeat center center fixed;
   background-size: cover;
 }
 
