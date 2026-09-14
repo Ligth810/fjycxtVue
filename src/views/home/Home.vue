@@ -1,8 +1,8 @@
 <script setup>
 import { ref, onMounted, onUnmounted, nextTick } from 'vue'
+import { Loading } from '@element-plus/icons-vue'
 import { getMostHeightFjArea, getAllYears, getAllMonths, getPredictCount, getMostPopularArea } from '@/api/home/home.js'
-import { getArticleTotalPageList, getArticleById } from '@/api/user/article.js'
-import { getJgqjzb } from '@/api/admin/fj.js'
+import { getJgqjzb, getFjPageList, getIpLocation } from '@/api/admin/fj.js'
 import { getDropdownData } from '@/api/user/baseRegion.js'
 import * as echarts from 'echarts'
 import HomeDataStatistics from './HomeDataStatistics.vue'
@@ -21,16 +21,12 @@ const jgProvinceOptions = ref([])
 const jgCityOptions = ref([])
 const jgSelectedYear = ref(2025)
 const jgSelectedMonth = ref(12)
-const articleList = ref([])
-const detailDialogVisible = ref(false)
-
-const articleDetail = ref({
-  title: '',
-  content: '',
-  coverImg: '',
-  name: '',
-  uploadTime: ''
-})
+// 当前定位地区房价走势
+const localTrendTitle = ref('当前地区房价走势')
+const localTrendData = ref([])
+// loading 定位加载中 | success 有数据 | empty 无数据 | error 定位/查询失败
+const localTrendStatus = ref('loading')
+const localTrendMessage = ref('')
 
 // 获取房价最高地区数据
 const fetchData = async () => {
@@ -257,6 +253,7 @@ const initPopularAreaChart = () => {
 let chartCleanup = null
 let popularAreaChartCleanup = null
 let jgqjzbChartCleanup = null
+let localTrendChartCleanup = null
 
 // 获取房价预测占比数据
 const fetchJgqjzbData = async () => {
@@ -402,14 +399,6 @@ const handleMonthChange = () => {
   }
 }
 
-const fetchArticleList = async () => {
-  const res = await getArticleTotalPageList({
-    pageNum: 1,
-    pageSize: 10
-  })
-  articleList.value = res.data.data.records
-}
-
 const fetchPredictCount = async () => {
   const res = await getPredictCount()
   let count = 0
@@ -421,35 +410,165 @@ const fetchPredictCount = async () => {
   }
 }
 
-const formatDate = (dateStr) => {
-  if (!dateStr) return '-'
-  const date = new Date(dateStr)
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  const hour = String(date.getHours()).padStart(2, '0')
-  const minute = String(date.getMinutes()).padStart(2, '0')
-  const second = String(date.getSeconds()).padStart(2, '0')
-  return `${year}-${month}-${day} ${hour}:${minute}:${second}`
+// ========== 当前定位地区房价走势 ==========
+
+// 定位返回的省份名称归一化（如：广西壮族自治区 -> 广西）
+const normalizeProvince = (name) => {
+  if (!name) return ''
+  if (name.includes('广西')) return '广西'
+  if (name.includes('广东')) return '广东'
+  // 其余省份去掉 省/自治区/特别行政区 后缀
+  return name.replace(/(壮族|回族|维吾尔|蒙古族)?自治区|省|特别行政区/g, '').trim()
 }
 
-const getAuthorName = (name) => {
-  return name || '未知'
+// 城市去掉“市”后缀（如：南宁市 -> 南宁）
+const normalizeCity = (name) => {
+  if (!name) return ''
+  return name.endsWith('市') ? name.slice(0, -1) : name.trim()
 }
 
-const handleViewArticleDetail = async (id) => {
-  const res = await getArticleById(id)
-  let data = null
-  data = res.data.data
-  if (data) {
-    articleDetail.value = {
-      title: data.title,
-      content: data.content,
-      coverImg: data.coverImg,
-      name: data.name,
-      uploadTime: data.uploadTime
+// 区县去掉“区/县”后缀（如：青秀区 -> 青秀）
+const normalizeCounty = (name) => {
+  if (!name) return ''
+  const trimmed = name.trim()
+  if (trimmed.endsWith('区') || trimmed.endsWith('县')) {
+    return trimmed.slice(0, -1)
+  }
+  return trimmed
+}
+
+// 定位后直接查询并绘制当前地区房价走势
+const fetchLocalTrend = async () => {
+  localTrendStatus.value = 'loading'
+  localTrendMessage.value = ''
+  try {
+    const locationRes = await getIpLocation()
+    if (locationRes.data.code !== 0 || !locationRes.data.data) {
+      localTrendStatus.value = 'error'
+      localTrendMessage.value = locationRes.data.msg || '定位失败，暂无房价走势数据'
+      return
     }
-    detailDialogVisible.value = true
+
+    const loc = locationRes.data.data
+    const province = normalizeProvince(loc.province)
+    const city = normalizeCity(loc.city)
+    // 县：兼容 county / district 两种字段
+    const county = normalizeCounty(loc.county || loc.district || '')
+    // 区域（如：东葛路），保留原始名称不裁剪后缀
+    const town = (loc.town || '').trim()
+
+    if (!city) {
+      localTrendStatus.value = 'error'
+      localTrendMessage.value = '未定位到城市，暂无房价走势数据'
+      return
+    }
+
+    // 板块标题：省不展示，县/区域为空则不拼接
+    localTrendTitle.value = [city, county, town].filter(Boolean).join('-') + '房价走势'
+
+    // 查询参数：县/区域为空时按后端约定传“全部”（与历史数据模块一致）
+    const reqData = {
+      pageNum: 1,
+      pageSize: 1000,
+      province: province || '全部',
+      city: city || '全部',
+      county: county || '全部',
+      town: town || '全部'
+    }
+
+    const fjRes = await getFjPageList(reqData)
+    const records = fjRes.data?.data?.records || []
+    if (records.length === 0) {
+      localTrendData.value = []
+      localTrendStatus.value = 'empty'
+      localTrendMessage.value = '该地区暂无房价数据'
+      return
+    }
+
+    localTrendData.value = records.sort((a, b) => {
+      if (a.year !== b.year) return a.year - b.year
+      return a.month - b.month
+    })
+    localTrendStatus.value = 'success'
+    await nextTick()
+    initLocalTrendChart()
+  } catch (error) {
+    localTrendStatus.value = 'error'
+    localTrendMessage.value = '定位或房价数据加载失败'
+  }
+}
+
+// 绘制当前地区房价走势折线图
+const initLocalTrendChart = () => {
+  const chartDom = document.getElementById('local-trend-chart')
+  if (!chartDom) return
+  if (localTrendChartCleanup) {
+    localTrendChartCleanup()
+  }
+  const myChart = echarts.init(chartDom)
+  const dates = localTrendData.value.map(item =>
+    `${item.year}-${String(item.month).padStart(2, '0')}`
+  )
+  const prices = localTrendData.value.map(item => item.price)
+  const option = {
+    tooltip: {
+      trigger: 'axis'
+    },
+    grid: {
+      left: '3%',
+      right: '4%',
+      bottom: '3%',
+      top: 24,
+      containLabel: true
+    },
+    xAxis: {
+      type: 'category',
+      boundaryGap: false,
+      data: dates,
+      axisLabel: {
+        rotate: 45,
+        fontSize: 11
+      }
+    },
+    yAxis: {
+      type: 'value',
+      name: '元/㎡',
+      nameTextStyle: {
+        fontSize: 11
+      }
+    },
+    series: [
+      {
+        name: '房价',
+        type: 'line',
+        smooth: true,
+        symbol: 'circle',
+        symbolSize: 5,
+        data: prices,
+        lineStyle: {
+          color: '#2563eb',
+          width: 2
+        },
+        itemStyle: {
+          color: '#2563eb'
+        },
+        areaStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: 'rgba(37, 99, 235, 0.25)' },
+            { offset: 1, color: 'rgba(37, 99, 235, 0.02)' }
+          ])
+        }
+      }
+    ]
+  }
+  myChart.setOption(option)
+  const resizeObserver = new ResizeObserver(() => {
+    myChart.resize()
+  })
+  resizeObserver.observe(chartDom)
+  localTrendChartCleanup = () => {
+    resizeObserver.disconnect()
+    myChart.dispose()
   }
 }
 
@@ -457,7 +576,7 @@ onMounted(() => {
   fetchYears()
   fetchMonths()
   fetchData()
-  fetchArticleList()
+  fetchLocalTrend()
   fetchPredictCount()
   fetchPopularAreaData()
   loadJgProvinces()
@@ -473,6 +592,9 @@ onUnmounted(() => {
   }
   if (jgqjzbChartCleanup) {
     jgqjzbChartCleanup()
+  }
+  if (localTrendChartCleanup) {
+    localTrendChartCleanup()
   }
 })
 </script>
@@ -535,13 +657,16 @@ onUnmounted(() => {
         <div class="stat-content">本系统共完成预测：<span class="stat-number">{{ predictCount }}</span>次</div>
         <div id="popular-area-chart"></div>
       </div>
-      <div class="section article-list-section">
-        <div class="section-title">文章</div>
-        <div class="article-list-container">
-          <div v-for="item in articleList" :key="item.id" class="article-item">
-            <div class="article-title">
-              <a href="javascript:void(0)" @click="handleViewArticleDetail(item.id)">{{ item.title }}</a>
-            </div>
+      <div class="section local-trend-section">
+        <div class="section-title">{{ localTrendTitle }}</div>
+        <div class="local-trend-body">
+          <div v-show="localTrendStatus === 'success'" id="local-trend-chart"></div>
+          <div v-if="localTrendStatus === 'loading'" class="local-trend-tip">
+            <el-icon class="is-loading"><Loading /></el-icon>
+            <span>正在定位并加载房价走势…</span>
+          </div>
+          <div v-else-if="localTrendStatus !== 'success'" class="local-trend-tip">
+            <span>{{ localTrendMessage }}</span>
           </div>
         </div>
       </div>
@@ -552,22 +677,6 @@ onUnmounted(() => {
       <div class="copyright">房价预测系统 ©2026 Created by HJL</div>
     </el-footer>
   </div>
-
-  <el-dialog v-model="detailDialogVisible" title="文章详情" width="700px">
-    <div class="article-detail">
-      <div v-if="articleDetail.coverImg" class="article-cover">
-        <img :src="articleDetail.coverImg" alt="封面" />
-      </div>
-      <h2 class="detail-title">{{ articleDetail.title }}</h2>
-      <div class="detail-meta">
-        <span class="detail-author">作者: {{ getAuthorName(articleDetail.name) }}</span>
-        <span class="detail-time">{{ formatDate(articleDetail.uploadTime) }}</span>
-      </div>
-      <div class="detail-content">
-        <pre>{{ articleDetail.content }}</pre>
-      </div>
-    </div>
-  </el-dialog>
 </template>
 
 <style scoped>
@@ -719,8 +828,31 @@ onUnmounted(() => {
   top: -20px;
 }
 
-.article-list-section {
+.local-trend-section {
   height: 340px;
+}
+
+.local-trend-body {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+}
+
+#local-trend-chart {
+  width: 100%;
+  height: 100%;
+}
+
+.local-trend-tip {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #909399;
+  font-size: 14px;
 }
 
 .predict-stat {
@@ -728,46 +860,6 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   padding: 10px;
-}
-
-
-
-.article-list-container {
-  flex: 1;
-  overflow-y: auto;
-  padding: 0 10px 10px;
-}
-
-.article-item {
-  padding: 11px 10px;
-  border-bottom: 1px solid #f0f2f6;
-  border-radius: 8px;
-  transition: background-color 0.2s;
-}
-
-.article-item:hover {
-  background: #f8fafc;
-}
-
-.article-item:last-child {
-  border-bottom: none;
-}
-
-.article-title {
-  font-size: 14px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.article-title a {
-  color: #3b82f6;
-  text-decoration: none;
-  transition: color 0.2s;
-}
-
-.article-title a:hover {
-  color: #2563eb;
 }
 
 .bottom {
@@ -849,62 +941,5 @@ onUnmounted(() => {
 #jgqjzb-chart {
   flex: 1;
   min-height: 0;
-}
-</style>
-
-<style>
-.article-detail {
-  padding: 10px 0;
-}
-
-.article-cover {
-  margin-bottom: 20px;
-  text-align: center;
-}
-
-.article-cover img {
-  max-width: 100%;
-  max-height: 300px;
-  border-radius: 8px;
-}
-
-.detail-title {
-  font-size: 22px;
-  font-weight: bold;
-  color: #303133;
-  margin-bottom: 15px;
-  line-height: 1.4;
-}
-
-.detail-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: 15px;
-  border-bottom: 1px solid #ebeef5;
-  margin-bottom: 20px;
-}
-
-.detail-author {
-  font-size: 14px;
-  color: #606266;
-}
-
-.detail-time {
-  font-size: 14px;
-  color: #909399;
-}
-
-.detail-content {
-  font-size: 15px;
-  line-height: 1.8;
-  color: #303133;
-}
-
-.detail-content pre {
-  white-space: pre-wrap;
-  word-wrap: break-word;
-  margin: 0;
-  font-family: inherit;
 }
 </style>
