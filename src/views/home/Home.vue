@@ -169,7 +169,7 @@ const fetchPopularAreaData = async () => {
 const initPopularAreaChart = () => {
   const chartDom = document.getElementById('popular-area-chart')
   // 确保容器有足够高度
-  chartDom.style.height = '300px'
+  chartDom.style.height = '340px'
   const myChart = echarts.init(chartDom)
   // 确保数据不为空
   if (popularAreaData.value.length === 0) {
@@ -518,7 +518,7 @@ const initLocalTrendChart = () => {
       left: '3%',
       right: '4%',
       bottom: '3%',
-      top: 24,
+      top: 40,
       containLabel: true
     },
     xAxis: {
@@ -704,7 +704,7 @@ onUnmounted(() => {
 }
 
 .bottom-half {
-  height: 340px;
+  height: 400px;
   display: flex;
   gap: 10px;
 }
@@ -823,13 +823,12 @@ onUnmounted(() => {
 
 #popular-area-chart {
   flex: 1;
-  height: 300px;
-  min-height: 300px;
-  top: -20px;
+  height: 340px;
+  min-height: 340px;
 }
 
 .local-trend-section {
-  height: 340px;
+  height: 400px;
 }
 
 .local-trend-body {
@@ -856,7 +855,7 @@ onUnmounted(() => {
 }
 
 .predict-stat {
-  height: 340px;
+  height: 400px;
   display: flex;
   flex-direction: column;
   padding: 10px;
