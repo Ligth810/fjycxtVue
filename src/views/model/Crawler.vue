@@ -243,12 +243,7 @@ const handleSaveToDatabase = async () => {
           </el-col>
         </el-row>
         <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="URL" prop="url">
-              <el-input v-model="crawlerFormData.url" placeholder="请选择地区后自动获取URL" disabled clearable />
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
+                    <el-col :span="6">
             <el-form-item label="开始年月" prop="start_year">
               <el-date-picker v-model="crawlerFormData.start_year" type="month" placeholder="选择开始年月" format="YYYY-MM"
                 value-format="YYYY-MM" clearable />
@@ -258,6 +253,11 @@ const handleSaveToDatabase = async () => {
             <el-form-item label="结束年月" prop="end_year">
               <el-date-picker v-model="crawlerFormData.end_year" type="month" placeholder="选择结束年月" format="YYYY-MM"
                 value-format="YYYY-MM" clearable />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="URL" prop="url">
+              <el-input v-model="crawlerFormData.url" placeholder="请选择地区后自动获取URL" disabled clearable />
             </el-form-item>
           </el-col>
         </el-row>
