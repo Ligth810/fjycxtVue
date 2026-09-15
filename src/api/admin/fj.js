@@ -117,3 +117,8 @@ export const recoverFjByIds = (ids) => {
 export const getIpLocation = () => {
   return instance.get('/fj/ipdw')
 }
+
+// 获取最新年月
+export const getLastYearMonth = () => {
+  return instance.get('/fj/getLastYearMonth')
+}

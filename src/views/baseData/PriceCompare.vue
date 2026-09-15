@@ -1,8 +1,8 @@
 <script setup>
-import { ref, onMounted, nextTick, watch } from 'vue'
+import { ref, onMounted, nextTick } from 'vue'
 import { Histogram } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
-import { getFjdb, getFjPageList } from '@/api/admin/fj.js'
+import { getFjdb, getFjPageList, getLastYearMonth } from '@/api/admin/fj.js'
 import { getAllYears, getAllMonths } from '@/api/home/home.js'
 import * as echarts from 'echarts'
 import { getDropdownData } from '@/api/user/baseRegion.js'
@@ -14,13 +14,17 @@ let lineChartInstance = null
 const years = ref([])
 const months = ref([])
 
+// 默认年月由后端 /fj/getLastYearMonth 接口返回的最新年月填充
+const defaultYear = ref('')
+const defaultMonth = ref('')
+
 const area1 = ref({
   province: '',
   city: '',
   county: '',
   town: '',
-  year: 2025,
-  month: 12
+  year: '',
+  month: ''
 })
 
 const area2 = ref({
@@ -28,8 +32,8 @@ const area2 = ref({
   city: '',
   county: '',
   town: '',
-  year: 2025,
-  month: 12
+  year: '',
+  month: ''
 })
 
 const provinceOptions = ref([])
@@ -555,16 +559,16 @@ const handleReset = () => {
     city: '',
     county: '',
     town: '',
-    year: 2025,
-    month: 12
+    year: defaultYear.value,
+    month: defaultMonth.value
   }
   area2.value = {
     province: '',
     city: '',
     county: '',
     town: '',
-    year: 2025,
-    month: 12
+    year: defaultYear.value,
+    month: defaultMonth.value
   }
   cityOptions1.value = []
   cityOptions2.value = []
@@ -584,14 +588,32 @@ const handleReset = () => {
   }
 }
 
-onMounted(() => {
+onMounted(async () => {
   loadProvinces()
-  loadYears()
-  loadMonths()
   nextTick(() => {
     initChart()
     initLineChart()
   })
+  // 先加载年月下拉选项，再获取后端最新年月作为两组地区的默认值
+  await Promise.all([loadYears(), loadMonths()])
+  try {
+    const res = await getLastYearMonth()
+    const latest = res.data.data
+    if (latest && latest.year && latest.month) {
+      defaultYear.value = latest.year
+      defaultMonth.value = latest.month
+    } else {
+      defaultYear.value = years.value.length ? Math.max(...years.value) : ''
+      defaultMonth.value = months.value.length ? Math.max(...months.value) : ''
+    }
+  } catch (error) {
+    defaultYear.value = years.value.length ? Math.max(...years.value) : ''
+    defaultMonth.value = months.value.length ? Math.max(...months.value) : ''
+  }
+  area1.value.year = defaultYear.value
+  area1.value.month = defaultMonth.value
+  area2.value.year = defaultYear.value
+  area2.value.month = defaultMonth.value
 })
 </script>
 

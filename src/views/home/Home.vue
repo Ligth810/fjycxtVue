@@ -2,7 +2,7 @@
 import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 import { Loading } from '@element-plus/icons-vue'
 import { getMostHeightFjArea, getAllYears, getAllMonths, getPredictCount, getMostPopularArea } from '@/api/home/home.js'
-import { getJgqjzb, getFjPageList, getIpLocation } from '@/api/admin/fj.js'
+import { getJgqjzb, getFjPageList, getIpLocation, getLastYearMonth } from '@/api/admin/fj.js'
 import { getDropdownData } from '@/api/user/baseRegion.js'
 import * as echarts from 'echarts'
 import HomeDataStatistics from './HomeDataStatistics.vue'
@@ -10,8 +10,9 @@ import HomeDataStatistics from './HomeDataStatistics.vue'
 const chartData = ref([])
 const years = ref([])
 const months = ref([])
-const selectedYear = ref(2025)
-const selectedMonth = ref(12)
+// 默认年月由后端 /fj/getLastYearMonth 接口返回的最新年月填充
+const selectedYear = ref('')
+const selectedMonth = ref('')
 const predictCount = ref(0)
 const popularAreaData = ref([])
 const jgqjzbData = ref([])
@@ -19,8 +20,8 @@ const jgProvince = ref('')
 const jgCity = ref('')
 const jgProvinceOptions = ref([])
 const jgCityOptions = ref([])
-const jgSelectedYear = ref(2025)
-const jgSelectedMonth = ref(12)
+const jgSelectedYear = ref('')
+const jgSelectedMonth = ref('')
 // 当前定位地区房价走势
 const localTrendTitle = ref('当前地区房价走势')
 const localTrendData = ref([])
@@ -570,14 +571,40 @@ const initLocalTrendChart = () => {
   }
 }
 
-onMounted(() => {
-  fetchYears()
-  fetchMonths()
-  fetchData()
+// 初始化两个图表的默认年月：优先取后端最新年月，接口异常时用下拉选项中的最大值兜底
+const initDefaultYearMonth = async () => {
+  let latest = null
+  try {
+    const res = await getLastYearMonth()
+    latest = res.data.data
+  } catch (error) {
+    latest = null
+  }
+  if (latest && latest.year && latest.month) {
+    selectedYear.value = latest.year
+    selectedMonth.value = latest.month
+    jgSelectedYear.value = latest.year
+    jgSelectedMonth.value = latest.month
+  } else {
+    const fallbackYear = years.value.length ? Math.max(...years.value) : ''
+    const fallbackMonth = months.value.length ? Math.max(...months.value) : ''
+    selectedYear.value = fallbackYear
+    selectedMonth.value = fallbackMonth
+    jgSelectedYear.value = fallbackYear
+    jgSelectedMonth.value = fallbackMonth
+  }
+}
+
+onMounted(async () => {
+  // 以下请求不依赖年月，并行先行
   fetchLocalTrend()
   fetchPredictCount()
   fetchPopularAreaData()
   loadJgProvinces()
+  // 先加载年月下拉选项，再获取后端最新年月作为两个图表的默认值，最后查询图表数据
+  await Promise.all([fetchYears(), fetchMonths()])
+  await initDefaultYearMonth()
+  fetchData()
   fetchJgqjzbData()
 })
 

@@ -2,14 +2,15 @@
 import { ref, onMounted, nextTick, onUnmounted } from 'vue'
 import { View } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
-import { getMostChangeRateArea, getLowChangeRateTown, getFjPageList } from '@/api/admin/fj.js'
+import { getMostChangeRateArea, getLowChangeRateTown, getFjPageList, getLastYearMonth } from '@/api/admin/fj.js'
 import { getAllYears, getAllMonths } from '@/api/home/home.js'
 import * as echarts from 'echarts'
 import { getDropdownData } from '@/api/user/baseRegion.js'
 
+// 默认年月由后端 /fj/getLastYearMonth 接口返回的最新年月填充
 const searchForm = ref({
-  year: 2025,
-  month: 12
+  year: '',
+  month: ''
 })
 
 const years = ref([])
@@ -497,14 +498,29 @@ const handleDrawChangeRateChart = async () => {
   })
 }
 
-onMounted(() => {
-  fetchYears()
-  fetchMonths()
-  handleSearch()
+onMounted(async () => {
+  // 不依赖年月的初始化并行先行
   loadProvinces()
   nextTick(() => {
     initChangeRateChart()
   })
+  // 先加载年月下拉选项，再获取后端最新年月作为默认值，最后查询涨跌幅数据
+  await Promise.all([fetchYears(), fetchMonths()])
+  try {
+    const res = await getLastYearMonth()
+    const latest = res.data.data
+    if (latest && latest.year && latest.month) {
+      searchForm.value.year = latest.year
+      searchForm.value.month = latest.month
+    } else {
+      searchForm.value.year = years.value.length ? Math.max(...years.value) : ''
+      searchForm.value.month = months.value.length ? Math.max(...months.value) : ''
+    }
+  } catch (error) {
+    searchForm.value.year = years.value.length ? Math.max(...years.value) : ''
+    searchForm.value.month = months.value.length ? Math.max(...months.value) : ''
+  }
+  handleSearch()
 })
 
 onUnmounted(() => {
