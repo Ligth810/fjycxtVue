@@ -165,17 +165,6 @@ const onSlideSuccess = async () => {
     // 关闭滑动验证码对话框
     slideVerifyVisible.value = false
   } catch (error) {
-    // 处理错误响应
-    let errorMessage = '发送验证码失败，请稍后重试'
-    // 情况1：拦截器返回的错误（包含msg字段）
-    if (error.msg) {
-      errorMessage = error.msg
-    }
-    // 情况2：axios响应错误
-    else if (error.response?.data?.msg) {
-      errorMessage = error.response.data.msg
-    }
-    ElMessage.error(errorMessage)
     // 发送失败时重置滑动验证码
     resetSlideVerify()
   } finally {
