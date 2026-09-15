@@ -232,9 +232,11 @@ const initMostChangeRateChart = () => {
         data: data.map(item => item.value),
         barWidth: '60%',
         itemStyle: {
+          // 红色系垂直渐变：柱顶橙红、柱底深红，涨幅越高视觉越强烈
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: '#ff7875' },
-            { offset: 1, color: '#f56c6c' }
+            { offset: 0, color: '#ff9a44' },
+            { offset: 0.55, color: '#ff6a3d' },
+            { offset: 1, color: '#e5323e' }
           ]),
           borderRadius: [4, 4, 0, 0]
         },
@@ -331,9 +333,11 @@ const initLowChangeRateChart = () => {
         data: data.map(item => item.value),
         barWidth: '60%',
         itemStyle: {
+          // 绿色系垂直渐变：轴向浅绿、末端深绿（跌幅为负值，柱子向下生长）
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: '#95de64' },
-            { offset: 1, color: '#67c23a' }
+            { offset: 0, color: '#1d8a3e' },
+            { offset: 0.55, color: '#52c41a' },
+            { offset: 1, color: '#a7f36b' }
           ]),
           borderRadius: [0, 0, 4, 4]
         },
