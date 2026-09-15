@@ -168,8 +168,6 @@ const fetchPopularAreaData = async () => {
 // 绘制热门区域柱状图
 const initPopularAreaChart = () => {
   const chartDom = document.getElementById('popular-area-chart')
-  // 确保容器有足够高度
-  chartDom.style.height = '340px'
   const myChart = echarts.init(chartDom)
   // 确保数据不为空
   if (popularAreaData.value.length === 0) {
@@ -823,12 +821,7 @@ onUnmounted(() => {
 
 #popular-area-chart {
   flex: 1;
-  height: 340px;
-  min-height: 340px;
-}
-
-.local-trend-section {
-  height: 400px;
+  min-height: 0;
 }
 
 .local-trend-body {
@@ -852,13 +845,6 @@ onUnmounted(() => {
   gap: 8px;
   color: #909399;
   font-size: 14px;
-}
-
-.predict-stat {
-  height: 400px;
-  display: flex;
-  flex-direction: column;
-  padding: 10px;
 }
 
 .bottom {
