@@ -1,6 +1,6 @@
 <script setup>
 import { ElMessage } from 'element-plus'
-import { User, Lock, Phone, Message, TrendCharts } from '@element-plus/icons-vue'
+import { User, Lock, Phone, Message, TrendCharts, Check } from '@element-plus/icons-vue'
 import { ref, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import router from "@/router"
 import { useTokenStore } from "@/stores/token"
@@ -253,15 +253,71 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="background-div">
-    <div class="login-container">
-      <div class="login-card">
-        <el-form class="login-form">
-          <div class="brand-logo">
+  <div class="login-page">
+    <!-- 背景遮罩与装饰 -->
+    <div class="bg-mask"></div>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <div class="login-shell">
+      <!-- 左侧品牌展示区 -->
+      <aside class="brand-panel">
+        <div class="brand-decorate brand-decorate-1"></div>
+        <div class="brand-decorate brand-decorate-2"></div>
+
+        <div class="brand-top">
+          <div class="brand-badge">
             <el-icon><TrendCharts /></el-icon>
           </div>
-          <h1 class="title">房价预测系统</h1>
-          <p class="subtitle">数据驱动的房价智能预测平台</p>
+          <span class="brand-name">房价预测系统</span>
+        </div>
+
+        <div class="brand-hero">
+          <h2>洞悉房价脉络<br />预见城市未来</h2>
+          <p>基于海量历史数据与智能算法，多维度分析房价走势，让每一次决策都有据可依</p>
+        </div>
+
+        <!-- 房价走势装饰图形 -->
+        <div class="trend-wrap">
+          <svg class="trend-svg" viewBox="0 0 300 120" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="trendArea" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path class="trend-area"
+              d="M0,96 L42,82 L88,90 L132,56 L176,64 L222,32 L262,20 L300,8 L300,120 L0,120 Z"
+              fill="url(#trendArea)" />
+            <path class="trend-line"
+              d="M0,96 L42,82 L88,90 L132,56 L176,64 L222,32 L262,20 L300,8"
+              fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"
+              stroke-linejoin="round" />
+            <circle class="trend-dot dot-1" cx="132" cy="56" r="4" fill="#fff" />
+            <circle class="trend-dot dot-2" cx="222" cy="32" r="4" fill="#fff" />
+            <circle class="trend-dot dot-3" cx="300" cy="8" r="4.5" fill="#fff" />
+          </svg>
+        </div>
+
+        <ul class="feature-list">
+          <li><span class="feature-icon"><el-icon><Check /></el-icon></span>智能算法 · 精准预测走势</li>
+          <li><span class="feature-icon"><el-icon><Check /></el-icon></span>海量数据 · 覆盖主要城市</li>
+          <li><span class="feature-icon"><el-icon><Check /></el-icon></span>可视图表 · 多维分析一目了然</li>
+        </ul>
+      </aside>
+
+      <!-- 右侧登录表单区 -->
+      <main class="form-panel">
+        <el-form class="login-form">
+          <!-- 小屏品牌标识（大屏由左侧展示） -->
+          <div class="brand-mobile">
+            <div class="brand-badge">
+              <el-icon><TrendCharts /></el-icon>
+            </div>
+          </div>
+
+          <h1 class="form-title">欢迎登录</h1>
+          <p class="form-subtitle">请选择登录方式进入系统</p>
 
           <!-- 登录方式切换 -->
           <div class="login-tabs">
@@ -300,7 +356,7 @@ onUnmounted(() => {
               <el-form-item>
                 <el-button type="primary" @click="handlePasswordLogin" :loading="loading" size="large"
                   class="login-button">
-                  登录
+                  登 录
                 </el-button>
               </el-form-item>
             </el-form>
@@ -328,24 +384,25 @@ onUnmounted(() => {
               <el-form-item>
                 <el-button type="primary" @click="handlePhoneLogin" :loading="loading" size="large"
                   class="login-button">
-                  登录
+                  登 录
                 </el-button>
               </el-form-item>
             </el-form>
           </div>
+
           <!-- 找回密码和注册链接 -->
-          <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
-            <div class="register-link">
-              <router-link to="/emailPhoneResetPassword" class="link">忘记密码</router-link>
-            </div>
-            <div class="register-link">
+          <div class="form-links">
+            <router-link to="/emailPhoneResetPassword" class="link">忘记密码？</router-link>
+            <div class="register-text">
               <span>还没有账号？</span>
               <router-link to="/register" class="link">立即注册</router-link>
             </div>
           </div>
         </el-form>
-      </div>
+      </main>
     </div>
+
+    <div class="page-footer">房价预测系统 ©2026 Created by HJL</div>
   </div>
 
   <!-- 滑动验证码对话框 -->
@@ -358,43 +415,78 @@ onUnmounted(() => {
 </template>
 
 <style scoped lang="scss">
-// 外层背景 div
-.background-div {
+// ========== 页面背景 ==========
+.login-page {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: url('@/assets/R-C.jpg') no-repeat center center fixed;
+  inset: 0;
+  background: url('@/assets/R-C.jpg') no-repeat center center;
   background-size: cover;
-}
-
-// 登录容器
-.login-container {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
   align-items: center;
-  width: 100%;
-  height: 100%;
+  justify-content: center;
+  overflow: hidden;
 }
 
-// 登录卡片
-.login-card {
-  width: 450px;
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border-radius: 20px;
-  box-shadow: 0 18px 50px rgba(30, 64, 175, 0.16), 0 4px 12px rgba(31, 41, 55, 0.06);
-  padding: 42px 40px 36px;
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  animation: cardEnter 0.45s ease both;
+// 蓝色渐变遮罩，统一背景色调
+.bg-mask {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, rgba(9, 25, 64, 0.72) 0%, rgba(23, 66, 150, 0.55) 55%, rgba(37, 99, 235, 0.42) 100%);
 }
 
-@keyframes cardEnter {
+// 漂浮光斑装饰
+.bg-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.bg-glow-1 {
+  width: 380px;
+  height: 380px;
+  background: #3b82f6;
+  top: -120px;
+  left: -80px;
+  animation: glowFloat 11s ease-in-out infinite;
+}
+
+.bg-glow-2 {
+  width: 320px;
+  height: 320px;
+  background: #60a5fa;
+  bottom: -120px;
+  right: -60px;
+  animation: glowFloat 13s ease-in-out infinite reverse;
+}
+
+@keyframes glowFloat {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(30px, 24px); }
+}
+
+// ========== 分栏主卡片 ==========
+.login-shell {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: 920px;
+  max-width: 94vw;
+  height: 580px;
+  max-height: 92vh;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 30px 80px rgba(7, 20, 52, 0.45), 0 6px 20px rgba(7, 20, 52, 0.18);
+  animation: shellEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes shellEnter {
   from {
     opacity: 0;
-    transform: translateY(18px) scale(0.98);
+    transform: translateY(22px) scale(0.985);
   }
   to {
     opacity: 1;
@@ -402,39 +494,186 @@ onUnmounted(() => {
   }
 }
 
-// 品牌Logo
-.brand-logo {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  margin: 0 auto 14px;
-  background: linear-gradient(135deg, #4f94f7 0%, #2563eb 100%);
+// ========== 左侧品牌区 ==========
+.brand-panel {
+  position: relative;
+  width: 46%;
+  flex-shrink: 0;
+  padding: 42px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   color: #fff;
+  overflow: hidden;
+  background: linear-gradient(155deg, #0d2a66 0%, #1746a8 48%, #2563eb 100%);
+}
+
+// 品牌区装饰圆环
+.brand-decorate {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+}
+
+.brand-decorate-1 {
+  width: 300px;
+  height: 300px;
+  top: -130px;
+  right: -110px;
+}
+
+.brand-decorate-2 {
+  width: 200px;
+  height: 200px;
+  bottom: -90px;
+  left: -70px;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.brand-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 30px;
-  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+  font-size: 24px;
+  backdrop-filter: blur(6px);
 }
 
-.subtitle {
-  text-align: center;
-  margin: -22px 0 24px;
-  color: #8a94a6;
-  font-size: 13px;
-  letter-spacing: 1px;
+.brand-name {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 2px;
 }
 
-// 表单区域
+.brand-hero {
+  position: relative;
+
+  h2 {
+    margin: 0 0 14px;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.45;
+    letter-spacing: 1px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.85;
+    color: rgba(255, 255, 255, 0.75);
+  }
+}
+
+// 走势线装饰
+.trend-wrap {
+  position: relative;
+  height: 96px;
+  margin: 6px 0;
+}
+
+.trend-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.trend-line {
+  stroke-dasharray: 460;
+  stroke-dashoffset: 460;
+  animation: drawLine 2.2s ease 0.35s forwards;
+  filter: drop-shadow(0 2px 6px rgba(255, 255, 255, 0.35));
+}
+
+@keyframes drawLine {
+  to { stroke-dashoffset: 0; }
+}
+
+.trend-dot {
+  opacity: 0;
+  animation: dotIn 0.4s ease forwards;
+}
+
+.dot-1 { animation-delay: 1.5s; }
+.dot-2 { animation-delay: 1.9s; }
+.dot-3 { animation-delay: 2.25s; }
+
+@keyframes dotIn {
+  from { opacity: 0; transform: scale(0); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.feature-list {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+    color: rgba(255, 255, 255, 0.88);
+    margin-bottom: 13px;
+    opacity: 0;
+    animation: featureIn 0.5s ease forwards;
+
+    &:nth-child(1) { animation-delay: 0.7s; }
+    &:nth-child(2) { animation-delay: 0.9s; }
+    &:nth-child(3) { animation-delay: 1.1s; margin-bottom: 0; }
+  }
+}
+
+@keyframes featureIn {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.feature-icon {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  .el-icon {
+    font-size: 12px;
+  }
+}
+
+// ========== 右侧表单区 ==========
+.form-panel {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 48px;
+  background: #fff;
+}
+
 .login-form {
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  max-width: 350px;
 
   .el-form-item {
     width: 100%;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
 
     :deep(.el-form-item__content) {
       width: 100%;
@@ -442,52 +681,108 @@ onUnmounted(() => {
   }
 }
 
-// 表单头部标题
-.title {
-  text-align: center;
-  margin-bottom: 30px;
-  color: #1f2937;
-  font-size: 28px;
+// 小屏品牌标识（大屏隐藏）
+.brand-mobile {
+  display: none;
+  justify-content: center;
+  margin-bottom: 18px;
+
+  .brand-badge {
+    background: linear-gradient(135deg, #4f94f7 0%, #2563eb 100%);
+    border: none;
+    width: 52px;
+    height: 52px;
+    border-radius: 15px;
+    font-size: 27px;
+    box-shadow: 0 8px 20px rgba(59, 130, 246, 0.38);
+  }
+}
+
+.form-title {
+  margin: 0 0 8px;
+  font-size: 25px;
   font-weight: 700;
+  color: #16233b;
   letter-spacing: 2px;
 }
 
-// 登录方式切换标签
+.form-subtitle {
+  margin: 0 0 24px;
+  font-size: 13px;
+  color: #93a0b5;
+}
+
+// ========== 分段式登录切换 ==========
 .login-tabs {
   display: flex;
   width: 100%;
-  margin-bottom: 30px;
-  border-bottom: 1px solid #dcdfe6;
+  padding: 4px;
+  margin-bottom: 24px;
+  background: #eef2f9;
+  border-radius: 11px;
 
   .tab-item {
     flex: 1;
     text-align: center;
-    padding: 12px 0;
-    font-size: 16px;
-    color: #606266;
+    padding: 9px 0;
+    font-size: 14px;
+    color: #76839a;
     cursor: pointer;
-    transition: all 0.3s;
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.25s ease;
 
     &.active {
+      background: #fff;
       color: #2563eb;
-      border-bottom-color: #3b82f6;
       font-weight: 600;
+      box-shadow: 0 2px 10px rgba(30, 64, 175, 0.14);
     }
 
     &:hover:not(.active) {
-      color: #3b82f6;
+      color: #2563eb;
     }
   }
 }
 
-// 表单容器
 .form-container {
   width: 100%;
 }
 
-// 验证码容器
+// ========== 输入框精修 ==========
+.login-form :deep(.el-input__wrapper) {
+  border-radius: 10px;
+  background: #f5f7fb;
+  box-shadow: none !important;
+  border: 1.5px solid transparent;
+  padding: 1px 13px;
+  transition: all 0.2s ease;
+}
+
+.login-form :deep(.el-input__wrapper:hover) {
+  background: #eef3fb;
+}
+
+.login-form :deep(.el-input__wrapper.is-focus) {
+  background: #fff;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12) !important;
+}
+
+.login-form :deep(.el-input__prefix-inner) {
+  color: #9aa6bd;
+  margin-right: 3px;
+}
+
+.login-form :deep(.el-input__inner) {
+  color: #2c3a52;
+}
+
+.login-form :deep(.el-input__inner::placeholder) {
+  color: #a4aec0;
+}
+
+// ========== 图形验证码 ==========
 .captcha-container {
   display: flex;
   width: 100%;
@@ -498,26 +793,28 @@ onUnmounted(() => {
   }
 
   .captcha-image {
-    width: 120px;
+    flex-shrink: 0;
+    width: 118px;
     height: 40px;
-    border: 1px solid #dcdfe6;
-    border-radius: 4px;
+    border: 1.5px solid #e4e9f2;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    background-color: #f5f7fa;
-    transition: all 0.3s;
+    background-color: #f5f7fb;
+    overflow: hidden;
+    transition: all 0.25s;
 
     &:hover {
       border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
     }
 
     img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      border-radius: 4px;
     }
 
     span {
@@ -527,7 +824,7 @@ onUnmounted(() => {
   }
 }
 
-// 手机验证码容器
+// ========== 短信验证码 ==========
 .code-container {
   display: flex;
   width: 100%;
@@ -538,28 +835,48 @@ onUnmounted(() => {
   }
 
   .code-button {
-    width: 120px;
-    white-space: nowrap;
+    flex-shrink: 0;
+    width: 118px;
+    height: 40px;
+    border-radius: 10px;
+    font-size: 13px;
+    color: #2563eb;
+    background: #fff;
+    border: 1.5px solid #bfd5fb;
+    transition: all 0.2s ease;
+
+    &:hover:not(:disabled) {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #fff;
+    }
+
+    &:disabled {
+      background: #f1f4f9;
+      border-color: #e4e9f2;
+      color: #a4aec0;
+      cursor: not-allowed;
+    }
   }
 }
 
-// 登录按钮
+// ========== 登录按钮 ==========
 .login-button {
   width: 100%;
-  height: 46px;
-  font-size: 16px;
+  height: 45px;
+  font-size: 15.5px;
   font-weight: 600;
-  letter-spacing: 4px;
+  letter-spacing: 6px;
   border-radius: 10px;
   border: none;
   background: linear-gradient(135deg, #4f94f7 0%, #2563eb 100%);
-  box-shadow: 0 8px 18px rgba(59, 130, 246, 0.35);
-  transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.32);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
 
   &:hover {
-    opacity: 0.92;
+    filter: brightness(1.05);
     transform: translateY(-1px);
-    box-shadow: 0 10px 22px rgba(59, 130, 246, 0.42);
+    box-shadow: 0 12px 26px rgba(37, 99, 235, 0.4);
   }
 
   &:active {
@@ -567,47 +884,85 @@ onUnmounted(() => {
   }
 }
 
-// 注册链接
-.register-link {
-  margin-top: 20px;
-  font-size: 14px;
-  color: #606266;
+// ========== 底部链接 ==========
+.form-links {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-top: 4px;
+  font-size: 13px;
+  color: #76839a;
 
   .link {
     color: #2563eb;
     text-decoration: none;
-    margin-left: 5px;
     font-weight: 500;
+    transition: color 0.2s;
 
     &:hover {
-      color: #3b82f6;
+      color: #4f94f7;
     }
+  }
+
+  .register-text span {
+    color: #93a0b5;
+    margin-right: 4px;
   }
 }
 
-// 响应式设计
-@media (max-width: 768px) {
-  .login-card {
-    width: 90%;
-    max-width: 400px;
-    margin: 20px;
-    padding: 30px 25px;
+// ========== 页脚 ==========
+.page-footer {
+  position: relative;
+  z-index: 2;
+  margin-top: 22px;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.72);
+  letter-spacing: 1px;
+}
+
+// ========== 响应式：小屏单栏 ==========
+@media (max-width: 800px) {
+  .login-shell {
+    width: min(440px, 92vw);
+    height: auto;
+    max-height: none;
   }
 
-  .title {
-    font-size: 28px;
-    margin-bottom: 25px;
+  .brand-panel {
+    display: none;
   }
 
-  .captcha-container,
-  .code-container {
-    flex-direction: column;
-    gap: 10px;
+  .form-panel {
+    padding: 36px 32px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
 
-    .captcha-image,
-    .code-button {
-      width: 100%;
-    }
+  .brand-mobile {
+    display: flex;
+  }
+
+  .form-title,
+  .form-subtitle {
+    text-align: center;
+  }
+
+  .page-footer {
+    color: rgba(255, 255, 255, 0.85);
+  }
+}
+
+@media (max-width: 480px) {
+  .form-panel {
+    padding: 30px 24px;
+  }
+
+  .captcha-container .captcha-image,
+  .code-container .code-button {
+    width: 104px;
   }
 }
 </style>
