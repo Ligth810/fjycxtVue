@@ -99,7 +99,7 @@ const handleShowUserInfo = async (username) => {
 const formatSex = (sex) => {
   if (sex === 0) return '女'
   if (sex === 1) return '男'
-  if (sex === 2) return '未知'
+  if (sex === 2) return '保密'
 }
 
 const handleAddComment = async () => {

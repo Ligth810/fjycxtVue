@@ -673,7 +673,7 @@ onUnmounted(() => {
     </div>
     <!-- 底部 -->
     <el-footer class="bottom">
-      <div class="contact-admin">联系管理员：15078314216</div>
+      <div class="contact-admin">联系管理员：3398000671</div>
       <div class="copyright">房价预测系统 ©2026 Created by HJL</div>
     </el-footer>
   </div>
