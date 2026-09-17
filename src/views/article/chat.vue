@@ -2,7 +2,6 @@
 import { ref, onMounted } from 'vue'
 import { ChatLineRound } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router'
-import { ElMessageBox } from 'element-plus'
 import { getArticleTotalPageList } from '@/api/user/article.js'
 import { getUserInfoByUsername } from '@/api/user/user.js'
 import { useUserInfoStore } from '@/stores/userinfo.js'

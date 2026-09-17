@@ -2,7 +2,6 @@ import { fileURLToPath, URL } from 'node:url'
 
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import vueDevTools from 'vite-plugin-vue-devtools'
 import basicSsl from '@vitejs/plugin-basic-ssl'
 
 // https://vite.dev/config/
@@ -10,7 +9,7 @@ export default defineConfig({
   plugins: [
     vue(),
     // vueDevTools(),
-    basicSsl(),
+    basicSsl(),// 开发服务器启用 HTTPS（自签名证书，浏览器首次访问需手动信任）
   ],
   resolve: {
     alias: {
