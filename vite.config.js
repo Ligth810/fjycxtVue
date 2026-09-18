@@ -15,6 +15,8 @@ export default defineConfig({
     },
   },
   server: {
+  host: '172.20.10.5', //localhost
+  port: 5173,        // 可选，默认就是 5173
     proxy: {
       '/api': {//获取路径中的/api请求
           target:'https://172.20.10.5:8083',
