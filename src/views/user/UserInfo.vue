@@ -584,12 +584,6 @@ onMounted(() => {
   width: 54.3%;
 }
 
-.code-input {
-  display: flex;
-  align-items: center;
-  width: 100%;
-}
-
 /* ========== 解绑弹窗美化 ========== */
 .unbind-dialog :deep(.el-dialog__header) {
   display: none;

@@ -711,16 +711,6 @@ onUnmounted(() => {
   flex-direction: column;
 }
 
-.home-header {
-  margin-bottom: 10px;
-}
-
-.home-subtitle {
-  margin: 0;
-  font-size: 14px;
-  color: #9aa3b2;
-}
-
 .top-half {
   height: 460px;
   display: flex;
@@ -791,13 +781,6 @@ onUnmounted(() => {
   color: #2563eb;
   font-size: 17px;
   margin: 0 2px;
-}
-
-.section-content {
-  padding: 0 10px;
-  font-size: 14px;
-  line-height: 1.6;
-  color: #666;
 }
 
 .top20-chart {

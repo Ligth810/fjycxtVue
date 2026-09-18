@@ -19,11 +19,9 @@ const currentType = ref('')
 const selectedProvince = ref('')
 const selectedCity = ref('')
 const selectedCounty = ref('')
-const selectedTown = ref('')
 const provinceList = ref([])
 const cityList = ref([])
 const countyList = ref([])
-const townList = ref([])
 const displayDataList = ref([])
 
 const fetchData = async () => {
@@ -59,10 +57,8 @@ const resetSearch = () => {
   selectedProvince.value = ''
   selectedCity.value = ''
   selectedCounty.value = ''
-  selectedTown.value = ''
   cityList.value = []
   countyList.value = []
-  townList.value = []
 }
 
 // 获取省份
@@ -78,7 +74,6 @@ const fetchCities = async () => {
     selectedCity.value = ''
     countyList.value = []
     selectedCounty.value = ''
-    townList.value = []
     fetchDisplayData()
     return
   }
@@ -87,7 +82,6 @@ const fetchCities = async () => {
   selectedCity.value = ''
   countyList.value = []
   selectedCounty.value = ''
-  townList.value = []
   fetchDisplayData()
 }
 
@@ -96,26 +90,17 @@ const fetchCounties = async () => {
   if (!selectedCity.value) {
     countyList.value = []
     selectedCounty.value = ''
-    townList.value = []
     fetchDisplayData()
     return
   }
   const res = await getAllCounties(selectedProvince.value, selectedCity.value)
   countyList.value = res.data.data || []
   selectedCounty.value = ''
-  townList.value = []
   fetchDisplayData()
 }
 
-// 获取乡镇
-const fetchTowns = async () => {
-  if (!selectedCounty.value) {
-    townList.value = []
-    fetchDisplayData()
-    return
-  }
-  const res = await getAllTowns(selectedProvince.value, selectedCity.value, selectedCounty.value)
-  townList.value = res.data.data || []
+// 区县变化后刷新展示数据
+const fetchTowns = () => {
   fetchDisplayData()
 }
 

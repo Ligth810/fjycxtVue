@@ -1,7 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { UserFilled } from '@element-plus/icons-vue'
-import { ElMessage } from 'element-plus'
 import { getLogPageList } from '@/api/user/log.js'
 
 const logList = ref([])

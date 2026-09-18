@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { UserFilled, HomeFilled, Avatar, EditPen, SwitchButton, InfoFilled, ChatLineRound, DataLine, TrendCharts, Document, Setting, Clock, User, Delete, Histogram, View, HelpFilled, Location, ArrowDown } from '@element-plus/icons-vue'
+import { UserFilled, HomeFilled, EditPen, SwitchButton, InfoFilled, ChatLineRound, DataLine, TrendCharts, Document, Setting, Clock, User, Delete, Histogram, View, HelpFilled, Location, ArrowDown } from '@element-plus/icons-vue'
 import { useUserInfoStore } from "@/stores/userinfo.js"; // 引入userInfo的pinia
 import { useTokenStore } from "@/stores/token.js"; // 引入token的pinia
 import router from '@/router';
@@ -47,9 +47,6 @@ const handleCommand = (command) => {
             break;
         case 'resetPassword':
             router.push('/resetPassword');
-            break;
-        case 'delete':
-            router.push('/userDelete');
             break;
         case 'logout':
             ElMessageBox.confirm('您确定要退出登录吗？', '提示', {

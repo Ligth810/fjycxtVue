@@ -821,25 +821,6 @@ onMounted(async () => {
   box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
 }
 
-.price-display {
-  text-align: center;
-  padding: 12px;
-  background-color: #ecf5ff;
-  border-radius: 4px;
-  margin-top: 12px;
-}
-
-.price-label {
-  font-size: 14px;
-  color: #606266;
-}
-
-.price-value {
-  font-size: 20px;
-  font-weight: bold;
-  color: #409eff;
-}
-
 .button-container {
   display: flex;
   justify-content: center;
