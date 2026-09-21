@@ -16,6 +16,8 @@ export default defineConfig({
   server: {
     host: '172.20.10.5',
     port: 5173,
+    // host: '172.20.10.5',
+    // port: 5173,
     // 本地开发启用 HTTPS，证书由 certs/ 下的自签名证书提供（含局域网 IP 的 SAN）
     https: {
       key: fs.readFileSync(fileURLToPath(new URL('./certs/local.key', import.meta.url))),
@@ -24,6 +26,7 @@ export default defineConfig({
     proxy: {
       '/api': {//获取路径中的/api请求
         target: 'https://172.20.10.5:8083',
+        // target: 'https://192.168.106.128:8083',
         changeOrigin: true,//修改源
         secure: false,//后端为自签名HTTPS证书时，跳过证书校验
         rewrite: (path) => path.replace(/^\/api/, '')
