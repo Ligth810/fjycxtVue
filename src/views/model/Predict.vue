@@ -1,7 +1,7 @@
 <script setup>
-import { ref, onMounted, watch, nextTick } from 'vue'
+import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
-import { InfoFilled, MagicStick, TrendCharts, Loading } from '@element-plus/icons-vue'
+import { InfoFilled, MagicStick, TrendCharts, Loading, Location } from '@element-plus/icons-vue'
 import { getFjPageList } from '@/api/admin/fj.js'
 import { predictFastApi, getMonthsXl } from '@/api/model/model.js'
 import { chatStream } from '@/api/model/deepseek.js'
@@ -32,6 +32,11 @@ const aiReasoningResult = ref('')
 const reasoningCollapse = ref(['reasoning'])
 // 预测结果弹窗（默认不可打开，预测完成后按钮才可点击）
 const resultDialogVisible = ref(false)
+// 预测地区展示：四级地区中的“全部”不显示
+const predictRegionText = computed(() => {
+  const { province, city, county, town } = predictForm.value
+  return [province, city, county, town].filter(item => item && item !== '全部').join('-')
+})
 
 const loadProvinces = async () => {
   const res = await getDropdownData('', '', '')
@@ -510,8 +515,12 @@ ${aiAnalysisResult.value}
       <div ref="chartRef" style="width: 100%; height: 400px;"></div>
     </div>
 
-    <!-- 预测结果表格（点击"查看预测结果"按钮后弹窗展示） -->
+    <!-- 预测结果表格（点击"预测结果"按钮后弹窗展示） -->
     <el-dialog v-model="resultDialogVisible" title="预测结果" width="560px" append-to-body>
+      <div class="result-region">
+        <el-icon><Location /></el-icon>
+        <span>预测地区：{{ predictRegionText }}</span>
+      </div>
       <el-table :data="predictResult" border max-height="420" style="width: 100%;">
         <el-table-column prop="year" label="年份" width="100" />
         <el-table-column prop="month" label="月份" width="100" />
@@ -592,6 +601,25 @@ ${aiAnalysisResult.value}
 
 .predict-form {
   margin-bottom: 20px;
+}
+
+/* 预测结果弹窗中的地区信息条 */
+.result-region {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 9px 13px;
+  background: #fdf6ec;
+  border: 1px solid #faecd8;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #b88230;
+
+  .el-icon {
+    color: #e6a23c;
+  }
 }
 
 /* AI 思考过程面板 */
