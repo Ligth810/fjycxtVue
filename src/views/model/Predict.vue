@@ -30,6 +30,8 @@ const aiAnalysisResult = ref('')
 const aiReasoningResult = ref('')
 // 思考过程折叠面板
 const reasoningCollapse = ref(['reasoning'])
+// 预测结果弹窗（默认不可打开，预测完成后按钮才可点击）
+const resultDialogVisible = ref(false)
 
 const loadProvinces = async () => {
   const res = await getDropdownData('', '', '')
@@ -344,6 +346,9 @@ watch(() => predictResult.value, () => {
     nextTick(() => {
       renderChart()
     })
+  } else {
+    // 结果被清空时同步关闭结果弹窗
+    resultDialogVisible.value = false
   }
 }, { deep: true })
 
@@ -493,6 +498,8 @@ ${aiAnalysisResult.value}
         <el-col :span="18">
           <el-form-item>
             <el-button type="primary" @click="handlePredict">开始预测</el-button>
+            <el-button type="warning" plain :disabled="predictResult.length === 0"
+              @click="resultDialogVisible = true">预测结果</el-button>
             <el-button type="success" :loading="aiAnalysisLoading" @click="handleAiAnalysis">AI分析</el-button>
           </el-form-item>
         </el-col>
@@ -503,9 +510,9 @@ ${aiAnalysisResult.value}
       <div ref="chartRef" style="width: 100%; height: 400px;"></div>
     </div>
 
-    <div v-if="predictResult.length > 0" style="margin-top: 20px;">
-      <h3 style="margin-bottom: 15px;">预测结果</h3>
-      <el-table :data="predictResult" border style="width: 100%;">
+    <!-- 预测结果表格（点击"查看预测结果"按钮后弹窗展示） -->
+    <el-dialog v-model="resultDialogVisible" title="预测结果" width="560px" append-to-body>
+      <el-table :data="predictResult" border max-height="420" style="width: 100%;">
         <el-table-column prop="year" label="年份" width="100" />
         <el-table-column prop="month" label="月份" width="100" />
         <el-table-column prop="price" label="预测价格" width="150" />
@@ -518,7 +525,10 @@ ${aiAnalysisResult.value}
           </template>
         </el-table-column>
       </el-table>
-    </div>
+      <template #footer>
+        <el-button @click="resultDialogVisible = false">关 闭</el-button>
+      </template>
+    </el-dialog>
 
     <div v-if="aiAnalysisLoading || aiReasoningResult || aiAnalysisResult" style="margin-top: 20px;">
       <el-card>
