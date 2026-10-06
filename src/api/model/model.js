@@ -14,3 +14,13 @@ export const getMonthsXl = () => {
 export const crawler = (data) => {
   return instance.post('/predictFastApi/crawler', data)
 }
+
+// 获取模型指标（RMSE/MSE/MAE/MAPE/R2、模型类型）
+export const getModelMetrics = (data) => {
+  return instance.post('/predictFastApi/getModelMetrics', data)
+}
+
+// 获取模型预测明细（日期、实际值、预测值、误差）
+export const getModelDetails = (data) => {
+  return instance.post('/predictFastApi/getModelDetails', data)
+}

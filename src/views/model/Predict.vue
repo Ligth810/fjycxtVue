@@ -503,8 +503,8 @@ ${aiAnalysisResult.value}
         <el-col :span="18">
           <el-form-item>
             <el-button type="primary" @click="handlePredict">开始预测</el-button>
-            <el-button type="warning" plain :disabled="predictResult.length === 0"
-              @click="resultDialogVisible = true">预测结果</el-button>
+            <el-button type="warning" plain :disabled="predictResult.length === 0" @click="resultDialogVisible = true">预测结果</el-button>
+            <el-button type="warning" plain :disabled="predictResult.length === 0">模型详情</el-button>
             <el-button type="success" :loading="aiAnalysisLoading" @click="handleAiAnalysis">AI分析</el-button>
           </el-form-item>
         </el-col>

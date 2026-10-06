@@ -182,3 +182,8 @@ export const getRegionTree = () => {
     method: 'get'
   })
 }
+
+// 获取区域数据信息（最大/最小年份月份、数据点数）
+export const getRegionInfo = (data) => {
+  return instance.post('/baseRegion/getRegionInfo', data)
+}
