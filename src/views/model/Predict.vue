@@ -41,6 +41,9 @@ const regionInfo = ref(null)
 const modelMetrics = ref(null)
 // 模型预测明细
 const modelDetails = ref([])
+// 模型详情弹窗中的实际值/预测值对比图
+const detailChartRef = ref(null)
+let detailChartInstance = null
 // 预测地区展示：四级地区中的“全部”不显示
 const predictRegionText = computed(() => {
   const { province, city, county, town } = predictForm.value
@@ -82,6 +85,10 @@ const openModelDetail = async () => {
     regionInfo.value = infoRes.data.data
     modelMetrics.value = metricsRes.data.data
     modelDetails.value = detailsRes.data.data || []
+    // 数据到位后在弹窗中绘制实际值/预测值对比图
+    nextTick(() => {
+      renderDetailChart()
+    })
   } catch (error) {
     ElMessage.error('模型详情获取失败，请稍后重试')
   } finally {
@@ -391,6 +398,98 @@ const renderChart = () => {
   chartInstance.setOption(option, true)
 }
 
+// 弹窗对比图随窗口缩放
+const handleDetailChartResize = () => {
+  detailChartInstance && detailChartInstance.resize()
+}
+
+// 渲染模型详情弹窗中的实际值/预测值双折线图
+const renderDetailChart = () => {
+  if (!detailChartRef.value) return
+  // 弹窗动画期间容器宽高可能为 0，延迟一帧再初始化
+  if (detailChartRef.value.clientWidth === 0) {
+    setTimeout(renderDetailChart, 100)
+    return
+  }
+  if (!detailChartInstance) {
+    detailChartInstance = echarts.init(detailChartRef.value)
+    window.addEventListener('resize', handleDetailChartResize)
+  }
+  const dates = modelDetails.value.map(item => item.date)
+  const realPrices = modelDetails.value.map(item =>
+    item.realPrice === null || item.realPrice === undefined ? null : Number(item.realPrice)
+  )
+  const predictPrices = modelDetails.value.map(item =>
+    item.predictPrice === null || item.predictPrice === undefined ? null : Number(item.predictPrice)
+  )
+  const option = {
+    title: {
+      text: '实际值与预测值对比',
+      left: 'center',
+      top: 5,
+      textStyle: { fontSize: 14 }
+    },
+    tooltip: {
+      trigger: 'axis'
+    },
+    legend: {
+      data: ['实际值', '预测值'],
+      top: 30
+    },
+    grid: {
+      left: '3%',
+      right: '4%',
+      bottom: '14%',
+      top: 70,
+      containLabel: true
+    },
+    xAxis: {
+      type: 'category',
+      boundaryGap: false,
+      data: dates,
+      axisLabel: {
+        rotate: 45
+      }
+    },
+    yAxis: {
+      type: 'value',
+      name: '价格(元/㎡)'
+    },
+    dataZoom: [
+      { type: 'slider', start: 0, end: 100 },
+      { type: 'inside', start: 0, end: 100 }
+    ],
+    series: [
+      {
+        name: '实际值',
+        type: 'line',
+        smooth: true,
+        data: realPrices,
+        lineStyle: { color: '#409eff', width: 2 },
+        itemStyle: { color: '#409eff' }
+      },
+      {
+        name: '预测值',
+        type: 'line',
+        smooth: true,
+        data: predictPrices,
+        lineStyle: { color: '#f97316', width: 2, type: 'dashed' },
+        itemStyle: { color: '#f97316' }
+      }
+    ]
+  }
+  detailChartInstance.setOption(option, true)
+}
+
+// 销毁模型详情对比图（关闭弹窗时调用）
+const disposeDetailChart = () => {
+  if (detailChartInstance) {
+    window.removeEventListener('resize', handleDetailChartResize)
+    detailChartInstance.dispose()
+    detailChartInstance = null
+  }
+}
+
 watch([() => predictForm.value.province, () => predictForm.value.city, () => predictForm.value.county, () => predictForm.value.town], () => {
   if (predictForm.value.province && predictForm.value.city && predictForm.value.county && predictForm.value.town) {
     loadHistoryData()
@@ -408,6 +507,13 @@ watch(() => predictResult.value, () => {
     modelDialogVisible.value = false
   }
 }, { deep: true })
+
+// 模型详情弹窗关闭后销毁图表实例，避免重复初始化和内存泄漏
+watch(modelDialogVisible, (visible) => {
+  if (!visible) {
+    disposeDetailChart()
+  }
+})
 
 // AI 分析房价预测结果
 const handleAiAnalysis = async () => {
@@ -676,6 +782,11 @@ ${aiAnalysisResult.value}
             </el-table-column>
           </el-table>
         </div>
+
+        <!-- 实际值与预测值双折线对比图 -->
+        <div class="detail-block">
+          <div ref="detailChartRef" class="detail-chart"></div>
+        </div>
       </div>
       <template #footer>
         <el-button @click="modelDialogVisible = false">关 闭</el-button>
@@ -808,6 +919,12 @@ ${aiAnalysisResult.value}
       border-radius: 2px;
     }
   }
+}
+
+/* 弹窗内实际值/预测值对比图容器 */
+.detail-chart {
+  width: 100%;
+  height: 340px;
 }
 
 /* 区域数据信息 */
