@@ -554,12 +554,18 @@ ${aiAnalysisResult.value}
         </el-col>
         <el-col :span="18">
           <el-form-item>
-            <el-button type="primary" @click="handlePredict">开始预测</el-button>
-            <el-button type="warning" plain :disabled="predictResult.length === 0"
-              @click="resultDialogVisible = true">预测结果</el-button>
-            <el-button type="warning" plain :loading="modelLoading" :disabled="predictResult.length === 0"
-              @click="openModelDetail">模型详情</el-button>
-            <el-button type="success" :loading="aiAnalysisLoading" @click="handleAiAnalysis">AI分析</el-button>
+            <div class="action-row">
+              <div class="action-row__left">
+                <el-button type="primary" @click="handlePredict">开始预测</el-button>
+                <el-button type="success" :loading="aiAnalysisLoading" @click="handleAiAnalysis">AI分析</el-button>
+              </div>
+              <div class="action-row__right">
+                <el-button type="warning" plain :disabled="predictResult.length === 0"
+                  @click="resultDialogVisible = true">预测结果</el-button>
+                <el-button type="warning" plain :loading="modelLoading" :disabled="predictResult.length === 0"
+                  @click="openModelDetail">模型详情</el-button>
+              </div>
+            </div>
           </el-form-item>
         </el-col>
       </el-row>
@@ -598,7 +604,7 @@ ${aiAnalysisResult.value}
       <div v-loading="modelLoading">
         <div class="result-region">
           <el-icon><Location /></el-icon>
-          <span>预测地区：{{ predictRegionText }}</span>
+          <span>地区：{{ predictRegionText }}</span>
         </div>
 
         <!-- 区域数据信息 -->
@@ -738,6 +744,21 @@ ${aiAnalysisResult.value}
 
 .predict-form {
   margin-bottom: 20px;
+}
+
+/* 操作按钮行：左侧预测/AI分析，右侧预测结果/模型详情 */
+.action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+
+  &__left,
+  &__right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
 }
 
 /* 预测结果弹窗中的地区信息条 */
