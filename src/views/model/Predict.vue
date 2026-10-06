@@ -3,10 +3,10 @@ import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import { InfoFilled, MagicStick, TrendCharts, Loading, Location } from '@element-plus/icons-vue'
 import { getFjPageList } from '@/api/admin/fj.js'
-import { predictFastApi, getMonthsXl } from '@/api/model/model.js'
+import { predictFastApi, getMonthsXl, getModelMetrics, getModelDetails } from '@/api/model/model.js'
 import { chatStream } from '@/api/model/deepseek.js'
 import * as echarts from 'echarts'
-import { getDropdownData } from '@/api/user/baseRegion.js'
+import { getDropdownData, getRegionInfo } from '@/api/user/baseRegion.js'
 
 const predictForm = ref({
   province: '',
@@ -32,11 +32,62 @@ const aiReasoningResult = ref('')
 const reasoningCollapse = ref(['reasoning'])
 // 预测结果弹窗（默认不可打开，预测完成后按钮才可点击）
 const resultDialogVisible = ref(false)
+// 模型详情弹窗
+const modelDialogVisible = ref(false)
+const modelLoading = ref(false)
+// 区域数据信息（数据范围、数据点数）
+const regionInfo = ref(null)
+// 模型指标（RMSE/MSE/MAE/MAPE/R2、模型类型）
+const modelMetrics = ref(null)
+// 模型预测明细
+const modelDetails = ref([])
 // 预测地区展示：四级地区中的“全部”不显示
 const predictRegionText = computed(() => {
   const { province, city, county, town } = predictForm.value
   return [province, city, county, town].filter(item => item && item !== '全部').join('-')
 })
+
+// 数值格式化：空值显示 -，最多保留 4 位小数并去掉末尾多余的 0
+const fmtNum = (val) => {
+  if (val === null || val === undefined || val === '') return '-'
+  const num = Number(val)
+  return Number.isNaN(num) ? '-' : String(Number(num.toFixed(4)))
+}
+
+// 年月格式化：2011, 11 -> 2011-11
+const formatYm = (year, month) => {
+  if (year === null || year === undefined || !month) return '-'
+  return `${year}-${String(month).padStart(2, '0')}`
+}
+
+// 打开模型详情：并行请求区域信息、模型指标、预测明细三个接口
+const openModelDetail = async () => {
+  const params = {
+    province: predictForm.value.province,
+    city: predictForm.value.city,
+    county: predictForm.value.county,
+    town: predictForm.value.town
+  }
+  modelDialogVisible.value = true
+  modelLoading.value = true
+  regionInfo.value = null
+  modelMetrics.value = null
+  modelDetails.value = []
+  try {
+    const [infoRes, metricsRes, detailsRes] = await Promise.all([
+      getRegionInfo(params),
+      getModelMetrics(params),
+      getModelDetails(params)
+    ])
+    regionInfo.value = infoRes.data.data
+    modelMetrics.value = metricsRes.data.data
+    modelDetails.value = detailsRes.data.data || []
+  } catch (error) {
+    ElMessage.error('模型详情获取失败，请稍后重试')
+  } finally {
+    modelLoading.value = false
+  }
+}
 
 const loadProvinces = async () => {
   const res = await getDropdownData('', '', '')
@@ -352,8 +403,9 @@ watch(() => predictResult.value, () => {
       renderChart()
     })
   } else {
-    // 结果被清空时同步关闭结果弹窗
+    // 结果被清空时同步关闭结果弹窗和模型详情弹窗
     resultDialogVisible.value = false
+    modelDialogVisible.value = false
   }
 }, { deep: true })
 
@@ -503,8 +555,10 @@ ${aiAnalysisResult.value}
         <el-col :span="18">
           <el-form-item>
             <el-button type="primary" @click="handlePredict">开始预测</el-button>
-            <el-button type="warning" plain :disabled="predictResult.length === 0" @click="resultDialogVisible = true">预测结果</el-button>
-            <el-button type="warning" plain :disabled="predictResult.length === 0">模型详情</el-button>
+            <el-button type="warning" plain :disabled="predictResult.length === 0"
+              @click="resultDialogVisible = true">预测结果</el-button>
+            <el-button type="warning" plain :loading="modelLoading" :disabled="predictResult.length === 0"
+              @click="openModelDetail">模型详情</el-button>
             <el-button type="success" :loading="aiAnalysisLoading" @click="handleAiAnalysis">AI分析</el-button>
           </el-form-item>
         </el-col>
@@ -536,6 +590,89 @@ ${aiAnalysisResult.value}
       </el-table>
       <template #footer>
         <el-button @click="resultDialogVisible = false">关 闭</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 模型详情弹窗（区域数据信息 + 模型指标 + 预测明细） -->
+    <el-dialog v-model="modelDialogVisible" title="模型详情" width="780px" append-to-body>
+      <div v-loading="modelLoading">
+        <div class="result-region">
+          <el-icon><Location /></el-icon>
+          <span>预测地区：{{ predictRegionText }}</span>
+        </div>
+
+        <!-- 区域数据信息 -->
+        <div v-if="regionInfo" class="detail-block">
+          <div class="detail-block__title">区域数据信息</div>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-item__label">数据范围</span>
+              <span class="info-item__value">
+                {{ formatYm(regionInfo.minYear, regionInfo.minMonth) }} 到 {{ formatYm(regionInfo.maxYear, regionInfo.maxMonth) }}
+              </span>
+            </div>
+            <div class="info-item">
+              <span class="info-item__label">数据点数</span>
+              <span class="info-item__value">{{ regionInfo.dataCount ?? '-' }} 个月</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 模型指标 -->
+        <div v-if="modelMetrics" class="detail-block">
+          <div class="detail-block__title">模型指标</div>
+          <div class="metric-model">
+            <span class="info-item__label">模型类型</span>
+            <el-tag type="warning" effect="dark" round>{{ modelMetrics.modelType || '-' }}</el-tag>
+          </div>
+          <div class="metric-grid">
+            <div class="metric-card">
+              <div class="metric-card__name">RMSE</div>
+              <div class="metric-card__value">{{ fmtNum(modelMetrics.rmse) }}</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-card__name">MSE</div>
+              <div class="metric-card__value">{{ fmtNum(modelMetrics.mse) }}</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-card__name">MAE</div>
+              <div class="metric-card__value">{{ fmtNum(modelMetrics.mae) }}</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-card__name">MAPE</div>
+              <div class="metric-card__value">{{ fmtNum(modelMetrics.mape) }}</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-card__name">R²</div>
+              <div class="metric-card__value">{{ fmtNum(modelMetrics.r2) }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 模型预测明细 -->
+        <div class="detail-block">
+          <div class="detail-block__title">模型预测明细</div>
+          <el-table :data="modelDetails" border max-height="320" style="width: 100%;">
+            <el-table-column prop="date" label="日期" min-width="110" />
+            <el-table-column prop="realPrice" label="实际值（元/㎡）" min-width="130">
+              <template #default="scope">{{ fmtNum(scope.row.realPrice) }}</template>
+            </el-table-column>
+            <el-table-column prop="predictPrice" label="预测值（元/㎡）" min-width="130">
+              <template #default="scope">{{ fmtNum(scope.row.predictPrice) }}</template>
+            </el-table-column>
+            <el-table-column prop="error" label="误差" min-width="100">
+              <template #default="scope">{{ fmtNum(scope.row.error) }}</template>
+            </el-table-column>
+            <el-table-column prop="errorPercent" label="误差百分比" min-width="110">
+              <template #default="scope">
+                {{ scope.row.errorPercent === null || scope.row.errorPercent === undefined ? '-' : fmtNum(scope.row.errorPercent) + '%' }}
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+      </div>
+      <template #footer>
+        <el-button @click="modelDialogVisible = false">关 闭</el-button>
       </template>
     </el-dialog>
 
@@ -619,6 +756,111 @@ ${aiAnalysisResult.value}
 
   .el-icon {
     color: #e6a23c;
+  }
+}
+
+/* 模型详情弹窗各信息区块 */
+.detail-block {
+  margin-bottom: 18px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &__title {
+    position: relative;
+    margin-bottom: 10px;
+    padding-left: 9px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #303133;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 13px;
+      background: #f97316;
+      border-radius: 2px;
+    }
+  }
+}
+
+/* 区域数据信息 */
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #f7f8fa;
+  border-radius: 8px;
+
+  &__label {
+    flex-shrink: 0;
+    font-size: 13px;
+    color: #909399;
+  }
+
+  &__value {
+    font-size: 14px;
+    font-weight: 600;
+    color: #303133;
+  }
+}
+
+/* 模型类型行 */
+.metric-model {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+/* 模型指标卡片 */
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .metric-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.metric-card {
+  padding: 12px 6px;
+  text-align: center;
+  background: linear-gradient(180deg, #fff8f1 0%, #fff3e6 100%);
+  border: 1px solid #fbe3cc;
+  border-radius: 10px;
+
+  &__name {
+    margin-bottom: 6px;
+    font-size: 12px;
+    color: #b88230;
+    font-weight: 600;
+  }
+
+  &__value {
+    font-size: 17px;
+    font-weight: 700;
+    color: #ea6c0a;
+    line-height: 1.2;
   }
 }
 
