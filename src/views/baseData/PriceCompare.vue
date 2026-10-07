@@ -289,12 +289,16 @@ const fetchLineData = async (areaNum) => {
   }
 }
 
+// 拼接地区名：空值和“全部”层级不显示，如 广西-南宁-青秀
+const joinAreaParts = (area) => {
+  return [area.province, area.city, area.county, area.town]
+    .filter(item => item && item !== '全部')
+    .join('-')
+}
+
 const getAreaName = (area) => {
   if (!area.province) return ''
-  let name = area.province
-  if (area.city) name += `-${area.city}`
-  if (area.county) name += `-${area.county}`
-  if (area.town) name += `-${area.town}`
+  let name = joinAreaParts(area)
   if (area.year && area.month) name += ` (${area.year}年${area.month}月)`
   return name
 }
@@ -325,9 +329,15 @@ const renderChart = () => {
     xAxisData.push(getAreaName(area2.value))
     seriesData.push(price2.value)
   }
+  // 标题/文件名：拼接实际参与对比的地区，“全部”层级不显示
+  const compareAreaText = [
+    price1.value !== null ? getAreaShortName(area1.value) : '',
+    price2.value !== null ? getAreaShortName(area2.value) : ''
+  ].filter(Boolean).join(' 与 ')
+  const chartTitle = compareAreaText ? `${compareAreaText} 房价对比` : '房价对比'
   const option = {
     title: {
-      text: '房价对比',
+      text: chartTitle,
       left: 'center',
       top: 5
     },
@@ -346,7 +356,7 @@ const renderChart = () => {
         saveAsImage: {
           title: '下载图片',
           type: 'png',
-          name: '房价对比'
+          name: chartTitle
         }
       },
       right: 10,
@@ -396,11 +406,7 @@ const renderChart = () => {
 
 const getAreaShortName = (area) => {
   if (!area.province) return ''
-  let name = area.province
-  if (area.city) name += `-${area.city}`
-  if (area.county) name += `-${area.county}`
-  if (area.town) name += `-${area.town}`
-  return name
+  return joinAreaParts(area)
 }
 
 const initLineChart = () => {
@@ -476,9 +482,11 @@ const renderLineChart = () => {
     lineChartInstance.clear()
     return
   }
+  // 标题/文件名：拼接实际有走势数据的地区，“全部”层级不显示
+  const lineChartTitle = `${series.map(item => item.name).filter(Boolean).join(' 与 ')} 房价走势对比`
   const option = {
     title: {
-      text: '房价走势对比',
+      text: lineChartTitle,
       left: 'center',
       top: 5
     },
@@ -506,7 +514,7 @@ const renderLineChart = () => {
         saveAsImage: {
           title: '下载图片',
           type: 'png',
-          name: '房价走势对比'
+          name: lineChartTitle
         }
       },
       right: 10,

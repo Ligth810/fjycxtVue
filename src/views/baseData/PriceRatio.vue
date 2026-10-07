@@ -381,7 +381,13 @@ const renderChangeRateChart = () => {
   }
   const dates = changeRateChartData.value.map(item => `${item.year}-${String(item.month).padStart(2, '0')}`)
   const changeRates = changeRateChartData.value.map(item => item.changeRate)
-  const locationInfo = `${areaSearchForm.value.province}-${areaSearchForm.value.city}-${areaSearchForm.value.county}-${areaSearchForm.value.town}`
+  // 标题地区：县、区域为“全部”（或空）时不显示，只展示省-市 或 省-市-县
+  const locationInfo = [
+    areaSearchForm.value.province,
+    areaSearchForm.value.city,
+    areaSearchForm.value.county,
+    areaSearchForm.value.town
+  ].filter(item => item && item !== '全部').join('-')
   const option = {
     title: {
       text: `${locationInfo} 环比走势`,
@@ -400,7 +406,7 @@ const renderChangeRateChart = () => {
         saveAsImage: {
           title: '下载图片',
           type: 'png',
-          name: `${areaSearchForm.value.province}-${areaSearchForm.value.city}-${areaSearchForm.value.county}-${areaSearchForm.value.town}-环比涨幅走势`
+          name: `${locationInfo}-环比涨幅走势`
         }
       },
       right: 10,

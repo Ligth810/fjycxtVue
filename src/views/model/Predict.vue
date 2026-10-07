@@ -295,7 +295,8 @@ const renderChart = () => {
   })
   const predictPrices = predictResult.value.map(item => item.price)
   const allDates = [...historyDates, ...predictDates]
-  const locationInfo = `${predictForm.value.province}-${predictForm.value.city}-${predictForm.value.county}-${predictForm.value.town}`
+  // 标题/文件名地区：县、区域为“全部”（或空）时不显示
+  const locationInfo = predictRegionText.value
   const option = {
     title: {
       text: `${locationInfo} 房价走势与预测`,
@@ -310,7 +311,7 @@ const renderChart = () => {
         saveAsImage: {
           title: '下载图片',
           type: 'png',
-          name: `${predictForm.value.province}-${predictForm.value.city}-${predictForm.value.county}-${predictForm.value.town}-房价预测`
+          name: `${locationInfo}-房价预测`
         }
       },
       right: 10,
@@ -573,14 +574,14 @@ const downloadAiAnalysis = () => {
     ElMessage.warning('没有可下载的分析内容')
     return
   }
-  const locationInfo = `${predictForm.value.province} ${predictForm.value.city} ${predictForm.value.county} ${predictForm.value.town}`.replace(/\s+/g, '_')
+  const locationInfo = predictRegionText.value || '未知地区'
   const date = new Date().toISOString().split('T')[0]
-  const filename = `房价分析报告_${locationInfo || '未知地区'}_${date}.md`
+  const filename = `房价分析报告_${locationInfo}_${date}.md`
   // 创建 Markdown 内容
   const markdownContent = `# 房价分析报告
 
 ## 分析地点
-${predictForm.value.province} ${predictForm.value.city} ${predictForm.value.county} ${predictForm.value.town}
+${locationInfo}
 
 ## 分析时间
 ${new Date().toLocaleString('zh-CN')}
