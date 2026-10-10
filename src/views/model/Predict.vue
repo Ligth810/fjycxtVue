@@ -297,9 +297,11 @@ const renderChart = () => {
   const allDates = [...historyDates, ...predictDates]
   // 标题/文件名地区：县、区域为“全部”（或空）时不显示
   const locationInfo = predictRegionText.value
+  // 未完成预测时标题不加“与预测”
+  const hasPredict = predictResult.value.length > 0
   const option = {
     title: {
-      text: `${locationInfo} 房价走势与预测`,
+      text: hasPredict ? `${locationInfo} 房价走势与预测` : `${locationInfo} 房价走势`,
       left: 'center',
       top: 5
     },
@@ -311,7 +313,7 @@ const renderChart = () => {
         saveAsImage: {
           title: '下载图片',
           type: 'png',
-          name: `${locationInfo}-房价预测`
+          name: hasPredict ? `${locationInfo}-房价预测` : `${locationInfo}-房价走势`
         }
       },
       right: 10,
