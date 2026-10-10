@@ -330,11 +330,14 @@ const renderChart = () => {
     seriesData.push(price2.value)
   }
   // 标题/文件名：拼接实际参与对比的地区，“全部”层级不显示
-  const compareAreaText = [
+  const compareAreas = [
     price1.value !== null ? getAreaShortName(area1.value) : '',
     price2.value !== null ? getAreaShortName(area2.value) : ''
-  ].filter(Boolean).join(' 与 ')
-  const chartTitle = compareAreaText ? `${compareAreaText} 房价对比` : '房价对比'
+  ].filter(Boolean)
+  // 仅一个地区时不加“对比”，两个地区时才显示“A 与 B 房价对比”
+  const chartTitle = compareAreas.length === 2
+    ? `${compareAreas.join(' 与 ')} 房价对比`
+    : (compareAreas[0] ? `${compareAreas[0]} 房价` : '房价对比')
   const option = {
     title: {
       text: chartTitle,
@@ -483,7 +486,11 @@ const renderLineChart = () => {
     return
   }
   // 标题/文件名：拼接实际有走势数据的地区，“全部”层级不显示
-  const lineChartTitle = `${series.map(item => item.name).filter(Boolean).join(' 与 ')} 房价走势对比`
+  const seriesNames = series.map(item => item.name).filter(Boolean)
+  // 仅一个地区时不加“对比”，两个地区时才显示“A 与 B 房价走势对比”
+  const lineChartTitle = seriesNames.length === 2
+    ? `${seriesNames.join(' 与 ')} 房价走势对比`
+    : (seriesNames[0] ? `${seriesNames[0]} 房价走势` : '房价走势对比')
   const option = {
     title: {
       text: lineChartTitle,
