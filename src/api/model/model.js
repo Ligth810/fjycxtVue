@@ -15,6 +15,13 @@ export const crawler = (data) => {
   return instance.post('/predictFastApi/crawler', data)
 }
 
+// 导出爬虫数据
+export const exportCrawlerData = (data) => {
+  return instance.post('/predictFastApi/exportCrawlerData', data, {
+    responseType: 'blob'
+  })
+}
+
 // 获取模型指标（RMSE/MSE/MAE/MAPE/R2、模型类型）
 export const getModelMetrics = (data) => {
   return instance.post('/predictFastApi/getModelMetrics', data)

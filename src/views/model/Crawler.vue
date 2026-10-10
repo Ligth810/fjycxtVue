@@ -2,13 +2,14 @@
 import { ref, reactive, onMounted } from 'vue'
 import { HelpFilled } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { crawler } from '@/api/model/model'
+import { crawler, exportCrawlerData } from '@/api/model/model'
 import { batchSaveCrawlerData } from '@/api/admin/fj'
 import { getUrl, getDropdownData } from '@/api/user/baseRegion'
 
 const crawlerFormRef = ref(null)
 const loading = ref(false)
 const saving = ref(false)
+const exporting = ref(false)
 const crawlerResult = ref([])
 
 const crawlerFormData = reactive({
@@ -196,6 +197,38 @@ const handleSaveToDatabase = async () => {
     // 取消保存
   })
 }
+
+// 导出爬虫数据
+const handleExportData = async () => {
+  if (crawlerResult.value.length === 0) {
+    ElMessage.warning('没有可导出的数据')
+    return
+  }
+  exporting.value = true
+  try {
+    const res = await exportCrawlerData(crawlerResult.value)
+    // 处理下载
+    const blob = new Blob([res.data], { type: 'text/csv;charset=utf-8' })
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    // 解析后端返回的文件名
+    const contentDisposition = res.headers['content-disposition']
+    let filename = '爬虫数据.csv'
+    if (contentDisposition) {
+      const utf8FilenameMatch = contentDisposition.match(/filename\*=utf-8''([^;]+)/)
+      if (utf8FilenameMatch) {
+        filename = decodeURIComponent(utf8FilenameMatch[1])
+      }
+    }
+    link.download = filename
+    link.click()
+    window.URL.revokeObjectURL(url)
+    ElMessage.success('导出成功')
+  } finally {
+    exporting.value = false
+  }
+}
 </script>
 
 <template>
@@ -278,6 +311,9 @@ const handleSaveToDatabase = async () => {
           <h3 style="margin-right: 20px;">爬虫结果</h3>
           <el-button type="success" @click="handleSaveToDatabase" :loading="saving">
             保存至数据库
+          </el-button>
+          <el-button type="warning" @click="handleExportData" :loading="exporting">
+            导出数据
           </el-button>
         </div>
         <el-table :data="crawlerResult" border style="width: 100%;" max-height="500">
