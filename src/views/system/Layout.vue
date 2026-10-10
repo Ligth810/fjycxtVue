@@ -301,7 +301,7 @@ const handleCommand = (command) => {
         flex: 1;
         display: flex;
         flex-direction: column;
-        padding: 18px 20px;
+        padding: 5px 5px;
         background: #f5f7fb;
         overflow-x: hidden;
     }

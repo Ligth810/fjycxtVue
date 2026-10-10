@@ -714,14 +714,14 @@ onUnmounted(() => {
 .top-half {
   height: 460px;
   display: flex;
-  gap: 10px;
-  margin-bottom: 10px;
+  gap: 5px;
+  margin-bottom: 5px;
 }
 
 .bottom-half {
   height: 400px;
   display: flex;
-  gap: 10px;
+  gap: 5px;
 }
 
 .section {
