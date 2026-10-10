@@ -205,7 +205,7 @@ const initMostChangeRateChart = () => {
     grid: {
       left: '5%',
       right: '5%',
-      bottom: '15%',
+      bottom: 10,
       top: '15%',
       containLabel: true
     },
@@ -296,7 +296,7 @@ const initLowChangeRateChart = () => {
     grid: {
       left: '5%',
       right: '5%',
-      bottom: '15%',
+      bottom: 12,
       top: '15%',
       containLabel: true
     },
@@ -575,7 +575,7 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <div class="change-rate-section" style="margin-top: 30px;">
+    <div class="change-rate-section">
       <el-divider content-position="left">环比涨幅走势查询</el-divider>
 
       <el-form :model="areaSearchForm" class="area-search-form">
@@ -688,7 +688,7 @@ onUnmounted(() => {
 .chart-container {
   display: flex;
   gap: 20px;
-  height: 500px;
+  height: 400px;
 }
 
 .chart-item {
