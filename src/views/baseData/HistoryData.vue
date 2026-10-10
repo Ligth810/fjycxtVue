@@ -265,9 +265,16 @@ const initChart = () => {
   chartInstance.value = echarts.init(chartDom)
   const dates = chartData.value.map(item => `${item.year}-${item.month}`)
   const prices = chartData.value.map(item => item.price)
+  // 地区串：县、区域为“全部”（或空）时不显示
+  const locationInfo = [
+    searchForm.value.province,
+    searchForm.value.city,
+    searchForm.value.county,
+    searchForm.value.town
+  ].filter(item => item && item !== '全部').join('-')
   const option = {
     title: {
-      text: `${searchForm.value.province}-${searchForm.value.city}-${searchForm.value.county}-${searchForm.value.town} 房价走势`,
+      text: `${locationInfo} 房价走势`,
       left: 'center'
     },
     tooltip: {
@@ -278,7 +285,7 @@ const initChart = () => {
         saveAsImage: {
           title: '下载图片',
           type: 'png',
-          name: `${searchForm.value.province}-${searchForm.value.city}-${searchForm.value.county}-${searchForm.value.town}-房价走势`
+          name: `${locationInfo}-房价走势`
         }
       },
       right: 10,
