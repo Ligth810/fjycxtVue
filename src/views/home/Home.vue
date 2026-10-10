@@ -102,7 +102,7 @@ const initChart = () => {
     grid: {
       left: '5%',
       right: '5%',
-      bottom: '5%', // 增加底部边距，防止标签重叠
+      bottom: 10, // 增加底部边距，防止标签重叠
       top: '10%',
       containLabel: true
     },
@@ -198,7 +198,7 @@ const initPopularAreaChart = () => {
     grid: {
       left: '5%',
       right: '5%',
-      bottom: '15%', // 增加底部边距，防止标签重叠
+      bottom: 10, // containLabel 已包含旋转标签，无需再留大边距
       top: '10%',
       containLabel: true
     },

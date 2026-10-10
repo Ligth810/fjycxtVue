@@ -269,14 +269,14 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .kpi-section {
-  margin-bottom: 12px;
+  margin-bottom: 5px;
 }
 
 // ========== 指标卡网格 ==========
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 12px;
+  gap: 5px;
 }
 
 .kpi-card {
@@ -286,7 +286,7 @@ onMounted(() => {
   background: #ffffff;
   border: 1px solid #edf0f5;
   border-radius: 14px;
-  padding: 18px 20px;
+  padding: 12px 20px;
   box-shadow: 0 1px 2px rgba(31, 41, 55, 0.04), 0 6px 20px rgba(31, 41, 55, 0.05);
   transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
 
@@ -354,16 +354,16 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 5px;
   padding: 10px 16px;
   background: #eef2ff;
   border-radius: 10px;
-  font-size: 13px;
+  font-size: 15px;
   color: #4b5563;
 
   .el-icon {
     color: #2563eb;
-    font-size: 16px;
+    font-size: 18px;
   }
 
   strong {

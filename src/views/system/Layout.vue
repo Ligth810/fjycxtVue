@@ -406,7 +406,7 @@ const handleCommand = (command) => {
 
 // 侧边栏
 .left-aside {
-    width: 232px;
+    width: 200px;
     flex-shrink: 0;
     position: sticky;
     top: 60px;
