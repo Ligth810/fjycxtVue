@@ -184,7 +184,7 @@ onMounted(() => {
 
     <el-form :model="searchForm" inline>
       <el-form-item label="关键字">
-        <el-popover v-model:visible="historyVisible" placement="bottom-start" :width="340" trigger="click"
+        <el-popover v-model:visible="historyVisible" placement="bottom-start" :width="300" trigger="click"
           popper-class="search-history-popper">
           <template #reference>
             <el-input v-model="searchForm.keyword" placeholder="请输入关键字" clearable style="width: 300px"
