@@ -35,6 +35,8 @@ const searchForm = ref({
 // 搜索记录
 const searchHistory = ref([])
 const historyVisible = ref(false)
+// 当前页面对应的菜单标识
+const menu = 'chat'
 
 // 根据当前输入框内容过滤搜索记录
 const filteredHistory = computed(() => {
@@ -46,7 +48,7 @@ const filteredHistory = computed(() => {
 // 获取搜索记录
 const fetchSearchHistory = async () => {
   try {
-    const res = await getMySearchList()
+    const res = await getMySearchList(menu)
     searchHistory.value = res.data.data || []
   } catch (error) {
     searchHistory.value = []
@@ -75,7 +77,7 @@ const handleClearHistory = async () => {
     cancelButtonText: '取消',
     type: 'warning'
   })
-  await deleteSearchByIds()
+  await deleteSearchByIds(menu)
   ElMessage.success('清空成功')
   searchHistory.value = []
 }

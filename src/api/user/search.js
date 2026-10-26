@@ -9,12 +9,20 @@ export const deleteSearch = (id) => {
   })
 }
 
-// 删除全部搜索词
-export const deleteSearchByIds = () => {
-  return instance.post('/search/deleteSearchByIds')
+// 删除菜单全部搜索词
+export const deleteSearchByIds = (menu) => {
+  return instance.post('/search/deleteSearchByIds', null, {
+    params: {
+      menu
+    }
+  })
 }
 
-// 获取用户搜索词列表
-export const getMySearchList = () => {
-  return instance.post('/search/getMySearchList')
+// 获取菜单用户搜索词列表
+export const getMySearchList = (menu) => {
+  return instance.post('/search/getMySearchList', null, {
+    params: {
+      menu
+    }
+  })
 }

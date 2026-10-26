@@ -1,14 +1,72 @@
 <script setup>
-import { ref, onMounted, nextTick } from 'vue';
-import { Document } from '@element-plus/icons-vue';
+import { ref, onMounted, nextTick, computed, watch } from 'vue';
+import { Document, Clock, Close, Delete } from '@element-plus/icons-vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { getArticleUserPageList, deleteArticle, deleteArticleByIds, uploadArticle, cancelUploadArticle, getArticleById, addArticle, updateArticle } from '@/api/user/article.js';
+import { getMySearchList, deleteSearch, deleteSearchByIds } from '@/api/user/search.js';
 import { uploadFile } from '@/api/user/upload.js';
 
 // 所有表单
 const searchForm = ref({
   title: '',
   state: 'all'
+});
+
+// 搜索记录
+const searchHistory = ref([]);
+const historyVisible = ref(false);
+// 当前页面对应的菜单标识
+const menu = 'article';
+
+// 根据当前输入框内容过滤搜索记录
+const filteredHistory = computed(() => {
+  const keyword = searchForm.value.title.trim().toLowerCase();
+  if (!keyword) return searchHistory.value;
+  return searchHistory.value.filter(item => item.keyword.toLowerCase().includes(keyword));
+});
+
+// 获取搜索记录
+const fetchSearchHistory = async () => {
+  try {
+    const res = await getMySearchList(menu);
+    searchHistory.value = res.data.data || [];
+  } catch (error) {
+    searchHistory.value = [];
+  }
+};
+
+// 点击搜索记录，填充关键字并搜索
+const handleHistoryClick = (item) => {
+  searchForm.value.title = item.keyword;
+  historyVisible.value = false;
+  pagination.value.pageNum = 1;
+  fetchArticleList();
+};
+
+// 删除单条搜索记录
+const handleDeleteHistory = async (item) => {
+  await deleteSearch(item.id);
+  ElMessage.success('删除成功');
+  fetchSearchHistory();
+};
+
+// 清空全部搜索记录
+const handleClearHistory = async () => {
+  await ElMessageBox.confirm('确定要清空全部搜索记录吗？', '清空确认', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  });
+  await deleteSearchByIds(menu);
+  ElMessage.success('清空成功');
+  searchHistory.value = [];
+};
+
+// 弹层打开时刷新搜索记录
+watch(historyVisible, (val) => {
+  if (val) {
+    fetchSearchHistory();
+  }
 });
 
 // 分页
@@ -62,12 +120,17 @@ const fetchArticleList = async () => {
 // 初始化文章列表
 onMounted(() => {
   fetchArticleList();
+  fetchSearchHistory();
 });
 
 // 搜索所有文章
 const handleSearch = () => {
   pagination.value.pageNum = 1;
   fetchArticleList();
+  // 有关键字时搜索后刷新搜索记录（后端在搜索时记录关键字）
+  if (searchForm.value.title.trim()) {
+    fetchSearchHistory();
+  }
 };
 
 // 重置搜索条件
@@ -271,7 +334,32 @@ const handleCurrentChange = (val) => {
 
     <el-form :model="searchForm" inline class="filter-form">
       <el-form-item label="标题">
-        <el-input v-model="searchForm.title" placeholder="请输入标题" style="width: 200px;" clearable></el-input>
+        <el-popover v-model:visible="historyVisible" placement="bottom-start" :width="200" trigger="click"
+          popper-class="search-history-popper">
+          <template #reference>
+            <el-input v-model="searchForm.title" placeholder="请输入标题" style="width: 200px;" clearable
+              @keyup.enter="handleSearch"></el-input>
+          </template>
+          <div class="history-panel">
+            <div class="history-panel-header">
+              <span class="history-panel-title">搜索记录</span>
+              <el-button v-if="searchHistory.length" link type="danger" size="small" @click="handleClearHistory">
+                <el-icon><Delete /></el-icon>清空
+              </el-button>
+            </div>
+            <div v-if="filteredHistory.length" class="history-panel-list">
+              <div v-for="item in filteredHistory" :key="item.id" class="history-item"
+                @click="handleHistoryClick(item)">
+                <el-icon class="history-item-icon"><Clock /></el-icon>
+                <span class="history-item-keyword" :title="item.keyword">{{ item.keyword }}</span>
+                <el-icon class="history-item-close" title="删除" @click.stop="handleDeleteHistory(item)">
+                  <Close />
+                </el-icon>
+              </div>
+            </div>
+            <el-empty v-else description="暂无搜索记录" :image-size="48" />
+          </div>
+        </el-popover>
       </el-form-item>
 
       <el-form-item label="状态">
@@ -514,5 +602,75 @@ const handleCurrentChange = (val) => {
       text-align: center;
     }
   }
+}
+
+/* 搜索记录弹层 */
+.history-panel {
+  margin: -4px 0;
+}
+
+.history-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 4px 8px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.history-panel-title {
+  font-size: 13px;
+  font-weight: bold;
+  color: #606266;
+}
+
+.history-panel-list {
+  max-height: 260px;
+  overflow-y: auto;
+  padding-top: 4px;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.history-item:hover {
+  background-color: #f5f7fa;
+}
+
+.history-item-icon {
+  flex-shrink: 0;
+  font-size: 14px;
+  color: #909399;
+}
+
+.history-item-keyword {
+  flex: 1;
+  font-size: 14px;
+  color: #303133;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-item-close {
+  flex-shrink: 0;
+  font-size: 14px;
+  color: #c0c4cc;
+  opacity: 0;
+  transition: all 0.2s;
+}
+
+.history-item:hover .history-item-close {
+  opacity: 1;
+}
+
+.history-item-close:hover {
+  color: #f56c6c;
 }
 </style>
