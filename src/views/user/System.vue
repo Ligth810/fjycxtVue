@@ -1,8 +1,8 @@
 <script setup>
 import { ref, onMounted, computed, nextTick, watch } from 'vue'
-import { Setting, Clock, Close, Delete } from '@element-plus/icons-vue'
+import { Setting, Clock, Close, Delete, Download } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { getUserList } from '@/api/user/user.js'
+import { getUserList, exportUserList } from '@/api/user/user.js'
 import { disableUser, cancelDisableUser, deleteUser, deleteUsers, resetLoginFailure, resetUserPassword, addSystemAdmin, removeSystemAdmin, addUser } from '@/api/admin/admin.js'
 import { getMySearchList, deleteSearch, deleteSearchByIds } from '@/api/user/search.js'
 import { uploadFile } from '@/api/user/upload.js'
@@ -149,6 +149,44 @@ const handleReset = () => {
   }
   pageNum.value = 1
   fetchUserList()
+}
+
+// 导出用户列表
+const exportLoading = ref(false)
+const handleExport = async () => {
+  exportLoading.value = true
+  try {
+    const params = {
+      keyword: searchForm.value.keyword
+    }
+    if (searchForm.value.sex !== null) {
+      params.sex = searchForm.value.sex
+    }
+    const res = await exportUserList(params)
+    // 处理下载
+    const blob = new Blob([res.data], { type: 'text/csv;charset=utf-8' })
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    // 解析后端返回的文件名
+    const contentDisposition = res.headers['content-disposition']
+    let filename = '用户列表.csv'
+    if (contentDisposition) {
+      // 匹配 filename*=utf-8'' 格式
+      const utf8FilenameMatch = contentDisposition.match(/filename\*=utf-8''([^;]+)/)
+      if (utf8FilenameMatch) {
+        filename = decodeURIComponent(utf8FilenameMatch[1])
+      }
+    }
+    link.download = filename
+    link.click()
+    window.URL.revokeObjectURL(url)
+    ElMessage.success('导出成功')
+  } catch (error) {
+    ElMessage.error('导出失败')
+  } finally {
+    exportLoading.value = false
+  }
 }
 
 const formatSex = (sex) => {
@@ -416,6 +454,9 @@ onMounted(() => {
           <el-form-item>
             <el-button type="primary" @click="handleSearch">搜索</el-button>
             <el-button @click="handleReset">重置</el-button>
+            <el-button type="success" :loading="exportLoading" @click="handleExport">
+              导出数据
+            </el-button>
           </el-form-item>
         </el-col>
       </el-row>

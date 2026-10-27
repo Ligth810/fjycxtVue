@@ -10,6 +10,13 @@ export const getUserRecycleList = (data) => {
   return instance.post('/user/getUserRecycleList', data)
 }
 
+// 导出用户列表
+export const exportUserList = (data) => {
+  return instance.post('/user/exportUserList', data, {
+    responseType: 'blob'
+  })
+}
+
 // 用户注册
 export const register = (data) => {
   return instance.post('/user/register', data)
