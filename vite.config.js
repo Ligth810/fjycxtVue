@@ -14,7 +14,7 @@ export default defineConfig({
     },
   },
   server: {
-    // host: '0.0.0.0',  //默认localhost，0.0.0.0监听所有IP地址
+    host: '0.0.0.0',  //默认localhost，0.0.0.0监听所有IP地址
     // port: 5173,  //不用配置，默认端口为5173，如果5173端口被占用，会自动选择下一个可用端口
     // 本地开发启用 HTTPS，证书由 certs/ 下的自签名证书提供（含局域网 IP 的 SAN）
     https: {

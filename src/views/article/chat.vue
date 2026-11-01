@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
-import { ChatLineRound, Clock, Close, Delete } from '@element-plus/icons-vue'
+import { ChatLineRound, ChatDotRound, Star, Clock, Close, Delete } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useRouter } from 'vue-router'
 import { getArticleTotalPageList } from '@/api/user/article.js'
@@ -228,7 +228,24 @@ onMounted(() => {
         </div>
         <div class="article-content">{{ item.content }}</div>
         <div class="article-author">
-          作者: <a href="javascript:void(0)" class="author-link" @click.stop="handleShowUserInfo(item.username)">{{ getAuthorName(item.name) }}</a>
+          <span class="author-info">
+            作者: <a href="javascript:void(0)" class="author-link" @click.stop="handleShowUserInfo(item.username)">{{ getAuthorName(item.name) }}</a>
+          </span>
+          <span class="article-stats">
+            <span class="stat-item" title="点赞数">
+              <svg class="heart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path
+                  d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+              </svg>{{ item.upvoteCount || 0 }}
+            </span>
+            <span class="stat-item" title="收藏数">
+              <el-icon><Star /></el-icon>{{ item.collectCount || 0 }}
+            </span>
+            <span class="stat-item" title="评论数">
+              <el-icon><ChatDotRound /></el-icon>{{ item.commentCount || 0 }}
+            </span>
+          </span>
         </div>
       </div>
     </div>
@@ -342,11 +359,47 @@ onMounted(() => {
 }
 
 .article-author {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   font-size: 12px;
   color: #909399;
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid #ebeef5;
+}
+
+.article-stats {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.stat-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #909399;
+  transition: color 0.3s;
+}
+
+.stat-item .el-icon {
+  font-size: 14px;
+}
+
+.heart-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+/* 点赞心形图标悬停变红 */
+.stat-item:has(.heart-icon):hover {
+  color: #f56c6c;
+}
+
+.stat-item:hover {
+  color: #409eff;
 }
 
 .author-link {
