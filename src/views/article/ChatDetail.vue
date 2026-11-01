@@ -1,9 +1,10 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { ArrowLeft } from '@element-plus/icons-vue'
+import { ArrowLeft, Star, StarFilled, ChatDotRound } from '@element-plus/icons-vue'
 import { getArticleAndComment } from '@/api/user/article.js'
+import { upvoteArticle, cancelUpvoteArticle, collectArticle, cancelCollectArticle } from '@/api/user/articleLike.js'
 import { addComment, deleteComment } from '@/api/user/comment.js'
 import { getUserInfoByUsername } from '@/api/user/user.js'
 import { useUserInfoStore } from '@/stores/userinfo.js'
@@ -20,8 +21,67 @@ const articleDetail = ref({
   name: '',
   uploadTime: '',
   userId: '',
-  username: ''
+  username: '',
+  upvoteCount: 0,
+  collectCount: 0,
+  commentCount: 0
 })
+// 当前用户对文章的点赞/收藏状态：0 未操作，1 已操作
+const likeStatus = ref({
+  isUpvote: 0,
+  isCollect: 0
+})
+const isUpvoted = computed(() => Number(likeStatus.value.isUpvote) === 1)
+const isCollected = computed(() => Number(likeStatus.value.isCollect) === 1)
+// 点赞/收藏操作进行中标记，防止重复点击
+const upvoteLoading = ref(false)
+const collectLoading = ref(false)
+
+// 点赞 / 取消点赞
+const handleToggleUpvote = async () => {
+  if (upvoteLoading.value) return
+  upvoteLoading.value = true
+  try {
+    if (isUpvoted.value) {
+      await cancelUpvoteArticle(currentArticleId.value)
+      likeStatus.value.isUpvote = 0
+      articleDetail.value.upvoteCount = Math.max(0, articleDetail.value.upvoteCount - 1)
+      ElMessage.success('已取消点赞')
+    } else {
+      await upvoteArticle(currentArticleId.value)
+      likeStatus.value.isUpvote = 1
+      articleDetail.value.upvoteCount += 1
+      ElMessage.success('点赞成功')
+    }
+  } catch (error) {
+    // 请求失败保持原状态
+  } finally {
+    upvoteLoading.value = false
+  }
+}
+
+// 收藏 / 取消收藏
+const handleToggleCollect = async () => {
+  if (collectLoading.value) return
+  collectLoading.value = true
+  try {
+    if (isCollected.value) {
+      await cancelCollectArticle(currentArticleId.value)
+      likeStatus.value.isCollect = 0
+      articleDetail.value.collectCount = Math.max(0, articleDetail.value.collectCount - 1)
+      ElMessage.success('已取消收藏')
+    } else {
+      await collectArticle(currentArticleId.value)
+      likeStatus.value.isCollect = 1
+      articleDetail.value.collectCount += 1
+      ElMessage.success('收藏成功')
+    }
+  } catch (error) {
+    // 请求失败保持原状态
+  } finally {
+    collectLoading.value = false
+  }
+}
 const commentList = ref([])
 const newComment = ref('')
 const currentArticleId = ref('')
@@ -73,7 +133,14 @@ const fetchDetail = async (id) => {
         name: data.article.name,
         uploadTime: data.article.uploadTime,
         userId: data.article.userId,
-        username: data.article.username
+        username: data.article.username,
+        upvoteCount: data.article.upvoteCount || 0,
+        collectCount: data.article.collectCount || 0,
+        commentCount: data.article.commentCount || 0
+      }
+      likeStatus.value = data.articleLikeToXQVo || {
+        isUpvote: 0,
+        isCollect: 0
       }
       commentList.value = data.commentList || []
       newComment.value = ''
@@ -159,7 +226,29 @@ onMounted(() => {
       <h2 class="detail-title">{{ articleDetail.title }}</h2>
       <div class="detail-meta">
         <span class="detail-author">作者: <a href="javascript:void(0)" class="author-link" @click.stop="handleShowUserInfo(articleDetail.username)">{{ getAuthorName(articleDetail.name) }}</a></span>
-        <span class="detail-time">{{ formatDate(articleDetail.uploadTime) }}</span>
+        <div class="detail-meta-right">
+          <span class="detail-time">{{ formatDate(articleDetail.uploadTime) }}</span>
+          <span class="detail-stats">
+            <span class="stat-item heart clickable" :class="{ active: isUpvoted }" title="点赞数"
+              :style="{ opacity: upvoteLoading ? 0.6 : 1 }" @click="handleToggleUpvote">
+              <svg class="stat-svg" viewBox="0 0 24 24" :fill="isUpvoted ? 'currentColor' : 'none'" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path
+                  d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+              </svg>{{ articleDetail.upvoteCount }}
+            </span>
+            <span class="stat-item collect clickable" :class="{ active: isCollected }" title="收藏数"
+              :style="{ opacity: collectLoading ? 0.6 : 1 }" @click="handleToggleCollect">
+              <el-icon>
+                <StarFilled v-if="isCollected" />
+                <Star v-else />
+              </el-icon>{{ articleDetail.collectCount }}
+            </span>
+            <span class="stat-item" title="评论数">
+              <el-icon><ChatDotRound /></el-icon>{{ articleDetail.commentCount }}
+            </span>
+          </span>
+        </div>
       </div>
       <div class="detail-content">
         <pre>{{ articleDetail.content }}</pre>
@@ -279,6 +368,67 @@ onMounted(() => {
 .detail-time {
   font-size: 14px;
   color: #909399;
+}
+
+.detail-meta-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.detail-stats {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 12px;
+  color: #909399;
+}
+
+.stat-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #909399;
+  transition: color 0.3s, opacity 0.2s;
+}
+
+/* 点赞/收藏可点击 */
+.stat-item.clickable {
+  cursor: pointer;
+  user-select: none;
+}
+
+.stat-item.clickable:hover {
+  color: #409eff;
+}
+
+.stat-item.heart.clickable:hover {
+  color: #f56c6c;
+}
+
+.stat-item.collect.clickable:hover {
+  color: #e6a23c;
+}
+
+.stat-item .el-icon {
+  font-size: 14px;
+}
+
+.stat-svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+/* 已点赞：心形填充并变红 */
+.stat-item.heart.active {
+  color: #f56c6c;
+}
+
+/* 已收藏：星形填充并变琥珀色 */
+.stat-item.collect.active {
+  color: #e6a23c;
 }
 
 .detail-content {
