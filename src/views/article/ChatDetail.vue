@@ -150,9 +150,13 @@ const fetchDetail = async (id) => {
   }
 }
 
-// 返回交流页面
+// 返回上一页面：从“我的喜欢”进入时返回我的喜欢，否则返回用户交流
 const handleBack = () => {
-  router.push('/communication')
+  if (route.query.from === 'myLikeArticle') {
+    router.push('/myLikeArticle')
+  } else {
+    router.push('/communication')
+  }
 }
 
 // 点击作者名字，展示用户信息

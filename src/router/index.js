@@ -19,6 +19,7 @@ const predict = () => import('../views/model/Predict.vue')
 const communication = () => import('../views/article/Chat.vue')
 const chatDetail = () => import('../views/article/ChatDetail.vue')
 const articleManagement = () => import('../views/article/Article.vue')
+const myLikeArticle = () => import('../views/article/MyLikeArticle.vue')
 const systemManagement = () => import('../views/user/System.vue')
 const regionManagement = () => import('../views/baseData/RegionManagement.vue')
 const crawler = () => import('../views/model/Crawler.vue')
@@ -174,6 +175,15 @@ const routes = [
         component: articleManagement,
         meta: {
           title: '文章管理',
+          requiresAuth: true
+        }
+      },
+      {
+        path: 'myLikeArticle',
+        name: 'MyLikeArticle',
+        component: myLikeArticle,
+        meta: {
+          title: '我的喜欢',
           requiresAuth: true
         }
       },

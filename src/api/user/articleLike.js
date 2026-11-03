@@ -35,3 +35,8 @@ export const cancelCollectArticle = (articleId) => {
     }
   })
 }
+
+// 获取个人喜欢的文章列表
+export const getLikeArticlePageList = (data) => {
+  return instance.post('/articleLike/getLikeArticlePageList', data)
+}

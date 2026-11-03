@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { UserFilled, HomeFilled, EditPen, SwitchButton, InfoFilled, ChatLineRound, DataLine, TrendCharts, Document, Setting, Clock, User, Delete, Histogram, View, HelpFilled, Location, ArrowDown } from '@element-plus/icons-vue'
+import { UserFilled, HomeFilled, EditPen, SwitchButton, InfoFilled, ChatLineRound, DataLine, TrendCharts, Document, Setting, Clock, User, Delete, Histogram, View, HelpFilled, Location, ArrowDown, Star } from '@element-plus/icons-vue'
 import { useUserInfoStore } from "@/stores/userinfo.js"; // 引入userInfo的pinia
 import { useTokenStore } from "@/stores/token.js"; // 引入token的pinia
 import router from '@/router';
@@ -153,6 +153,12 @@ const handleCommand = (command) => {
                         <el-icon>
                             <Document />
                         </el-icon>文章管理
+                    </el-menu-item>
+
+                    <el-menu-item index="/myLikeArticle">
+                        <el-icon>
+                            <Star />
+                        </el-icon>我的喜欢
                     </el-menu-item>
 
                     <el-menu-item index="/systemManagement" v-if="userInfo.info.userTypeDm != '1'">
