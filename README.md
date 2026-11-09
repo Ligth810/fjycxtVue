@@ -1,8 +1,8 @@
 # 房价预测系统（前端）
 
-基于 **Vue 3 + Vite** 的房价预测与数据分析平台前端。系统围绕房价数据的采集、管理、可视化与智能预测展开，提供 IP 定位、历史走势、环比分析、区域对比、AI 智能分析、社区交流等功能，并配有完善的日志审计与数据回收站机制。
+基于 **Vue 3 + Vite** 的房价预测与数据分析平台前端。系统围绕房价数据的采集、管理、可视化与智能预测展开，提供 IP 定位、历史走势、环比分析、区域对比、AI 智能分析、社区交流（点赞 / 收藏 / 评论）、分页搜索记录等功能，并配有完善的日志审计与数据回收站机制。
 
-> 本仓库为纯前端工程，后端接口需另行启动（默认本地 `http://localhost:8083`）。
+> 本仓库为纯前端工程，后端接口需另行启动（默认代理到 `https://172.20.10.5:8083`，见下文「快速开始」）。
 
 ---
 
@@ -16,7 +16,7 @@
 | 状态管理 | Pinia 3 + pinia-plugin-persistedstate | Token / 用户信息，本地持久化 |
 | UI 组件库 | Element Plus 2（中文语言包） | 表单、表格、弹窗等全套组件 |
 | 图表 | ECharts 6 | 折线图、柱状图、环比 / 对比可视化 |
-| HTTP | Axios | 统一实例、请求/响应拦截器 |
+| HTTP | Axios + Fetch | 统一实例、请求 / 响应拦截器；AI 流式接口使用 `fetch` |
 | 富文本 | Vue-Quill / Quill | 文章发布与详情展示 |
 | 验证码 | vue3-slide-verify | 发送短信 / 邮件验证码前的滑块校验 |
 | 样式 | Sass（SCSS） | 嵌套语法、变量与分栏页面样式 |
@@ -38,14 +38,18 @@
 | 环比可视化 | `/PriceRatio` | 房价环比指标的图表化分析 |
 | 房价对比 | `/PriceCompare` | 多地区 / 多时段房价对比 |
 | 区域管理 | `/regionManagement` | 省市区镇四级区域维护，支持区域树查看 |
-| 数据爬虫 | `/crawler` | 触发后端爬虫采集房价数据 |
+| 数据爬虫 | `/crawler` | 触发后端爬虫采集房价数据，支持导出 |
 | 交流模块 | `/communication` | 文章列表、发布（富文本）、评论互动、文章详情 |
+| 文章详情 | `/communication/article/:id` | 文章展示与评论，支持**点赞 / 收藏 / 评论统计**及一键点赞、收藏 |
+| 我的喜欢 | `/myLikeArticle` | 展示当前用户点过赞的文章列表 |
 | 文章管理 | `/articleManagement` | 管理员对文章的管理 |
-| 系统管理 | `/systemManagement` | 用户与系统配置管理 |
+| 系统管理 | `/systemManagement` | 用户与系统配置管理，支持**用户列表导出** |
 | 日志中心 | `/predictionLog`、`/loginLog`、`/systemLog` | 预测日志、登录日志、系统操作日志 |
 | 数据回收站 | `/userRecycle`、`/housePriceRecycle`、`/regionRecycle`、`/articleRecycle` | 用户 / 房价 / 区域 / 文章四类数据的逻辑删除回收 |
 | 个人中心 | `/userInfo`、`/resetPassword`、`/userDelete` | 资料维护、修改密码、账号注销 |
 | 404 | `/404` | 未匹配路由统一重定向 |
+
+> 列表查询类页面（交流、文章管理、系统管理、日志、回收站、历史数据等）均内置**分页搜索记录**：搜索关键字自动记录，输入框聚焦时展示历史记录，支持点击回填、单条删除与一键清空。
 
 ---
 
@@ -53,6 +57,7 @@
 
 ```
 fjycxtVue/
+├── certs/                  # 本地 HTTPS 自签名证书（含局域网 IP 的 SAN）
 ├── public/                 # 静态资源（favicon 等）
 ├── src/
 │   ├── api/                # 后端接口封装（按业务域划分）
@@ -60,7 +65,8 @@ fjycxtVue/
 │   │   ├── auth/           #   登录、短信验证码
 │   │   ├── home/           #   首页统计
 │   │   ├── model/          #   预测模型、DeepSeek AI 流式接口
-│   │   └── user/           #   用户、区域、文章、评论、邮件、上传、日志
+│   │   └── user/           #   用户、区域、文章、评论、邮件、上传、日志、
+│   │                       #   点赞收藏（articleLike）、搜索记录（search）等
 │   ├── assets/             # 图片、全局样式（base.css / main.css）
 │   ├── router/index.js     # 路由表 + 全局登录守卫
 │   ├── stores/             # Pinia：token、userinfo（本地持久化）
@@ -69,7 +75,7 @@ fjycxtVue/
 │   │   ├── home/           #   首页与数据统计
 │   │   ├── model/          #   房价预测、爬虫
 │   │   ├── baseData/       #   数据管理、历史数据、环比、对比、区域
-│   │   ├── article/        #   交流、文章、详情
+│   │   ├── article/        #   交流、文章、详情、我的喜欢
 │   │   ├── user/           #   个人中心、系统管理
 │   │   ├── log/            #   三类日志
 │   │   ├── recycle/        #   四类回收站
@@ -77,7 +83,7 @@ fjycxtVue/
 │   ├── App.vue
 │   └── main.js             # 应用入口
 ├── index.html
-├── vite.config.js          # Vite 配置（@ 别名、/api 代理）
+├── vite.config.js          # Vite 配置（@ 别名、HTTPS、/api 代理）
 ├── jsconfig.json
 └── package.json
 ```
@@ -89,7 +95,7 @@ fjycxtVue/
 ### 1. 环境准备
 
 - Node.js `^20.19.0` 或 `>=22.12.0`
-- 后端服务运行在 `http://localhost:8083`（端口不一致时修改 `vite.config.js` 中的代理目标）
+- 后端服务运行在 `https://172.20.10.5:8083`（地址或端口不一致时修改 `vite.config.js` 中的代理 `target`）
 
 ### 2. 安装依赖
 
@@ -103,24 +109,32 @@ npm install
 npm run dev
 ```
 
-启动后浏览器访问终端输出的本地地址（默认 `http://localhost:5173`）。
+启动后浏览器访问终端输出的本地地址（默认 `https://localhost:5173`，端口被占用时自动递增）。开发服务器监听 `0.0.0.0`，同一局域网内其他设备可通过本机 IP 访问。
+
+> 开发服务器启用 **HTTPS**，证书为 `certs/` 下的自签名证书，首次访问浏览器会提示证书不受信任，手动信任即可。
 
 开发环境通过 Vite 代理转发接口，避免跨域：
 
 ```js
 // vite.config.js
 server: {
+  host: '0.0.0.0', // 监听所有 IP，便于局域网访问
+  https: {
+    key: fs.readFileSync(fileURLToPath(new URL('./certs/local.key', import.meta.url))),
+    cert: fs.readFileSync(fileURLToPath(new URL('./certs/local.crt', import.meta.url))),
+  },
   proxy: {
     '/api': {
-      target: 'http://localhost:8083',
+      target: 'https://172.20.10.5:8083',
       changeOrigin: true,
+      secure: false, // 后端为自签名 HTTPS 证书时跳过证书校验
       rewrite: (path) => path.replace(/^\/api/, '') // 转发时去掉 /api 前缀
     }
   }
 }
 ```
 
-即前端请求 `/api/fj/ipdw` 实际转发到 `http://localhost:8083/fj/ipdw`。
+即前端请求 `/api/fj/ipdw` 实际转发到 `https://172.20.10.5:8083/fj/ipdw`。
 
 ### 4. 生产构建与本地预览
 
@@ -156,8 +170,10 @@ npm run preview   # 本地预览构建产物
   - `403` 无权限 → 跳转 404；
   - `405` 账号在异地登录 → 清除 Token 并跳转登录页。
 - **路由守卫**：`router/index.js` 中全局前置守卫校验登录状态；未登录访问受保护页面跳转 `/login`，已登录访问登录页跳转 `/home`。
-- **AI 流式分析**：接口 `POST /deepseek/chatStream`，请求体使用 `application/x-www-form-urlencoded` 并携带 `prompt` 参数，思维链（`reasoning_content`）与正式回答（`content`）分片解析后流式渲染。
+- **AI 流式分析**：接口 `POST /deepseek/chatStream`，请求体使用 `application/x-www-form-urlencoded` 并携带 `prompt` 参数，通过 `fetch` 读取 SSE 流，思维链（`reasoning_content`）与正式回答（`content`）分片解析后流式渲染。
 - **IP 定位**：前端定位统一调用后端 `/fj/ipdw`，不使用浏览器原生定位。
+- **点赞 / 收藏**：`/articleLike/upvoteArticle`、`/articleLike/cancelUpvoteArticle`、`/articleLike/collectArticle`、`/articleLike/cancelCollectArticle` 完成文章的点赞 / 收藏切换，`/articleLike/getLikeArticlePageList` 分页获取「我的喜欢」列表。
+- **搜索记录**：`/search/getMySearchList`（按菜单标识 `menu` 获取当前页面搜索历史）、`/search/deleteSearch`（删除单条）、`/search/deleteSearchByIds`（清空当前菜单全部记录）。
 
 ---
 
@@ -165,6 +181,7 @@ npm run preview   # 本地预览构建产物
 
 - 登录、注册、找回密码三个页面采用统一的左右分栏设计骨架，并分别使用蓝 / 青绿 / 琥珀三套主题色加以区分，且均适配移动端单栏布局。
 - 页面中的图表基于 ECharts 封装，窗口尺寸变化时自动 resize。
+- 文章详情页的点赞、收藏、评论统计由后端字段（`upvoteCount` / `collectCount` / `commentCount`）驱动，点赞 / 收藏操作带防重复点击标记并即时更新前端计数。
 
 ## 七、许可证
 
