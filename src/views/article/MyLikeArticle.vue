@@ -70,15 +70,15 @@ const handleToggleUpvote = async (row) => {
   upvoteLoadingId.value = row.id
   try {
     if (Number(row.isUpvote) === 1) {
-      await cancelUpvoteArticle(row.id)
+      const res = await cancelUpvoteArticle(row.id)
       row.isUpvote = 0
       row.upvoteCount = Math.max(0, Number(row.upvoteCount || 0) - 1)
-      ElMessage.success('已取消点赞')
+      ElMessage.success(res.data.msg)
     } else {
-      await upvoteArticle(row.id)
+      const res = await upvoteArticle(row.id)
       row.isUpvote = 1
       row.upvoteCount = Number(row.upvoteCount || 0) + 1
-      ElMessage.success('点赞成功')
+      ElMessage.success(res.data.msg)
     }
     handleRemoveIfUnliked(row)
   } catch (error) {
@@ -94,15 +94,15 @@ const handleToggleCollect = async (row) => {
   collectLoadingId.value = row.id
   try {
     if (Number(row.isCollect) === 1) {
-      await cancelCollectArticle(row.id)
+      const res = await cancelCollectArticle(row.id)
       row.isCollect = 0
       row.collectCount = Math.max(0, Number(row.collectCount || 0) - 1)
-      ElMessage.success('已取消收藏')
+      ElMessage.success(res.data.msg)
     } else {
-      await collectArticle(row.id)
+      const res = await collectArticle(row.id)
       row.isCollect = 1
       row.collectCount = Number(row.collectCount || 0) + 1
-      ElMessage.success('收藏成功')
+      ElMessage.success(res.data.msg)
     }
     handleRemoveIfUnliked(row)
   } catch (error) {

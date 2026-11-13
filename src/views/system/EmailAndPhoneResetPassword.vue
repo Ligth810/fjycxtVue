@@ -131,7 +131,7 @@ const sendEmailCodeAfterVerify = async () => {
     })
 
     if (response.data.code === 0) {
-      ElMessage.success('验证码发送成功')
+      ElMessage.success(response.data.msg)
       emailCountdown.value = 60
       emailTimer.value = setInterval(() => {
         emailCountdown.value--
@@ -145,7 +145,7 @@ const sendEmailCodeAfterVerify = async () => {
       ElMessage.error(response.data.message)
     }
   } catch (error) {
-    const errorMessage = error.msg || error.response?.data?.msg || '验证码发送失败'
+    const errorMessage = error.msg || error.response?.data?.msg
     ElMessage.error(errorMessage)
   } finally {
     emailCodeSending.value = false
@@ -159,7 +159,7 @@ const sendPhoneCodeAfterVerify = async () => {
     const response = await sendSmsCode({ phone: phoneFormData.phone })
 
     if (response.data.code === 0) {
-      ElMessage.success('验证码发送成功')
+      ElMessage.success(response.data.msg)
       phoneCountdown.value = 60
       phoneTimer.value = setInterval(() => {
         phoneCountdown.value--
@@ -173,7 +173,7 @@ const sendPhoneCodeAfterVerify = async () => {
       ElMessage.error(response.data.message)
     }
   } catch (error) {
-    const errorMessage = error.msg || error.response?.data?.msg || '验证码发送失败'
+    const errorMessage = error.msg || error.response?.data?.msg
     ElMessage.error(errorMessage)
   } finally {
     phoneCodeSending.value = false
@@ -190,7 +190,7 @@ const handleEmailReset = async () => {
         const response = await request.post('/email/emailResetPassword', emailFormData)
 
         if (response.data.code === 0) {
-          ElMessage.success('重置密码成功')
+          ElMessage.success(response.data.msg)
           setTimeout(() => {
             window.location.href = '/login'
           }, 1500)
@@ -214,7 +214,7 @@ const handlePhoneReset = async () => {
         const response = await phoneResetPassword(phoneFormData)
 
         if (response.data.code === 0) {
-          ElMessage.success('重置密码成功')
+          ElMessage.success(response.data.msg)
           setTimeout(() => {
             window.location.href = '/login'
           }, 1500)

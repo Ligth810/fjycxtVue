@@ -43,15 +43,15 @@ const handleToggleUpvote = async () => {
   upvoteLoading.value = true
   try {
     if (isUpvoted.value) {
-      await cancelUpvoteArticle(currentArticleId.value)
+      const res = await cancelUpvoteArticle(currentArticleId.value)
       likeStatus.value.isUpvote = 0
       articleDetail.value.upvoteCount = Math.max(0, articleDetail.value.upvoteCount - 1)
-      ElMessage.success('已取消点赞')
+      ElMessage.success(res.data.msg)
     } else {
-      await upvoteArticle(currentArticleId.value)
+      const res = await upvoteArticle(currentArticleId.value)
       likeStatus.value.isUpvote = 1
       articleDetail.value.upvoteCount += 1
-      ElMessage.success('点赞成功')
+      ElMessage.success(res.data.msg)
     }
   } catch (error) {
     // 请求失败保持原状态
@@ -66,15 +66,15 @@ const handleToggleCollect = async () => {
   collectLoading.value = true
   try {
     if (isCollected.value) {
-      await cancelCollectArticle(currentArticleId.value)
+      const res = await cancelCollectArticle(currentArticleId.value)
       likeStatus.value.isCollect = 0
       articleDetail.value.collectCount = Math.max(0, articleDetail.value.collectCount - 1)
-      ElMessage.success('已取消收藏')
+      ElMessage.success(res.data.msg)
     } else {
-      await collectArticle(currentArticleId.value)
+      const res = await collectArticle(currentArticleId.value)
       likeStatus.value.isCollect = 1
       articleDetail.value.collectCount += 1
-      ElMessage.success('收藏成功')
+      ElMessage.success(res.data.msg)
     }
   } catch (error) {
     // 请求失败保持原状态
@@ -178,11 +178,11 @@ const handleAddComment = async () => {
     ElMessage.warning('请输入评论内容')
     return
   }
-  await addComment({
+  const res = await addComment({
     content: newComment.value,
     articleId: currentArticleId.value
   })
-  ElMessage.success('评论成功')
+  ElMessage.success(res.data.msg)
   await fetchDetail(currentArticleId.value)
 }
 
@@ -196,8 +196,8 @@ const handleDeleteComment = async (id) => {
       type: 'warning'
     }
   )
-  await deleteComment(id)
-  ElMessage.success('删除成功')
+  const res = await deleteComment(id)
+  ElMessage.success(res.data.msg)
   await fetchDetail(currentArticleId.value)
 }
 

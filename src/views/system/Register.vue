@@ -80,8 +80,8 @@ const submitForm = async () => {
       password: registerFormData.value.password,
       confirmPassword: registerFormData.value.confirmPassword
     }
-    await register(submitData)
-    ElMessage.success("注册成功，请登录")
+    const result = await register(submitData)
+    ElMessage.success(result.data.msg)
     router.push('/login')
   } finally {
     loading.value = false

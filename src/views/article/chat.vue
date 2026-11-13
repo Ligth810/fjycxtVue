@@ -65,8 +65,8 @@ const handleHistoryClick = (item) => {
 
 // 删除单条搜索记录
 const handleDeleteHistory = async (item) => {
-  await deleteSearch(item.id)
-  ElMessage.success('删除成功')
+  const res = await deleteSearch(item.id)
+  ElMessage.success(res.data.msg)
   fetchSearchHistory()
 }
 
@@ -77,8 +77,8 @@ const handleClearHistory = async () => {
     cancelButtonText: '取消',
     type: 'warning'
   })
-  await deleteSearchByIds(menu)
-  ElMessage.success('清空成功')
+  const res = await deleteSearchByIds(menu)
+  ElMessage.success(res.data.msg)
   searchHistory.value = []
 }
 

@@ -45,8 +45,8 @@ const handleHistoryClick = (item) => {
 
 // 删除单条搜索记录
 const handleDeleteHistory = async (item) => {
-  await deleteSearch(item.id);
-  ElMessage.success('删除成功');
+  const res = await deleteSearch(item.id);
+  ElMessage.success(res.data.msg);
   fetchSearchHistory();
 };
 
@@ -57,8 +57,8 @@ const handleClearHistory = async () => {
     cancelButtonText: '取消',
     type: 'warning'
   });
-  await deleteSearchByIds(menu);
-  ElMessage.success('清空成功');
+  const res = await deleteSearchByIds(menu);
+  ElMessage.success(res.data.msg);
   searchHistory.value = [];
 };
 
@@ -192,11 +192,11 @@ const submitAddArticle = async () => {
     return;
   }
   if (isEdit.value) {
-    await updateArticle(addArticleForm.value);
-    ElMessage.success('文章修改成功');
+    const res = await updateArticle(addArticleForm.value);
+    ElMessage.success(res.data.msg);
   } else {
-    await addArticle(addArticleForm.value);
-    ElMessage.success('文章新增成功');
+    const res = await addArticle(addArticleForm.value);
+    ElMessage.success(res.data.msg);
   }
   addDialogVisible.value = false;
   fetchArticleList();
@@ -261,8 +261,8 @@ const handleDelete = async (row) => {
     cancelButtonText: '取消',
     type: 'warning'
   });
-  await deleteArticle(row.id);
-  ElMessage.success('删除成功');
+  const res = await deleteArticle(row.id);
+  ElMessage.success(res.data.msg);
   // 如果当前页只有一条数据且不是第一页，则跳转到上一页
   if (articleList.value.length === 1 && pagination.value.pageNum > 1) {
     pagination.value.pageNum--;
@@ -282,7 +282,7 @@ const handleBatchDelete = async () => {
     type: 'warning'
   });
   const res = await deleteArticleByIds(selectedIds.value);
-  ElMessage.success(res.data.msg || '批量删除成功');
+  ElMessage.success(res.data.msg);
   // 如果当前页数据全部被删除且不是第一页，则跳转到上一页
   if (articleList.value.length === selectedIds.value.length && pagination.value.pageNum > 1) {
     pagination.value.pageNum--;
@@ -300,11 +300,11 @@ const handlePublish = async (row) => {
     type: 'info'
   });
   if (row.state === '草稿') {
-    await uploadArticle(row.id);
-    ElMessage.success('发布成功');
+    const res = await uploadArticle(row.id);
+    ElMessage.success(res.data.msg);
   } else {
-    await cancelUploadArticle(row.id);
-    ElMessage.success('取消发布成功');
+    const res = await cancelUploadArticle(row.id);
+    ElMessage.success(res.data.msg);
   }
   fetchArticleList();
 };

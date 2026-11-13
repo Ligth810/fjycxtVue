@@ -101,7 +101,7 @@ const handleRecover = async (row) => {
     }
   )
   const res = await recoverUserByAdmin(row.id)
-  ElMessage.success(res.data.msg || '恢复用户成功')
+  ElMessage.success(res.data.msg)
   fetchUserList()
 }
 
@@ -116,7 +116,7 @@ const handleDelete = async (row) => {
     }
   )
   const res = await deleteUserByAdmin(row.id)
-  ElMessage.success(res.data.msg || '彻底删除用户成功')
+  ElMessage.success(res.data.msg)
   fetchUserList()
 }
 
@@ -136,7 +136,7 @@ const handleBatchRecover = async () => {
     }
   )
   const res = await recoverUsersByAdmin(selectedIds.value)
-  ElMessage.success(res.data.msg || '批量恢复成功')
+  ElMessage.success(res.data.msg)
   // 如果当前页数据全部被恢复且不是第一页，则跳转到上一页
   if (userList.value.length === selectedIds.value.length && pageNum.value > 1) {
     pageNum.value--
@@ -160,7 +160,7 @@ const handleBatchDelete = async () => {
     }
   )
   const res = await deleteUsersByAdmin(selectedIds.value)
-  ElMessage.success(res.data.msg || '批量删除成功')
+  ElMessage.success(res.data.msg)
   // 如果当前页数据全部被删除且不是第一页，则跳转到上一页
   if (userList.value.length === selectedIds.value.length && pageNum.value > 1) {
     pageNum.value--

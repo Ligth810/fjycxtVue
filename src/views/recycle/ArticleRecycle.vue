@@ -70,8 +70,8 @@ const handleRecover = async (row) => {
     cancelButtonText: '取消',
     type: 'warning'
   });
-  await recoverArticle(row.id);
-  ElMessage.success('恢复成功');
+  const res = await recoverArticle(row.id);
+  ElMessage.success(res.data.msg || '恢复成功');
   fetchArticleList();
 };
 
@@ -87,7 +87,7 @@ const handleBatchRecover = async () => {
     type: 'warning'
   });
   const res = await recoverArticleByIds(selectedIds.value);
-  ElMessage.success(res.data.msg || '批量恢复成功');
+  ElMessage.success(res.data.msg);
   // 如果当前页数据全部被恢复且不是第一页，则跳转到上一页
   if (articleList.value.length === selectedIds.value.length && pagination.value.pageNum > 1) {
     pagination.value.pageNum--;
@@ -107,7 +107,7 @@ const handleBatchDelete = async () => {
     type: 'danger'
   });
   const res = await cdDeleteArticleByIds(selectedIds.value);
-  ElMessage.success(res.data.msg || '批量删除成功');
+  ElMessage.success(res.data.msg);
   // 如果当前页数据全部被删除且不是第一页，则跳转到上一页
   if (articleList.value.length === selectedIds.value.length && pagination.value.pageNum > 1) {
     pagination.value.pageNum--;
@@ -121,8 +121,8 @@ const handleDelete = async (row) => {
     cancelButtonText: '取消',
     type: 'danger'
   });
-  await cdDeleteArticle(row.id);
-  ElMessage.success('删除成功');
+  const res = await cdDeleteArticle(row.id);
+  ElMessage.success(res.data.msg);
   if (articleList.value.length === 1 && pagination.value.pageNum > 1) {
     pagination.value.pageNum--;
   }

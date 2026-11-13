@@ -67,8 +67,8 @@ const handleHistoryClick = (item) => {
 
 // 删除单条搜索记录
 const handleDeleteHistory = async (item) => {
-  await deleteSearch(item.id)
-  ElMessage.success('删除成功')
+  const res = await deleteSearch(item.id)
+  ElMessage.success(res.data.msg)
   fetchSearchHistory()
 }
 
@@ -79,8 +79,8 @@ const handleClearHistory = async () => {
     cancelButtonText: '取消',
     type: 'warning'
   })
-  await deleteSearchByIds(menu)
-  ElMessage.success('清空成功')
+  const res = await deleteSearchByIds(menu)
+  ElMessage.success(res.data.msg)
   searchHistory.value = []
 }
 
@@ -321,9 +321,7 @@ const toggleSystemAdmin = async (row) => {
     }
   )
   const res = await api(row.id)
-  const code = res.code ?? res.data?.code;
-  const msg = res.msg ?? res.data?.msg;
-  ElMessage.success(msg || `${action}系统管理员成功`)
+  ElMessage.success(res.data?.msg)
   fetchUserList()
 }
 
@@ -387,8 +385,8 @@ const addUserFormRef = ref(null)
 const handleAddUserSubmit = async () => {
   addUserFormRef.value.validate(async (valid) => {
     if (valid) {
-      await addUser(addUserForm.value)
-      ElMessage.success('添加用户成功')
+      const res = await addUser(addUserForm.value)
+      ElMessage.success(res.data.msg)
       addUserDialogVisible.value = false
       fetchUserList()
     }

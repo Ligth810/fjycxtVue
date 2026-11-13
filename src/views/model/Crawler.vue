@@ -186,7 +186,7 @@ const handleSaveToDatabase = async () => {
     try {
       const response = await batchSaveCrawlerData(crawlerResult.value)
       if (response.data.code === 0) {
-        ElMessage.success('保存成功')
+        ElMessage.success(response.data.msg)
       } else {
         ElMessage.error(response.data.message)
       }

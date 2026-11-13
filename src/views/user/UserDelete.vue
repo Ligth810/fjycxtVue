@@ -96,8 +96,8 @@ const sendPhoneCode = async () => {
   }
   try {
     codeSending.value = true
-    await sendSmsCode({ phone: phoneForm.value.phone })
-    ElMessage.success('验证码发送成功')
+    const response = await sendSmsCode({ phone: phoneForm.value.phone })
+    ElMessage.success(response.data.msg)
     countdown.value = 60
     timer.value = setInterval(() => {
       countdown.value--
@@ -107,13 +107,7 @@ const sendPhoneCode = async () => {
       }
     }, 1000)
   } catch (error) {
-    let errorMessage = '发送验证码失败，请稍后重试'
-    if (error.msg) {
-      errorMessage = error.msg
-    } else if (error.response?.data?.msg) {
-      errorMessage = error.response.data.msg
-    }
-    ElMessage.error(errorMessage)
+    ElMessage.error('发送验证码失败，请稍后重试')
   } finally {
     codeSending.value = false
   }

@@ -116,7 +116,7 @@ const handlePasswordLogin = async () => {
     // 检查后端返回的 code
     if (result.code === 0) {
       // 登录成功
-      tokenStore.setToken(result.data)  // result.data 就是 token 字符串
+      tokenStore.setToken(result.data)
       ElMessage.success(result.msg)
       // 确保路由跳转前状态已更新，使用 nextTick 确保 DOM 更新后再跳转
       nextTick(() => {

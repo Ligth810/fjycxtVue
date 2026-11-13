@@ -21,7 +21,7 @@ const rules = ref({
   confirmPassword: [
     { required: true, message: '确认密码不能为空', trigger: 'blur' },
     {
-      validator: (rule, value, callback) => {
+      validator: (value, callback) => {
         if (value !== passwordForm.value.newPassword) {
           callback(new Error('两次输入的新密码不一致'))
         } else {
@@ -46,8 +46,8 @@ const handleSubmit = async () => {
     }
   )
   // 调用修改密码接口
-  await updatePassword(passwordForm.value)
-  ElMessage.success('密码修改成功，请重新登录')
+  const response = await updatePassword(passwordForm.value)
+  ElMessage.success(response.data.msg)
   // 退出登录
   localStorage.removeItem('token')
   window.location.href = '/login'
