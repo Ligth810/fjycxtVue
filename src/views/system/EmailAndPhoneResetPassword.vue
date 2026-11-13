@@ -1,9 +1,9 @@
 <script setup>
-import { ref, reactive, watch, nextTick } from 'vue'
+import { ref, reactive } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Message, Check, Lock, Phone, TrendCharts } from '@element-plus/icons-vue'
-import Vue3SlideVerify from 'vue3-slide-verify'
-import 'vue3-slide-verify/dist/style.css'
+import Vcode from 'vue3-puzzle-vcode'
+import 'vue3-puzzle-vcode/css'
 import { sendSmsCode } from '@/api/auth/sms'
 import { phoneResetPassword } from '@/api/user/phone'
 import request from '@/utils/request.js'
@@ -92,9 +92,8 @@ const phoneRules = {
   ]
 }
 
-// 滑动验证码相关
+// 拼图验证码相关
 const slideVerifyVisible = ref(false)
-const slideVerifyRef = ref(null)
 const currentSlideType = ref('') // 'email' or 'phone'
 
 // 发送邮箱验证码
@@ -111,8 +110,10 @@ const sendPhoneCode = async () => {
   slideVerifyVisible.value = true
 }
 
-// 滑动验证成功回调
+// 拼图验证成功回调
 const onSlideSuccess = async () => {
+  // 验证已通过，先关闭验证弹窗
+  slideVerifyVisible.value = false
   if (currentSlideType.value === 'email') {
     await sendEmailCodeAfterVerify()
   } else if (currentSlideType.value === 'phone') {
@@ -144,13 +145,8 @@ const sendEmailCodeAfterVerify = async () => {
       ElMessage.error(response.data.message)
     }
   } catch (error) {
-    if (error.msg) {
-      errorMessage = error.msg
-    } else if (error.response?.data?.msg) {
-      errorMessage = error.response.data.msg
-    }
+    const errorMessage = error.msg || error.response?.data?.msg || '验证码发送失败'
     ElMessage.error(errorMessage)
-    resetSlideVerify()
   } finally {
     emailCodeSending.value = false
   }
@@ -177,13 +173,8 @@ const sendPhoneCodeAfterVerify = async () => {
       ElMessage.error(response.data.message)
     }
   } catch (error) {
-    if (error.msg) {
-      errorMessage = error.msg
-    } else if (error.response?.data?.msg) {
-      errorMessage = error.response.data.msg
-    }
+    const errorMessage = error.msg || error.response?.data?.msg || '验证码发送失败'
     ElMessage.error(errorMessage)
-    resetSlideVerify()
   } finally {
     phoneCodeSending.value = false
   }
@@ -237,32 +228,10 @@ const handlePhoneReset = async () => {
   })
 }
 
-// 滑动验证失败回调
-const onSlideFail = () => {
-  ElMessage.error('滑动验证失败，请重试')
-  resetSlideVerify()
+// 关闭拼图验证码弹窗
+const onSlideClose = () => {
+  slideVerifyVisible.value = false
 }
-
-// 滑动验证刷新回调
-const onSlideRefresh = () => {
-  ElMessage.info('验证码已刷新')
-}
-
-// 重置滑动验证码
-const resetSlideVerify = () => {
-  if (slideVerifyRef.value) {
-    slideVerifyRef.value.refresh()
-  }
-}
-
-// 监听对话框打开，自动重置滑动验证码
-watch(slideVerifyVisible, (newVal) => {
-  if (newVal) {
-    nextTick(() => {
-      resetSlideVerify()
-    })
-  }
-})
 </script>
 
 <template>
@@ -429,13 +398,9 @@ watch(slideVerifyVisible, (newVal) => {
 
     <div class="page-footer">房价预测系统 ©2026 Created by HJL</div>
 
-    <!-- 滑动验证码对话框 -->
-    <el-dialog v-model="slideVerifyVisible" title="滑动验证" width="400px" :close-on-click-modal="false"
-      :close-on-press-escape="false">
-      <div style="display: flex; justify-content: center;">
-        <Vue3SlideVerify ref="slideVerifyRef" @success="onSlideSuccess" @fail="onSlideFail" @refresh="onSlideRefresh" />
-      </div>
-    </el-dialog>
+    <!-- 拼图验证码弹窗 -->
+    <Vcode :show="slideVerifyVisible" :imgs="puzzleImgs" :canvas-width="310" :canvas-height="155"
+      slider-text="拖动滑块完成拼图" @success="onSlideSuccess" @close="onSlideClose" />
   </div>
 </template>
 
