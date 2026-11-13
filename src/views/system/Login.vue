@@ -1,11 +1,11 @@
 <script setup>
 import { ElMessage } from 'element-plus'
 import { User, Lock, Phone, Message, TrendCharts, Check } from '@element-plus/icons-vue'
-import { ref, onMounted, onUnmounted, watch, nextTick } from 'vue'
+import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 import router from "@/router"
 import { useTokenStore } from "@/stores/token"
-import Vue3SlideVerify from 'vue3-slide-verify'
-import 'vue3-slide-verify/dist/style.css'
+import Vcode from 'vue3-puzzle-vcode'
+import 'vue3-puzzle-vcode/css'
 
 // 使用 token
 const tokenStore = useTokenStore();
@@ -42,9 +42,8 @@ const codeSending = ref(false)
 const countdown = ref(0)
 const timer = ref(null)
 
-// 滑动验证码对话框
+// 拼图验证码弹窗
 const slideVerifyVisible = ref(false)
-const slideVerifyRef = ref(null)
 
 // 密码登录表单验证规则
 const passwordRules = ref({
@@ -118,7 +117,7 @@ const handlePasswordLogin = async () => {
     if (result.code === 0) {
       // 登录成功
       tokenStore.setToken(result.data)  // result.data 就是 token 字符串
-      ElMessage.success(result.msg || "登录成功")
+      ElMessage.success(result.msg)
       // 确保路由跳转前状态已更新，使用 nextTick 确保 DOM 更新后再跳转
       nextTick(() => {
         router.push('/home')
@@ -141,18 +140,19 @@ const handlePasswordLogin = async () => {
 const sendCode = async () => {
   // 验证手机号
   await phoneFormRef.value.validateField('phone')
-  // 显示滑动验证码
+  // 显示拼图验证码
   slideVerifyVisible.value = true
 }
 
-// 滑动验证成功回调
+// 拼图验证成功回调
 const onSlideSuccess = async () => {
+  // 验证已通过，先关闭验证弹窗
+  slideVerifyVisible.value = false
+  if (codeSending.value) return
   try {
     codeSending.value = true
     const response = await sendSmsCode({ phone: phoneFormData.value.phone })
-    // 处理成功响应
-    const successMessage = response.data?.msg || "验证码已发送"
-    ElMessage.success(successMessage)
+    ElMessage.success(response.data?.msg)
     // 开始倒计时
     countdown.value = 60
     timer.value = setInterval(() => {
@@ -162,38 +162,17 @@ const onSlideSuccess = async () => {
         timer.value = null
       }
     }, 1000)
-    // 关闭滑动验证码对话框
-    slideVerifyVisible.value = false
   } catch (error) {
-    // 发送失败时重置滑动验证码
-    resetSlideVerify()
+    // 发送失败，提示已由响应拦截器处理
   } finally {
     codeSending.value = false
   }
 }
 
-// 滑动验证失败回调
-const onSlideFail = () => {
-  // 滑动验证失败时重置
-  resetSlideVerify()
+// 关闭拼图验证码弹窗
+const onSlideClose = () => {
+  slideVerifyVisible.value = false
 }
-
-// 重置滑动验证码
-const resetSlideVerify = () => {
-  if (slideVerifyRef.value) {
-    slideVerifyRef.value.refresh()
-  }
-}
-
-// 监听对话框打开，自动重置滑动验证码
-watch(slideVerifyVisible, (newVal) => {
-  if (newVal) {
-    // 使用nextTick确保DOM更新后再重置
-    nextTick(() => {
-      resetSlideVerify()
-    })
-  }
-})
 
 // 手机号登录
 const handlePhoneLogin = async () => {
@@ -203,7 +182,7 @@ const handlePhoneLogin = async () => {
     const response = await smsLogin(phoneFormData.value)
     const result = response.data
     tokenStore.setToken(result.data)  // result.data 就是 token
-    ElMessage.success(result.msg || "登录成功")
+    ElMessage.success(result.msg)
     // 确保路由跳转前状态已更新，使用 nextTick 确保 DOM 更新后再跳转
     nextTick(() => {
       router.push('/home')
@@ -394,13 +373,9 @@ onUnmounted(() => {
     <div class="page-footer">房价预测系统 ©2026 Created by HJL</div>
   </div>
 
-  <!-- 滑动验证码对话框 -->
-  <el-dialog v-model="slideVerifyVisible" title="滑动验证" width="400px" :close-on-click-modal="false"
-    :close-on-press-escape="false">
-    <div style="display: flex; justify-content: center;">
-      <Vue3SlideVerify ref="slideVerifyRef" @success="onSlideSuccess" @fail="onSlideFail" />
-    </div>
-  </el-dialog>
+  <!-- 拼图验证码弹窗 -->
+  <Vcode :show="slideVerifyVisible" :imgs="puzzleImgs" :canvas-width="310" :canvas-height="155"
+    slider-text="拖动滑块完成拼图" @success="onSlideSuccess" @close="onSlideClose" />
 </template>
 
 <style scoped lang="scss">
