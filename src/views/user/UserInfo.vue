@@ -88,6 +88,11 @@ const handleSave = async () => {
   isEditing.value = false
   // 保存更新后的原始信息
   originalUserInfo.value = JSON.parse(JSON.stringify(userInfo.value))
+  // 同步更新 pinia，使右上角昵称实时刷新
+  userInfoStore.setUserInfo({
+    ...userInfoStore.info,
+    name: userInfo.value.name
+  })
 }
 
 const handleCancel = () => {

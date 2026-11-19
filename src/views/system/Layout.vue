@@ -13,7 +13,7 @@ const route = useRoute()
 // 当前路由路径，用于侧边栏菜单高亮
 const activeMenu = computed(() => route.path)
 // 头部展示的用户名称
-const displayName = computed(() => userInfo.info.name || userInfo.info.username || '用户')
+const displayName = computed(() => userInfo.info.name)
 
 // 获取用户信息
 import { getUserInfoService } from '@/api/user/user';
