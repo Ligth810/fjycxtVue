@@ -20,7 +20,7 @@ export const getMostHeightFjArea = (year, month) => {
 // 获取最受欢迎的地区
 export const getMostPopularArea = () => {
   return request({
-    url: '/log/getMostPopularArea',
+    url: '/baseRegion/getMostPopularArea',
     method: 'post'
   })
 }
@@ -28,7 +28,7 @@ export const getMostPopularArea = () => {
 // 获取预测次数
 export const getPredictCount = () => {
   return request({
-    url: '/log/getPredictCount',
+    url: '/baseRegion/getPredictCount',
     method: 'post'
   })
 }
