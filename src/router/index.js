@@ -20,6 +20,8 @@ const communication = () => import('../views/article/Chat.vue')
 const chatDetail = () => import('../views/article/ChatDetail.vue')
 const articleManagement = () => import('../views/article/Article.vue')
 const myLikeArticle = () => import('../views/article/MyLikeArticle.vue')
+const prizeExchange = () => import('../views/prize/PrizeExchange.vue')
+const prizeManagement = () => import('../views/prize/PrizeManagement.vue')
 const systemManagement = () => import('../views/user/System.vue')
 const regionManagement = () => import('../views/baseData/RegionManagement.vue')
 const crawler = () => import('../views/model/Crawler.vue')
@@ -188,6 +190,25 @@ const routes = [
         }
       },
       {
+        path: 'prizeExchange',
+        name: 'PrizeExchange',
+        component: prizeExchange,
+        meta: {
+          title: '兑换奖品',
+          requiresAuth: true
+        }
+      },
+      {
+        path: 'prizeManagement',
+        name: 'PrizeManagement',
+        component: prizeManagement,
+        meta: {
+          title: '奖品管理',
+          requiresAuth: true,
+          superAdmin: true
+        }
+      },
+      {
         path: 'housePricePrediction',
         name: 'housePricePrediction',
         component: predict,
@@ -305,6 +326,7 @@ const router = createRouter({
 
 // 全局前置守卫
 import { useTokenStore } from '@/stores/token'
+import { useUserInfoStore } from '@/stores/userinfo'
 router.beforeEach((to, from, next) => {
   // 设置页面标题
   document.title = to.meta.title ? `${to.meta.title} - 房价预测系统` : '房价预测系统'
@@ -318,6 +340,9 @@ router.beforeEach((to, from, next) => {
   } else if (to.path === '/login' && hasToken) {
     // 如果已登录，访问登录页则重定向到首页
     next('/home')
+  } else if (to.meta.superAdmin && Number(useUserInfoStore().info.userTypeDm) !== 3) {
+    // 奖品管理等页面仅超级管理员可访问
+    next('/404')
   } else {
     next()
   }
