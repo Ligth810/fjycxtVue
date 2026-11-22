@@ -5,6 +5,11 @@ export const getUserPoints = () => {
   return instance.post('/userPoints/getUserPoints')
 }
 
+// 积分规则
+export const getPointRule = () => {
+  return instance.post('/prize/getPointRule')
+}
+
 // C端奖品列表
 export const getPrizePage = (data) => {
   return instance.post('/prize/getPrizePage', data)

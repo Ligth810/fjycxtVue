@@ -1,11 +1,12 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
-import { Present, Coin, Clock, Refresh, Search, Tickets } from '@element-plus/icons-vue'
+import { Present, Coin, Clock, Refresh, Search, Tickets, WarningFilled } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   getPrizePage,
   getPrizeDetail,
   getUserPoints,
+  getPointRule,
   seckill,
   getMyOrders,
   cancelOrder
@@ -19,6 +20,11 @@ const keyword = ref('')
 const loading = ref(false)
 const myPoints = ref(0)
 const exchangingId = ref(null)
+
+// 积分详情
+const pointsDetailVisible = ref(false)
+const pointsDetail = ref({ totalPoints: 0, todayPoints: 0, usedPoints: 0, balancePoints: 0 })
+const pointRule = ref({ everyPredictPoint: 0, dailyMaxPoint: 0 })
 
 // 服务端时间校准，避免客户端本地时间偏差影响倒计时
 const serverOffset = ref(0)
@@ -146,10 +152,36 @@ const fetchPoints = async () => {
   try {
     const res = await getUserPoints()
     const data = res.data.data || {}
-    myPoints.value = Number(data.balancePoints ?? data.totalPoints ?? 0)
+    const balance = Number(data.balancePoints ?? data.totalPoints ?? 0)
+    myPoints.value = balance
+    pointsDetail.value = {
+      totalPoints: Number(data.totalPoints ?? 0),
+      todayPoints: Number(data.todayPoints ?? 0),
+      usedPoints: Number(data.usedPoints ?? 0),
+      balancePoints: balance
+    }
   } catch (error) {
     myPoints.value = 0
   }
+}
+
+const fetchPointRule = async () => {
+  try {
+    const res = await getPointRule()
+    const data = res.data.data || {}
+    pointRule.value = {
+      everyPredictPoint: Number(data.everyPredictPoint ?? 0),
+      dailyMaxPoint: Number(data.dailyMaxPoint ?? 0)
+    }
+  } catch (error) {
+    // 保持默认值
+  }
+}
+
+const openPointsDetail = () => {
+  pointsDetailVisible.value = true
+  fetchPoints()
+  fetchPointRule()
 }
 
 // 倒计时归零导致状态变化时，延迟拉取一次最新数据
@@ -341,7 +373,7 @@ onBeforeUnmount(() => {
         <div class="banner-sub">用积分换取心仪好物，先到先得</div>
       </div>
       <div class="banner-right">
-        <div class="points-card">
+        <div class="points-card" @click="openPointsDetail">
           <el-icon class="points-icon"><Coin /></el-icon>
           <div class="points-info">
             <span class="points-label">我的积分</span>
@@ -465,6 +497,42 @@ onBeforeUnmount(() => {
       </template>
     </el-dialog>
 
+    <!-- 积分详情 -->
+    <el-dialog v-model="pointsDetailVisible" width="440px" :close-on-click-modal="false">
+      <template #header>
+        <div class="points-dialog-header">
+          <span>积分详情</span>
+          <el-tooltip placement="top" effect="dark">
+            <template #content>
+              每次预测可获得 {{ pointRule.everyPredictPoint }} 积分，每日最多可获得 {{ pointRule.dailyMaxPoint }} 积分
+            </template>
+            <el-icon class="points-tip"><WarningFilled /></el-icon>
+          </el-tooltip>
+        </div>
+      </template>
+      <div class="points-detail-grid">
+        <div class="points-detail-item">
+          <span class="pd-label">累计获得</span>
+          <span class="pd-value">{{ pointsDetail.totalPoints }}</span>
+        </div>
+        <div class="points-detail-item today">
+          <span class="pd-label">今日获得</span>
+          <span class="pd-value">{{ pointsDetail.todayPoints }}</span>
+        </div>
+        <div class="points-detail-item used">
+          <span class="pd-label">累计使用</span>
+          <span class="pd-value">{{ pointsDetail.usedPoints }}</span>
+        </div>
+        <div class="points-detail-item balance">
+          <span class="pd-label">剩余</span>
+          <span class="pd-value">{{ pointsDetail.balancePoints }}</span>
+        </div>
+      </div>
+      <template #footer>
+        <el-button type="primary" @click="pointsDetailVisible = false">我知道了</el-button>
+      </template>
+    </el-dialog>
+
     <!-- 我的兑换记录 -->
     <el-drawer v-model="ordersVisible" title="我的兑换记录" size="480px">
       <div v-loading="ordersLoading" class="orders-wrap">
@@ -548,6 +616,12 @@ onBeforeUnmount(() => {
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.16);
   backdrop-filter: blur(6px);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.points-card:hover {
+  background: rgba(255, 255, 255, 0.26);
 }
 
 .points-icon {
@@ -574,6 +648,71 @@ onBeforeUnmount(() => {
 .banner-btn {
   color: #2563eb;
   font-weight: 600;
+}
+
+.points-dialog-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.points-tip {
+  font-size: 16px;
+  color: #f59e0b;
+  cursor: help;
+}
+
+.points-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.points-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f4f7ff;
+}
+
+.points-detail-item.today {
+  background: #f0fdf4;
+}
+
+.points-detail-item.used {
+  background: #fff7ed;
+}
+
+.points-detail-item.balance {
+  background: #f5f3ff;
+}
+
+.pd-label {
+  font-size: 13px;
+  color: #8a94a6;
+}
+
+.pd-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: #2563eb;
+}
+
+.points-detail-item.today .pd-value {
+  color: #16a34a;
+}
+
+.points-detail-item.used .pd-value {
+  color: #ea580c;
+}
+
+.points-detail-item.balance .pd-value {
+  color: #7c3aed;
 }
 
 .filter-bar {
