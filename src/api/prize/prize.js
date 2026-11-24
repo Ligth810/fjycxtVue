@@ -5,6 +5,16 @@ export const getUserPoints = () => {
   return instance.post('/userPoints/getUserPoints')
 }
 
+// 积分获取明细（累计）
+export const getPointsLog = () => {
+  return instance.post('/userPoints/getPointsLog')
+}
+
+// 积分获取明细（今日）
+export const getPointsLogToday = () => {
+  return instance.post('/userPoints/getPointsLogToday')
+}
+
 // 积分规则
 export const getPointRule = () => {
   return instance.post('/prize/getPointRule')

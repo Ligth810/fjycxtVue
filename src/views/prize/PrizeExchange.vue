@@ -6,6 +6,8 @@ import {
   getPrizePage,
   getPrizeDetail,
   getUserPoints,
+  getPointsLog,
+  getPointsLogToday,
   getPointRule,
   seckill,
   getMyOrders,
@@ -182,6 +184,49 @@ const openPointsDetail = () => {
   pointsDetailVisible.value = true
   fetchPoints()
   fetchPointRule()
+}
+
+// 积分明细列表弹窗：total-累计获得 today-今日获得 used-累计使用
+const detailListVisible = ref(false)
+const detailListTitle = ref('')
+const detailListColumns = ref([])
+const detailListData = ref([])
+const detailListLoading = ref(false)
+
+const openDetailList = async (type) => {
+  detailListTitle.value = type === 'used' ? '累计使用明细' : type === 'today' ? '今日获得明细' : '累计获得明细'
+  detailListColumns.value = type === 'used'
+    ? [
+        { prop: 'prizeName', label: '奖品名称', minWidth: 180, align: 'left' },
+        { prop: 'points', label: '消耗积分', minWidth: 90, align: 'center' },
+        { prop: 'time', label: '时间', minWidth: 170, align: 'center' }
+      ]
+    : [
+        { prop: 'predictRegion', label: '预测地区', minWidth: 140, align: 'left' },
+        { prop: 'points', label: '获得积分', minWidth: 90, align: 'center' },
+        { prop: 'time', label: '时间', minWidth: 170, align: 'center' }
+      ]
+  detailListVisible.value = true
+  detailListLoading.value = true
+  detailListData.value = []
+  try {
+    let records = []
+    if (type === 'used') {
+      const res = await getMyOrders({ pageNum: 1, pageSize: 100 })
+      records = res.data.data.records || []
+    } else {
+      const res = type === 'today' ? await getPointsLogToday() : await getPointsLog()
+      records = res.data.data || []
+    }
+    detailListData.value = records.map((item) => ({
+      ...item,
+      time: formatDateTime(item.predictTime || item.createTime)
+    }))
+  } catch (error) {
+    detailListData.value = []
+  } finally {
+    detailListLoading.value = false
+  }
 }
 
 // 倒计时归零导致状态变化时，延迟拉取一次最新数据
@@ -511,15 +556,15 @@ onBeforeUnmount(() => {
         </div>
       </template>
       <div class="points-detail-grid">
-        <div class="points-detail-item">
+        <div class="points-detail-item clickable" @click="openDetailList('total')">
           <span class="pd-label">累计获得</span>
           <span class="pd-value">{{ pointsDetail.totalPoints }}</span>
         </div>
-        <div class="points-detail-item today">
+        <div class="points-detail-item today clickable" @click="openDetailList('today')">
           <span class="pd-label">今日获得</span>
           <span class="pd-value">{{ pointsDetail.todayPoints }}</span>
         </div>
-        <div class="points-detail-item used">
+        <div class="points-detail-item used clickable" @click="openDetailList('used')">
           <span class="pd-label">累计使用</span>
           <span class="pd-value">{{ pointsDetail.usedPoints }}</span>
         </div>
@@ -531,6 +576,14 @@ onBeforeUnmount(() => {
       <template #footer>
         <el-button type="primary" @click="pointsDetailVisible = false">我知道了</el-button>
       </template>
+    </el-dialog>
+
+    <!-- 积分明细列表 -->
+    <el-dialog v-model="detailListVisible" :title="detailListTitle" width="560px" :close-on-click-modal="false">
+      <el-table v-loading="detailListLoading" :data="detailListData" max-height="420">
+        <el-table-column v-for="col in detailListColumns" :key="col.prop" :prop="col.prop" :label="col.label"
+          :min-width="col.minWidth" :align="col.align" show-overflow-tooltip />
+      </el-table>
     </el-dialog>
 
     <!-- 我的兑换记录 -->
@@ -690,6 +743,16 @@ onBeforeUnmount(() => {
 
 .points-detail-item.balance {
   background: #f5f3ff;
+}
+
+.points-detail-item.clickable {
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.points-detail-item.clickable:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.12);
 }
 
 .pd-label {
