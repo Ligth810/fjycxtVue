@@ -137,8 +137,9 @@ const fetchList = async () => {
     const data = res.data.data || {}
     list.value = data.records || []
     total.value = Number(data.total || 0)
-    if (data.serverTimeMs) {
-      serverOffset.value = Number(data.serverTimeMs) - Date.now()
+    const first = (data.records || [])[0]
+    if (first && first.serverTimeMs) {
+      serverOffset.value = Number(first.serverTimeMs) - Date.now()
       nowTick.value = Date.now()
     }
     recordStatuses()
