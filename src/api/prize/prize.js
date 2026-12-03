@@ -20,6 +20,11 @@ export const getPointRule = () => {
   return instance.post('/prize/getPointRule')
 }
 
+// 用户积分列表（仅超级管理员）
+export const getUserPointsPage = (data) => {
+  return instance.post('/userPoints/getUserPointsPage', data)
+}
+
 // C端奖品列表
 export const getPrizePage = (data) => {
   return instance.post('/prize/getPrizePage', data)

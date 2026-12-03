@@ -9,10 +9,16 @@ import {
   getPointsLog,
   getPointsLogToday,
   getPointRule,
+  getUserPointsPage,
   seckill,
   getMyOrders,
   cancelOrder
 } from '@/api/prize/prize'
+import { useUserInfoStore } from '@/stores/userinfo.js'
+
+const userInfoStore = useUserInfoStore()
+// 仅超级管理员（userTypeDm=3）可查看用户积分
+const isSuperAdmin = computed(() => Number(userInfoStore.info.userTypeDm) === 3)
 
 const list = ref([])
 const total = ref(0)
@@ -185,6 +191,57 @@ const openPointsDetail = () => {
   pointsDetailVisible.value = true
   fetchPoints()
   fetchPointRule()
+}
+
+// 用户积分列表弹窗（仅超级管理员）
+const userPointsVisible = ref(false)
+const userPointsKeyword = ref('')
+const userPointsList = ref([])
+const userPointsTotal = ref(0)
+const userPointsPageNum = ref(1)
+const userPointsPageSize = ref(10)
+const userPointsLoading = ref(false)
+
+const fetchUserPoints = async () => {
+  userPointsLoading.value = true
+  try {
+    const res = await getUserPointsPage({
+      keyword: userPointsKeyword.value,
+      pageNum: userPointsPageNum.value,
+      pageSize: userPointsPageSize.value
+    })
+    const data = res.data.data || {}
+    userPointsList.value = data.records || []
+    userPointsTotal.value = Number(data.total || 0)
+  } catch (error) {
+    userPointsList.value = []
+    userPointsTotal.value = 0
+  } finally {
+    userPointsLoading.value = false
+  }
+}
+
+const openUserPoints = () => {
+  userPointsVisible.value = true
+  userPointsKeyword.value = ''
+  userPointsPageNum.value = 1
+  fetchUserPoints()
+}
+
+const handleUserPointsSearch = () => {
+  userPointsPageNum.value = 1
+  fetchUserPoints()
+}
+
+const handleUserPointsPageChange = (val) => {
+  userPointsPageNum.value = val
+  fetchUserPoints()
+}
+
+const handleUserPointsSizeChange = (val) => {
+  userPointsPageSize.value = val
+  userPointsPageNum.value = 1
+  fetchUserPoints()
 }
 
 // 积分明细列表弹窗：total-累计获得 today-今日获得 used-累计使用
@@ -547,13 +604,17 @@ onBeforeUnmount(() => {
     <el-dialog v-model="pointsDetailVisible" width="440px" :close-on-click-modal="false">
       <template #header>
         <div class="points-dialog-header">
-          <span>积分详情</span>
-          <el-tooltip placement="top" effect="dark">
-            <template #content>
-              每次预测可获得 {{ pointRule.everyPredictPoint }} 积分，每日最多可获得 {{ pointRule.dailyMaxPoint }} 积分
-            </template>
-            <el-icon class="points-tip"><WarningFilled /></el-icon>
-          </el-tooltip>
+          <div class="points-dialog-header-left">
+            <span>积分详情</span>
+            <el-tooltip placement="top" effect="dark">
+              <template #content>
+                每次预测可获得 {{ pointRule.everyPredictPoint }} 积分，每日最多可获得 {{ pointRule.dailyMaxPoint }} 积分
+              </template>
+              <el-icon class="points-tip"><WarningFilled /></el-icon>
+            </el-tooltip>
+          </div>
+          <el-button v-if="isSuperAdmin" type="primary" size="small" round @click="openUserPoints">查看用户积分
+          </el-button>
         </div>
       </template>
       <div class="points-detail-grid">
@@ -577,6 +638,34 @@ onBeforeUnmount(() => {
       <template #footer>
         <el-button type="primary" @click="pointsDetailVisible = false">我知道了</el-button>
       </template>
+    </el-dialog>
+
+    <!-- 用户积分列表 -->
+    <el-dialog v-model="userPointsVisible" title="用户积分列表" width="760px" :close-on-click-modal="false">
+      <div class="user-points-filter">
+        <el-input v-model="userPointsKeyword" class="user-points-search" placeholder="搜索用户账号/昵称" clearable
+          @keyup.enter="handleUserPointsSearch">
+          <template #prefix>
+            <el-icon><Search /></el-icon>
+          </template>
+        </el-input>
+        <el-button type="primary" @click="handleUserPointsSearch">搜索</el-button>
+      </div>
+      <el-table v-loading="userPointsLoading" :data="userPointsList" max-height="420">
+        <el-table-column prop="name" label="用户昵称" min-width="120" show-overflow-tooltip />
+        <el-table-column prop="todayPoints" label="今日积分" min-width="90" align="center" />
+        <el-table-column prop="totalPoints" label="累计积分" min-width="90" align="center" />
+        <el-table-column prop="usedPoints" label="累计使用" min-width="90" align="center" />
+        <el-table-column prop="balancePoints" label="积分余额" min-width="90" align="center" />
+        <el-table-column prop="lastClaimTime" label="最后领取时间" min-width="120" align="center">
+          <template #default="{ row }">{{ row.lastClaimTime || '-' }}</template>
+        </el-table-column>
+      </el-table>
+      <div v-if="userPointsTotal > 0" class="user-points-pagination">
+        <el-pagination v-model:current-page="userPointsPageNum" v-model:page-size="userPointsPageSize"
+          :page-sizes="[10, 20, 50]" :total="userPointsTotal" layout="total, sizes, prev, pager, next"
+          @size-change="handleUserPointsSizeChange" @current-change="handleUserPointsPageChange" />
+      </div>
     </el-dialog>
 
     <!-- 积分明细列表 -->
@@ -706,11 +795,17 @@ onBeforeUnmount(() => {
 
 .points-dialog-header {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 6px;
   font-size: 16px;
   font-weight: 600;
   color: #1f2937;
+}
+
+.points-dialog-header-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .points-tip {
@@ -784,6 +879,23 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 10px;
   margin-bottom: 16px;
+}
+
+.user-points-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.user-points-search {
+  width: 260px;
+}
+
+.user-points-pagination {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
 }
 
 .search-input {
