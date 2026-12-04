@@ -1,6 +1,6 @@
 # 房价预测系统（前端）
 
-基于 **Vue 3 + Vite** 的房价预测与数据分析平台前端。系统围绕房价数据的采集、管理、可视化与智能预测展开，提供 IP 定位、历史走势、环比分析、区域对比、AI 智能分析、社区交流（点赞 / 收藏 / 评论）、分页搜索记录等功能，并配有完善的日志审计与数据回收站机制。
+基于 **Vue 3 + Vite** 的房价预测与数据分析平台前端。系统围绕房价数据的采集、管理、可视化与智能预测展开，提供 IP 定位、历史走势、环比分析、区域对比、AI 智能分析、社区交流（点赞 / 收藏 / 评论）、积分与奖品兑换（预测产出积分、秒杀兑换、订单管理）、分页搜索记录等功能，并配有完善的日志审计与数据回收站机制。
 
 > 本仓库为纯前端工程，后端接口需另行启动（默认代理到 `https://172.20.10.5:8083`，见下文「快速开始」）。
 
@@ -43,6 +43,8 @@
 | 文章详情 | `/communication/article/:id` | 文章展示与评论，支持**点赞 / 收藏 / 评论统计**及一键点赞、收藏 |
 | 我的喜欢 | `/myLikeArticle` | 展示当前用户点过赞的文章列表 |
 | 文章管理 | `/articleManagement` | 管理员对文章的管理 |
+| 兑换奖品 | `/prizeExchange` | 奖品兑换（秒杀），展示积分规则、余额与我的订单，支持取消订单回退积分 |
+| 奖品管理 | `/prizeManagement` | 超管维护奖品、上下架 / 定时开抢，并按订单状态与时间筛选发货 |
 | 系统管理 | `/systemManagement` | 用户与系统配置管理，支持**用户列表导出** |
 | 日志中心 | `/predictionLog`、`/loginLog`、`/systemLog` | 预测日志、登录日志、系统操作日志 |
 | 数据回收站 | `/userRecycle`、`/housePriceRecycle`、`/regionRecycle`、`/articleRecycle` | 用户 / 房价 / 区域 / 文章四类数据的逻辑删除回收 |
@@ -65,6 +67,7 @@ fjycxtVue/
 │   │   ├── auth/           #   登录、短信验证码
 │   │   ├── home/           #   首页统计
 │   │   ├── model/          #   预测模型、DeepSeek AI 流式接口
+│   │   ├── prize/          #   积分、奖品、秒杀兑换与订单
 │   │   └── user/           #   用户、区域、文章、评论、邮件、上传、日志、
 │   │                       #   点赞收藏（articleLike）、搜索记录（search）等
 │   ├── assets/             # 图片、全局样式（base.css / main.css）
@@ -76,6 +79,7 @@ fjycxtVue/
 │   │   ├── model/          #   房价预测、爬虫
 │   │   ├── baseData/       #   数据管理、历史数据、环比、对比、区域
 │   │   ├── article/        #   交流、文章、详情、我的喜欢
+│   │   ├── prize/          #   兑换奖品、奖品管理
 │   │   ├── user/           #   个人中心、系统管理
 │   │   ├── log/            #   三类日志
 │   │   ├── recycle/        #   四类回收站
@@ -173,6 +177,7 @@ npm run preview   # 本地预览构建产物
 - **AI 流式分析**：接口 `POST /deepseek/chatStream`，请求体使用 `application/x-www-form-urlencoded` 并携带 `prompt` 参数，通过 `fetch` 读取 SSE 流，思维链（`reasoning_content`）与正式回答（`content`）分片解析后流式渲染。
 - **IP 定位**：前端定位统一调用后端 `/fj/ipdw`，不使用浏览器原生定位。
 - **点赞 / 收藏**：`/articleLike/upvoteArticle`、`/articleLike/cancelUpvoteArticle`、`/articleLike/collectArticle`、`/articleLike/cancelCollectArticle` 完成文章的点赞 / 收藏切换，`/articleLike/getLikeArticlePageList` 分页获取「我的喜欢」列表。
+- **积分与奖品兑换**：`/userPoints/getUserPoints` 查询积分余额，`/prize/getPointRule` 获取积分规则，`/prize/seckill` 秒杀兑换，`/prize/getMyOrders` 与 `/prize/cancelOrder` 管理兑换订单；奖品管理端使用 `/prize/getAdminOrderPage`、`/prize/distributeOrder` 完成发货。
 - **搜索记录**：`/search/getMySearchList`（按菜单标识 `menu` 获取当前页面搜索历史）、`/search/deleteSearch`（删除单条）、`/search/deleteSearchByIds`（清空当前菜单全部记录）。
 
 ---
